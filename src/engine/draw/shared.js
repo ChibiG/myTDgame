@@ -30,7 +30,7 @@
     ctx.translate(ax, ay);
     if (rot) ctx.rotate(rot);
     ctx.scale((flipX ? -1 : 1) * (scaleX || 1), scaleY || 1);
-    ctx.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
+    ctx.drawImage(P.sharpCopy(img, targetH), -drawW / 2, -drawH, drawW, drawH);
     ctx.restore();
     return true;
   }

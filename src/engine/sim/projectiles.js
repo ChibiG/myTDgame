@@ -60,7 +60,7 @@
       P.applyBleed(e, p.bleedDps, p.bleedDuration, p);
       P.applySlow(e, p.slowAmount, p.slowDuration);
       if (p.stunDuration && !e.def.isBoss) {
-        e.stunTimer = Math.max(e.stunTimer, p.stunDuration);
+        P.applyStun(e, p.stunDuration);
       }
 
       const effForce = blastForce > 0 ? blastForce * (1.15 - (distRatio || 0) * 0.4) : 0;

@@ -149,7 +149,7 @@
       soldierArmor: 0.10,
       respawnTime: 11,
       upgradesTo: ["barricade_2"],
-      desc: "3 einfache Miliz-Kämpfer blockieren Beißer am Sammelpunkt. Lautlos!",
+      desc: "3 einfache Miliz-Kämpfer blockieren Beißer am Wegpunkt. Lautlos!",
     },
     barricade_2: {
       id: "barricade_2",

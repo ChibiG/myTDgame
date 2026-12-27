@@ -21,11 +21,11 @@
       <div id="game-tooltip" class="hidden"></div>
 
       <!-- TOP HUD -->
-      <header id="top-hud" class="hud-layer hidden">
+      <header id="top-hud" class="hud-layer hud-scale hidden">
         <div class="hud-group hud-stats">
-          <div class="stat-pill stat-lives" title="Zaun-Integrität (Leben)">
-            <span class="stat-icon">🛡️</span>
-            <span class="stat-label">ZAUN</span>
+          <div class="stat-pill stat-lives" title="Leben: Jeder Gegner, der durchkommt, kostet welche">
+            <span class="stat-icon">❤️</span>
+            <span class="stat-label">LEBEN</span>
             <span id="hud-lives" class="stat-value">20</span>
           </div>
           <div class="stat-pill stat-scrap" title="Schrott & Vorräte (Währung)">
@@ -83,12 +83,12 @@
           <button id="btn-music" class="ctrl-btn active" title="Ambient-Musik an/aus">🎵</button>
           <button id="btn-mute" class="ctrl-btn" title="Alle Sounds an/aus (M)">🔊</button>
           <button id="btn-help" class="ctrl-btn" title="Überlebens-Handbuch (H)">?</button>
-          <button id="btn-menu" class="ctrl-btn" title="Zurück zum Lager (der Kampf wird gespeichert)">⛺</button>
+          <button id="btn-menu" class="ctrl-btn" title="Zur Weltkarte und Werkstatt (der Kampf wird gespeichert, du kannst jederzeit zurück)">⛺</button>
         </div>
       </header>
 
       <!-- BOTTOM HUD -->
-      <footer id="bottom-hud" class="hud-layer hidden">
+      <footer id="bottom-hud" class="hud-layer hud-scale hidden">
         <div class="action-bar">
           <!-- Selected Hero Card -->
           <div id="hero-card" class="hero-card" title="Held auswählen (Taste 1). Rechtsklick bewegt den Helden direkt!">
@@ -125,7 +125,7 @@
           </button>
 
           <!-- Global Skill 1: Militia Scouts -->
-          <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Ruft 2 (mit Werkstatt-Upgrade bis zu 5) temporäre Miliz-Kämpfer per Pickup. Lautlos (0 Lärm)!">
+          <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Ruft 2 Miliz-Kämpfer auf Zeit per Pickup. Lautlos (0 Lärm)!">
             <span class="hotkey-tag">2</span>
             <img class="skill-art" src="assets/ui/skill_scouts.webp" alt="Späher" />
             <span class="skill-label-bar">SPÄHER</span>
@@ -134,20 +134,12 @@
           </button>
 
           <!-- Global Skill 2: Napalm Strike -->
-          <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Massiver Flächen-Feuerschlag + brennender Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
+          <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Feuerschlag + brennender Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
             <span class="hotkey-tag">3</span>
             <img class="skill-art" src="assets/ui/skill_napalm.webp" alt="Napalm" />
             <span class="skill-label-bar">NAPALM</span>
             <div class="skill-cd-overlay hidden"></div>
             <span class="skill-cd-text hidden"></span>
-          </button>
-
-          <!-- Next Wave Call Button -->
-          <button id="btn-call-wave" class="skill-btn skill-wave-call" title="Nächste Welle sofort rufen (Taste W) – Bonus-Schrott & -30% Cooldowns!">
-            <span class="hotkey-tag">W</span>
-            <img class="skill-art" src="assets/ui/skill_wave.webp" alt="Welle" />
-            <span id="call-wave-label" class="skill-label-bar">WELLE START</span>
-            <span id="call-wave-bonus" class="wave-bonus-pill">BEREIT</span>
           </button>
         </div>
 
@@ -168,7 +160,7 @@
         <button id="dbg-scrap">+500 Schrott</button>
         <button id="dbg-xp">+150 Held XP</button>
         <button id="dbg-noise">+45% Lärm</button>
-        <button id="dbg-heal">Zaun Heilen</button>
+        <button id="dbg-heal">Leben auffüllen</button>
         <button id="dbg-cd">Cooldowns Reset</button>
         <button id="dbg-hitboxes">Hitboxen</button>
       </div>
@@ -178,56 +170,64 @@
         <span id="mode-indicator-text">Ziel wählen (Rechtsklick = Abbrechen)</span>
       </div>
 
-      <!-- TITLE / CAMP COMMAND SCREEN -->
-      <div id="title-overlay" class="modal-overlay title-bg-overlay">
-        <div class="camp-shell">
-          <div class="camp-top-row">
-            <div class="camp-brand">
-              <h1 class="game-logo">DEADHOLD</h1>
-              <span class="title-eyebrow">ZOMBIE APOCALYPSE TOWER DEFENSE</span>
-            </div>
-            <div class="camp-meta-bar">
-              <div class="meta-chip">⭐ <strong id="title-stars">0</strong></div>
-              <button id="btn-open-saves" class="camp-tool-btn">💾 SPIELSTAND</button>
-              <button id="btn-open-workshop" class="camp-tool-btn">🔧 WERKSTATT</button>
-            </div>
-          </div>
+      <!-- MAIN MENU: WORLD MAP -->
+      <div id="title-overlay" class="world-screen">
+        <div id="world-map" class="world-map"></div>
 
-          <div class="camp-columns">
-            <!-- Left Column: 3 Illustrated Campaign Maps + 4-Tier Difficulty Strip -->
-            <section class="camp-panel">
-              <div class="camp-section-row">
-                <div class="camp-section-title">🗺️ EINSATZGEBIET</div>
-                <span class="camp-section-hint">3 Karten • 15 Türme</span>
-              </div>
-              <div id="campaign-map-list" class="campaign-map-list"></div>
-              <div class="camp-diff-wrap">
-                <div class="camp-section-title">⚖️ SCHWIERIGKEIT</div>
-                <div id="difficulty-grid" class="difficulty-grid"></div>
-              </div>
-            </section>
-
-            <!-- Right Column: 4 Playable Walking Dead Heroes -->
-            <section class="camp-panel">
-              <div class="camp-section-row">
-                <div class="camp-section-title">🤠 HELDEN-TRUPP</div>
-                <button id="btn-open-hero-skills" class="hero-skills-cta">⚡ HELDEN-UPGRADES</button>
-              </div>
-              <div id="hero-select-grid" class="hero-select-grid"></div>
-              <div id="hero-select-summary" class="hero-select-summary"></div>
-            </section>
+        <header class="world-top hud-scale">
+          <h1 class="game-logo">DEADHOLD</h1>
+          <div class="camp-meta-bar">
+            <div class="meta-chip">⭐ <strong id="title-stars">0</strong></div>
+            <button id="btn-open-saves" class="camp-tool-btn">💾 SPIELSTAND</button>
+            <button id="btn-open-workshop" class="camp-tool-btn">🔧 WERKSTATT</button>
           </div>
+        </header>
 
-          <div class="camp-bottom-bar">
-            <div class="camp-hints">
-              <strong>Rechtsklick:</strong> Held bewegen • <strong>Linksklick:</strong> Bauen &amp; Plündern • <code>1</code> Held <code>Q</code> Ult <code>2</code>/<code>3</code> Skills <code>W</code> Welle <code>Space</code> Pause
-            </div>
-            <div class="camp-actions">
-              <button id="btn-resume-mission" class="primary-btn play-cta hidden">⏵ FORTSETZEN</button>
-              <button id="btn-play-mission" class="primary-btn play-cta">▶ MISSION STARTEN</button>
-            </div>
+        <footer class="world-bottom hud-scale">
+          <button id="btn-open-heroes" class="camp-hero-btn" title="Held wählen und verbessern">
+            <img id="camp-hero-img" src="assets/portrait_rick.webp" alt="" />
+            <span class="camp-hero-text">
+              <strong id="camp-hero-name">Rick Grimes</strong>
+              <span id="camp-hero-level">Stufe 1</span>
+              <em>Held wechseln</em>
+            </span>
+            <span id="camp-hero-points" class="hero-pt-badge hidden">+1 ⚡</span>
+          </button>
+          <button id="btn-resume-mission" class="primary-btn play-cta hidden">⏵ ZURÜCK IN DEN KAMPF</button>
+        </footer>
+      </div>
+
+      <!-- MISSION PANEL OF ONE LEVEL -->
+      <div id="mission-overlay" class="modal-overlay hidden">
+        <div class="mission-card">
+          <button id="btn-mission-close" class="card-close" title="Schließen">✕</button>
+          <img id="mission-img" class="mission-img" src="assets/maps/map_highway.webp" alt="" />
+          <div class="mission-info">
+            <span id="mission-season" class="mission-season"></span>
+            <h2 id="mission-name"></h2>
+            <p id="mission-sub" class="workshop-sub"></p>
+            <div id="mission-stars" class="mission-stars"></div>
+            <ul id="mission-facts" class="mission-facts"></ul>
           </div>
+          <div class="mission-diff">
+            <div class="camp-section-title">SCHWIERIGKEIT</div>
+            <div id="difficulty-grid" class="difficulty-grid"></div>
+          </div>
+          <button id="btn-play-mission" class="primary-btn play-cta">▶ KAMPF STARTEN</button>
         </div>
+      </div>
+
+      <!-- HERO SELECTION -->
+      <div id="hero-overlay" class="modal-overlay hidden">
+        <section class="camp-panel hero-panel">
+          <div class="camp-section-row">
+            <div class="camp-section-title">🤠 HELDEN-TRUPP</div>
+            <button id="btn-open-hero-skills" class="hero-skills-cta">⚡ HELDEN-UPGRADES</button>
+          </div>
+          <div id="hero-select-grid" class="hero-select-grid"></div>
+          <div id="hero-select-summary" class="hero-select-summary"></div>
+          <div class="help-footer"><button id="btn-heroes-close" class="primary-btn">✓ Fertig</button></div>
+        </section>
       </div>
 
       <!-- ALEXANDRIA WORKSHOP (GLOBAL UPGRADES) MODAL -->
@@ -250,7 +250,8 @@
             <button id="btn-ws-reset" class="danger-btn">↺ Alle Sterne zurücksetzen</button>
             <div class="workshop-footer-right">
               <button id="btn-ws-reset-save" class="ghost-btn">Spielstand löschen</button>
-              <button id="btn-ws-close" class="primary-btn">✓ Fertig &amp; Zurück</button>
+              <button id="btn-ws-close" class="secondary-btn">✓ Fertig</button>
+              <button id="btn-ws-resume" class="primary-btn hidden">⏵ Zurück in den Kampf</button>
             </div>
           </div>
         </div>
@@ -295,7 +296,7 @@
             <input id="save-import-file" type="file" accept=".json,application/json" hidden />
           </div>
           <p id="saves-status" class="saves-status" role="status"></p>
-          <div class="help-footer"><button id="btn-saves-close" class="primary-btn">Zurück zum Lager</button></div>
+          <div class="help-footer"><button id="btn-saves-close" class="primary-btn">Zurück</button></div>
         </div>
       </div>
 
@@ -323,7 +324,8 @@
                 <li><strong>Rechtsklick:</strong> Abbrechen ODER Held direkt bewegen</li>
                 <li><strong>1 / Q:</strong> Held wählen / Ultimate auslösen</li>
                 <li><strong>2 / 3:</strong> Späher-Trupp / Napalm-Schlag</li>
-                <li><strong>W / Leertaste / Tab:</strong> Welle rufen / Pause / 1x–2x Tempo</li>
+                <li><strong>Leertaste / Tab:</strong> Pause / 1x–2x Tempo</li>
+                <li><strong>Totenkopf auf der Karte:</strong> Welle starten oder früher rufen</li>
                 <li><strong>F1:</strong> Entwickler-Leiste zum Testen &amp; Balancen</li>
               </ul>
             </div>
@@ -345,7 +347,7 @@
             <button id="btn-end-next" class="primary-btn hidden">▶ Nächste Karte</button>
             <button id="btn-end-retry" class="secondary-btn">↻ Nochmal spielen</button>
             <button id="btn-end-workshop" class="secondary-btn">🔧 Werkstatt</button>
-            <button id="btn-end-title" class="primary-btn">⛺ Zurück zum Lager</button>
+            <button id="btn-end-title" class="primary-btn">🗺️ Zur Weltkarte</button>
           </div>
         </div>
       </div>
@@ -359,6 +361,8 @@
   <script defer src="src/data/heroes.js"></script>
   <script defer src="src/data/upgrades.js"></script>
   <script defer src="src/data/levels.js"></script>
+  <script defer src="src/data/world.js"></script>
+  <script defer src="src/data/rigs.js"></script>
   <script defer src="src/engine/audio.js"></script>
   <script defer src="src/engine/assets.js"></script>
   <script defer src="src/engine/state.js"></script>
@@ -377,11 +381,13 @@
   <script defer src="src/engine/sim/enemies.js"></script>
   <script defer src="src/engine/simulation.js"></script>
   <script defer src="src/engine/draw/shared.js"></script>
+  <script defer src="src/engine/draw/walk.js"></script>
   <script defer src="src/engine/draw/world.js"></script>
   <script defer src="src/engine/draw/units.js"></script>
   <script defer src="src/engine/draw/effects.js"></script>
   <script defer src="src/engine/renderer.js"></script>
   <script defer src="src/ui/ringMenu.js"></script>
+  <script defer src="src/ui/worldMap.js"></script>
   <script defer src="src/ui/hud.js"></script>
   <script defer src="src/main.js"></script>
 </body>

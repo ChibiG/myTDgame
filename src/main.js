@@ -7,16 +7,27 @@
   let state = null;
   let lastTime = 0;
 
-  function resizeCanvas() {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const targetW = Math.max(1280, Math.min(2560, Math.round((rect.width || 1280) * dpr)));
-    const targetH = Math.round(targetW * 9 / 16);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
+  let stage = null;
+  let layoutKey = "";
+
+  /** Fits the 16:9 stage into the window in whole screen pixels and gives the canvas exactly as many: no blur. */
+  function layoutStage() {
+    const dpr = window.devicePixelRatio || 1;
+    const key = window.innerWidth + "x" + window.innerHeight + "@" + dpr;
+    if (key === layoutKey) return;
+    layoutKey = key;
+    const availW = window.innerWidth * dpr;
+    const availH = window.innerHeight * dpr;
+    const w = Math.max(640, Math.min(3840, Math.floor(Math.min(availW, availH * 16 / 9) / 16) * 16));
+    const h = w * 9 / 16;
+    canvas.width = w;
+    canvas.height = h;
+    stage.style.width = w / dpr + "px";
+    stage.style.height = h / dpr + "px";
+    stage.style.left = Math.max(0, Math.round((availW - w) / 2)) / dpr + "px";
+    stage.style.top = Math.max(0, Math.round((availH - h) / 2)) / dpr + "px";
+    // Texts and buttons grow with the stage
+    stage.style.setProperty("--ui", U.clamp(w / dpr / 1400, 0.75, 1.8).toFixed(3));
   }
 
   function canvasCoords(ev) {
@@ -57,15 +68,16 @@
       DH.UI.HUD.showTitle(save);
       return;
     }
+    restored.paused = false;
     enterBattle(restored);
-    DH.UI.showAlert("⏸ Mission geladen. Leertaste drücken zum Weiterkämpfen!", "info", 5);
+    DH.UI.showAlert("Weiter geht's!", "info", 2);
   }
 
   function startGame(levelId, heroId, difficulty) {
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Mission.clear();
     enterBattle(DH.ENGINE.State.createGameState(levelId || "level_1", heroId || "rick", difficulty || "normal", save));
-    DH.UI.showAlert(state.level.name + " – Baue Türme & drücke W für Welle 1!", "info", 3.6);
+    DH.UI.showAlert(state.level.name + " – Baue Türme und klicke auf den Totenkopf für Welle 1!", "info", 5);
   }
 
   function returnToTitle() {
@@ -77,6 +89,29 @@
     }
     save = DH.ENGINE.State.loadSave();
     DH.UI.HUD.showTitle(save);
+  }
+
+  /** The skull on the road starts the next wave. */
+  function isOverBeacon(x, y) {
+    const bp = state.level.beaconPos;
+    return state.waveIndex < state.totalWaves && (state.waveIndex === 0 || state.waveIntermissionTimer > 0) &&
+      U.dist(x, y, bp.x, bp.y) <= 34;
+  }
+
+  let beaconTooltip = false;
+
+  function updateBeaconTooltip(over) {
+    if (over) {
+      const bonus = DH.ENGINE.Sim.earlyWaveBonus(state);
+      DH.UI.RingMenu.showTooltip(
+        '<div class="tt-title">☠️ Welle ' + (state.waveIndex + 1) + (state.waveIndex > 0 ? " früher rufen" : " starten") + "</div>" +
+        (state.waveIndex > 0 ? '<div class="tt-meta">+' + bonus + " Schrott und kürzere Abklingzeiten</div>" : "") +
+        '<div class="tt-desc">' + state.level.waves[state.waveIndex].preview + "</div>",
+        state.level.beaconPos.x - 60, state.level.beaconPos.y);
+    } else if (beaconTooltip) {
+      DH.UI.RingMenu.hideTooltip();
+    }
+    beaconTooltip = over;
   }
 
   function handleLeftClick(x, y) {
@@ -99,8 +134,8 @@
       return;
     }
 
-    const bp = state.level.beaconPos || { x: 48, y: 215 };
-    if ((state.waveIndex === 0 || state.waveIntermissionTimer > 0) && U.dist(x, y, bp.x, bp.y) <= 32) {
+    if (isOverBeacon(x, y)) {
+      DH.UI.RingMenu.hideTooltip();
       DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
       return;
     }
@@ -191,7 +226,10 @@
     }
     state.hoverPadId = hoverPad;
 
-    let overInteractive = !!hoverPad;
+    const overBeacon = !state.mode && !DH.UI.RingMenu.isOpen() && isOverBeacon(x, y);
+    if (!DH.UI.RingMenu.isOpen()) updateBeaconTooltip(overBeacon);
+
+    let overInteractive = !!hoverPad || overBeacon;
     if (!overInteractive) {
       overInteractive =
         state.towers.some(function (t) { return U.dist(x, y, t.x, t.y - 6) <= 32; }) ||
@@ -239,10 +277,6 @@
         DH.UI.RingMenu.close(state);
         state.mode = state.mode === "skill_napalm" ? null : "skill_napalm";
       }
-    } else if (key === "w") {
-      if (state.waveIndex === 0 || state.waveIntermissionTimer > 0) {
-        DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
-      }
     } else if (key === "m") {
       DH.ENGINE.Audio.toggleMute();
       audioChanged();
@@ -261,11 +295,13 @@
   function frame(ts) {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
     lastTime = ts;
+    layoutStage(); // also notices browser zoom and a move to another monitor
 
     if (state) {
       DH.ENGINE.Sim.update(state, dt);
       DH.ENGINE.Renderer.render(ctx, state);
       DH.UI.HUD.sync(state);
+      if (beaconTooltip && !isOverBeacon(state.mouseX, state.mouseY)) updateBeaconTooltip(false);
       autosaveTimer += dt;
       if (autosaveTimer >= AUTOSAVE_SECONDS) {
         autosaveTimer = 0;
@@ -279,8 +315,8 @@
   window.addEventListener("DOMContentLoaded", function () {
     canvas = document.getElementById("game-canvas");
     ctx = canvas.getContext("2d");
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    stage = document.getElementById("stage-container");
+    layoutStage();
     DH.ENGINE.Assets.preload();
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
@@ -329,11 +365,6 @@
           if (cd > 0) return;
           DH.UI.RingMenu.close(state);
           state.mode = state.mode === modeName ? null : modeName;
-        },
-        callNextWave: function () {
-          if (state && (state.waveIndex === 0 || state.waveIntermissionTimer > 0)) {
-            DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
-          }
         },
         debugAction: function (action) {
           if (!state) return;

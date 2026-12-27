@@ -48,8 +48,11 @@
   DH.ENGINE.Sim = {
     update: update,
     startNextWave: P.startNextWave,
+    earlyWaveBonus: P.earlyWaveBonus,
+    killScrap: P.killScrap,
     buildTower: P.buildTower,
     upgradeTower: P.upgradeTower,
+    isTierAllowed: P.isTierAllowed,
     sellTower: P.sellTower,
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,

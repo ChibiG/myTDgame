@@ -6,7 +6,7 @@
   function castGlobalScouts(state, x, y) {
     if (state.skillCooldowns.scouts > 0) return false;
     const cfg = DH.DATA.GLOBAL_SKILLS.scouts;
-    const count = cfg.count + state.mods.extraScoutCount;
+    const count = cfg.count;
     const maxHp = Math.round(cfg.hp * state.mods.scoutHpMult);
     const nearest = U.nearestPointOnPaths(state.paths, x, y);
     const sx = U.dist(x, y, nearest.x, nearest.y) < 95 ? nearest.x : x;
@@ -63,9 +63,9 @@
               homeX: hx, homeY: hy,
               hp: dr.maxHp, maxHp: dr.maxHp, damage: dr.cfg.damage, attackRate: dr.cfg.attackRate,
               armor: dr.cfg.armor, dodge: 0.12, immuneInfection: true, bonusScrapOnKill: 0,
-              style: state.mods.extraScoutCount >= 2 ? "scout_vet" : "scout", alive: true, respawnTimer: 0, respawnTime: 0, lifeTimer: dr.cfg.duration,
+              style: state.mods.scoutHpMult >= 1.19 ? "scout_vet" : "scout", alive: true, respawnTimer: 0, respawnTime: 0, lifeTimer: dr.cfg.duration,
               attackCooldown: 0.15, engagedEnemyId: null, engageSide: 1, facingLockTimer: 0,
-              outOfCombatTimer: 0, facing: -1, animPhase: Math.random() * Math.PI * 2,
+              outOfCombatTimer: 0, facing: -1, animPhase: Math.random() * 40,
               slashTimer: 0, attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
               jumpTimer: 0.28,
             });

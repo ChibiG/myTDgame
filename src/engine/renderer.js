@@ -10,7 +10,8 @@
 
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingQuality = "low"; // the copies already have screen resolution, further smoothing only blurs
+    P.setDrawScale(scaleX);
     ctx.save();
     if (state.screenShake > 0.2) {
       ctx.translate((Math.random() - 0.5) * state.screenShake * 1.6, (Math.random() - 0.5) * state.screenShake * 1.6);
@@ -19,7 +20,7 @@
     // 1. Hand-Painted 1280x720 Battle Map Background
     const mapImg = Assets && Assets.get(state.level.mapImage);
     if (mapImg) {
-      ctx.drawImage(mapImg, 0, 0, U.WIDTH, U.HEIGHT);
+      ctx.drawImage(P.mapCopy(mapImg, ctx.canvas.width, ctx.canvas.height), 0, 0, U.WIDTH, U.HEIGHT);
     } else {
       ctx.fillStyle = "#2b3224";
       ctx.fillRect(0, 0, U.WIDTH, U.HEIGHT);

@@ -125,7 +125,7 @@
         ctx.translate(0, -d.z - h * 0.42);
         ctx.rotate(d.rot);
         ctx.scale(d.facing < 0 ? -1 : 1, 1);
-        ctx.drawImage(airImg, -w / 2, -h / 2, w, h);
+        ctx.drawImage(P.sharpCopy(airImg, h), -w / 2, -h / 2, w, h);
         ctx.restore();
       }
       ctx.restore();

@@ -74,7 +74,7 @@
             s.x += ((desiredX - s.x) / d) * mv;
             s.y += ((desiredY - s.y) / d) * mv;
             s.isMoving = true;
-            s.animPhase += step * 8.5;
+            s.animPhase += mv;
           }
         }
 
@@ -106,7 +106,7 @@
           s.y += ((s.homeY - s.y) / dHome) * mv;
           if (Math.abs(s.homeX - s.x) > 4) s.facing = s.homeX >= s.x ? 1 : -1;
           s.isMoving = true;
-          s.animPhase += step * 8;
+          s.animPhase += mv;
         }
         s.outOfCombatTimer += step;
         if (s.outOfCombatTimer > 2.8 && s.hp < s.maxHp) {

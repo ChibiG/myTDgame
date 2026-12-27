@@ -110,10 +110,15 @@
     enemy.slowTimer = longestTime(enemy.slows);
   }
 
+  /** No enemy can be stunned longer than 2 seconds at a time, bosses only for a moment. */
+  function applyStun(enemy, duration) {
+    enemy.stunTimer = Math.max(enemy.stunTimer, Math.min(duration, enemy.def.isBoss ? 0.5 : 2));
+  }
+
   function applySlow(enemy, amount, duration) {
     if (!(amount > 0) || !(duration > 0)) return;
     enemy.slows = enemy.slows || [];
-    addTimedEffect(enemy.slows, amount, duration, null);
+    addTimedEffect(enemy.slows, Math.min(amount, enemy.def.isBoss ? 0.25 : 0.5), duration, null);
     syncSlow(enemy);
   }
 
@@ -284,6 +289,7 @@
     longestTime: longestTime,
     syncSlow: syncSlow,
     applySlow: applySlow,
+    applyStun: applyStun,
     applyBurn: applyBurn,
     applyBleed: applyBleed,
     tickDamageOverTime: tickDamageOverTime,

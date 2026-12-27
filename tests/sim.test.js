@@ -51,6 +51,14 @@ function test(name, fn) {
   }
 }
 
+// Skips the construction time of a tower
+function finishBuild(tower) { tower.buildTimer = 0; }
+
+// Runs the battle until all towers are built and the fighters stand at their posts
+function finishAllBuilds(st) {
+  while (st.towers.some((t) => t.buildTimer > 0)) Sim.update(st, 0.05);
+}
+
 console.log("\n=== DEADHOLD Automated Engine Test Suite ===\n");
 
 test("1. Data integrity: 5 base towers, 25 total tower stages, 10 Tier-4 specializations", () => {
@@ -136,15 +144,15 @@ test("5. Noise Meter triggers Bonus Horde at 100% and resets cleanly", () => {
 
 test("6. Decoy Mast (T4B) absorbs 52% of nearby artillery noise", () => {
   const save = State.defaultSave();
-  const st = State.createGameState("level_1", "rick", "normal", save);
+  const st = State.createGameState("level_3", "rick", "normal", save);
   st.scrap = 3000;
-  // Build Artillery on pad_2 (486, 365) and Decoy Mast on pad_4 (672, 355) -> dist = 186px (< 230px!)
-  const art = Sim.buildTower(st, "pad_2", "artillery_1");
+  // Two neighbouring pads, closer than the 230px of the Decoy Mast
+  const art = Sim.buildTower(st, "p_pad_1", "artillery_1");
   const baseNoise = Sim.getEffectiveTowerStats(st, art).noise;
-  const tr = Sim.buildTower(st, "pad_4", "traps_1");
-  Sim.upgradeTower(st, tr.id, "traps_2");
-  Sim.upgradeTower(st, tr.id, "traps_3");
-  Sim.upgradeTower(st, tr.id, "decoy_mast");
+  const tr = Sim.buildTower(st, "p_pad_2", "traps_1");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "traps_2");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "traps_3");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "decoy_mast");
   const mutedStats = Sim.getEffectiveTowerStats(st, art);
   assert.strictEqual(mutedStats.mutedByDecoy, true);
   assert.ok(Math.abs(mutedStats.noise - baseNoise * 0.48) < 1e-9, "Displayed noise must be reduced by 52%");
@@ -155,12 +163,12 @@ test("6. Decoy Mast (T4B) absorbs 52% of nearby artillery noise", () => {
 
 test("7. Tesla Coil (T4A) fires Chain Lightning across multiple walkers", () => {
   const save = State.defaultSave();
-  const st = State.createGameState("level_1", "rick", "normal", save);
+  const st = State.createGameState("level_3", "rick", "normal", save);
   st.scrap = 3000;
-  const tr = Sim.buildTower(st, "pad_1", "traps_1");
-  Sim.upgradeTower(st, tr.id, "traps_2");
-  Sim.upgradeTower(st, tr.id, "traps_3");
-  Sim.upgradeTower(st, tr.id, "tesla_coil");
+  const tr = Sim.buildTower(st, "p_pad_1", "traps_1");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "traps_2");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "traps_3");
+  finishBuild(tr); Sim.upgradeTower(st, tr.id, "tesla_coil");
   Sim.startNextWave(st, false);
   let sawArc = false;
   for (let i = 0; i < 300; i++) {
@@ -176,6 +184,7 @@ test("8. Barricade Infection ('We Are All Infected') turns fallen soldier unless
   const st = State.createGameState("level_1", "daryl", "normal", save); // Daryl has no Rick aura
   st.scrap = 500;
   const bar = Sim.buildTower(st, "pad_1", "barricade_1");
+  finishAllBuilds(st);
   Sim.startNextWave(st, false);
   // Move a strong boss directly onto the first barricade soldier to force a fast kill
   const sol = st.soldiers.find((s) => s.towerId === bar.id);
@@ -247,14 +256,14 @@ test("11. All 4 difficulty tiers (easy, normal, veteran, apocalypse) scale lives
   assert.ok(stApoc.enemies[0].maxHp > stEasy.enemies[0].maxHp * 1.6);
 });
 
-test("12. Tower construction animation completes in ~0.85s and turret rotates smoothly toward zombies", () => {
+test("12. Tower construction animation completes in ~1.4s and turret rotates smoothly toward zombies", () => {
   const save = State.defaultSave();
   const st = State.createGameState("level_1", "rick", "normal", save);
   const wt = Sim.buildTower(st, "pad_1", "watchtower_1");
   assert.ok(wt.buildTimer > 0.7, "Freshly built tower must start construction timer");
   Sim.startNextWave(st, false);
-  for (let i = 0; i < 20; i++) Sim.update(st, 0.05); // 1.0s -> construction completes!
-  assert.strictEqual(wt.buildTimer, 0, "Tower should finish building after ~0.85s");
+  for (let i = 0; i < 32; i++) Sim.update(st, 0.05); // 1.6s -> construction completes!
+  assert.strictEqual(wt.buildTimer, 0, "Tower should finish building after ~1.4s");
   for (let j = 0; j < 80; j++) Sim.update(st, 0.05);
   assert.ok(wt.visualAngle !== 0, "Tower turret should rotate toward approaching zombies");
 });
@@ -342,14 +351,14 @@ test("16. Single-Attribute Hero Skill Upgrades & Live Mid-Battle Sync: earned fr
 
   const stBase = State.createGameState("level_1", "negan", "normal", State.defaultSave());
   const stUp = State.createGameState("level_1", "negan", "normal", save);
-  assert.ok(stUp.hero.maxHp >= stBase.hero.maxHp + 220, "neg_tank rank 2 must boost Negan HP by +220");
-  assert.ok(stUp.hero.armor >= stBase.hero.armor + 0.09, "neg_armor rank 1 must boost Negan armor by +10%");
+  assert.ok(stUp.hero.maxHp >= stBase.hero.maxHp + 80, "neg_tank rank 2 must boost Negan HP by +80");
+  assert.ok(stUp.hero.armor >= stBase.hero.armor + 0.039, "neg_armor rank 1 must boost Negan armor by +4%");
 
   // Live Mid-Battle Upgrade Sync test!
   const beforeHp = stUp.hero.maxHp;
   save.heroSkills.negan.neg_tank = 3;
   State.syncHeroLiveStats(stUp, save);
-  assert.strictEqual(stUp.hero.maxHp, beforeHp + 110, "Mid-battle syncHeroLiveStats must immediately add +110 Max HP");
+  assert.strictEqual(stUp.hero.maxHp, beforeHp + 40, "Mid-battle syncHeroLiveStats must immediately add +40 Max HP");
 });
 
 test("17. Reinforcement Pickup Truck drives in, deploys jumping scouts at ~0.45s, and exits cleanly", () => {
@@ -567,26 +576,26 @@ test("25. Hero K.O. & Comeback: Hero falls K.O. on-spot with timer, then revives
   assert.ok(Math.abs(st.hero.x - koX) < 2 && Math.abs(st.hero.y - koY) < 2, "Hero must stand back up right where they fell K.O.");
 });
 
-test("26. Streamlined Global Workshop Pillars: 6 single-attribute 3-rank pillars scale stars [1,1,2], tower damage, scouts & Napalm CD", () => {
+test("26. Streamlined Global Workshop Pillars: 6 single-attribute 3-rank pillars cost stars [1,2,3], tower damage, scouts & Napalm CD", () => {
   assert.strictEqual(DH.DATA.UPGRADE_PILLARS.length, 6);
   const save = State.defaultSave();
-  save.starsEarned = 9;
+  save.starsEarned = 12;
   save.boughtUpgrades = { up_wt: 2, up_scouts: 2, up_napalm: 2 };
-  // Costs: each pillar [1,1,2] -> rank 2 = 2 stars each -> 6 spent, 3 avail
-  assert.strictEqual(State.getSpentStars(save), 6);
+  // Costs: each pillar [1,2,3] -> rank 2 = 3 stars each -> 9 spent, 3 left
+  assert.strictEqual(State.getSpentStars(save), 9);
   assert.strictEqual(State.getAvailableStars(save), 3);
   const mods = State.computeModifiers(save);
-  assert.strictEqual(mods.watchtowerDamageMult, 1.30);
-  assert.strictEqual(mods.extraScoutCount, 2);
-  assert.strictEqual(mods.napalmCooldownReduction, 20);
+  assert.strictEqual(mods.watchtowerDamageMult, 1.20);
+  assert.strictEqual(mods.scoutHpMult, 1.20);
+  assert.strictEqual(mods.napalmCooldownReduction, 10);
 
   const st = State.createGameState("level_1", "rick", "normal", save);
   assert.strictEqual(Sim.castGlobalNapalm(st, 500, 350), true);
-  assert.strictEqual(st.skillCooldowns.napalm, 34, "Rank 2 Napalm pillar should cut CD from 54s to 34s");
+  assert.strictEqual(st.skillCooldowns.napalm, 50, "Rank 2 Napalm pillar should cut CD from 60s to 50s");
   assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
   for (let i = 0; i < 10; i++) Sim.update(st, 0.05);
   const scouts = st.soldiers.filter((s) => s.isScout);
-  assert.strictEqual(scouts.length, 4, "Rank 2 Scouts pillar must deploy 4 scouts!");
+  assert.strictEqual(scouts.length, 2, "The workshop must not add more scouts");
   assert.strictEqual(scouts[0].style, "scout_vet", "Rank 2+ Scouts pillar must upgrade scouts to Veteran Ranger style!");
 });
 
@@ -594,11 +603,12 @@ test("27. Perfect Wave Milestone Bonus awards +15 Scrap when Wave 1 clears with 
   const save = State.defaultSave();
   const st = State.createGameState("level_1", "rick", "normal", save);
   st.scrap = 1500;
-  const t1 = Sim.buildTower(st, "pad_1", "watchtower_1"); Sim.upgradeTower(st, t1.id, "watchtower_2");
-  const t2 = Sim.buildTower(st, "pad_2", "watchtower_1"); Sim.upgradeTower(st, t2.id, "watchtower_2");
-  const t3 = Sim.buildTower(st, "pad_4", "watchtower_1"); Sim.upgradeTower(st, t3.id, "watchtower_2");
+  const t1 = Sim.buildTower(st, "pad_1", "watchtower_1"); finishBuild(t1); Sim.upgradeTower(st, t1.id, "watchtower_2");
+  const t2 = Sim.buildTower(st, "pad_2", "watchtower_1"); finishBuild(t2); Sim.upgradeTower(st, t2.id, "watchtower_2");
+  const t3 = Sim.buildTower(st, "pad_4", "watchtower_1"); finishBuild(t3); Sim.upgradeTower(st, t3.id, "watchtower_2");
   Sim.buildTower(st, "pad_5", "barricade_1");
   st.waveIntermissionMax = 1e9; // keep Wave 2 out: its start resets the flag checked below
+  finishAllBuilds(st);
   Sim.startNextWave(st, false);
   for (let i = 0; i < 1300 && !(st.waveTrackers[1] && st.waveTrackers[1].rewarded); i++) Sim.update(st, 0.05);
   assert.strictEqual(st.waveTrackers[1].rewarded, true, "Wave 1 tracker must resolve once all Wave 1 zombies die");
@@ -698,8 +708,8 @@ test("32. A weak slow never prolongs a strong one", () => {
   parkHero(st);
   const e = spawn(st, "walker");
   const P = DH.ENGINE.SimParts;
-  P.applySlow(e, 0.55, 1);
-  assert.ok(Math.abs(e.slowFactor - 0.45) < 1e-9);
+  P.applySlow(e, 0.5, 1);
+  assert.ok(Math.abs(e.slowFactor - 0.5) < 1e-9);
   for (let i = 0; i < 40; i++) { P.applySlow(e, 0.18, 0.55); Sim.update(st, 0.05); }
   assert.ok(Math.abs(e.slowFactor - 0.82) < 1e-9, "Only the weak slow may remain, factor=" + e.slowFactor);
   for (let i = 0; i < 20; i++) Sim.update(st, 0.05);
@@ -726,6 +736,8 @@ test("34. Tower upgrades must follow the upgrade path", () => {
   const st = newBattle();
   const tower = Sim.buildTower(st, "pad_1", "watchtower_1");
   assert.strictEqual(Sim.upgradeTower(st, tower.id, "minigun_nest"), false);
+  assert.strictEqual(Sim.upgradeTower(st, tower.id, "watchtower_2"), false, "Not while it is being built");
+  finishBuild(tower);
   assert.strictEqual(Sim.upgradeTower(st, tower.id, "watchtower_2"), true);
 });
 
@@ -733,6 +745,7 @@ test("35. A second fighter keeps holding the enemy when the first one falls", ()
   const st = newBattle();
   parkHero(st);
   Sim.buildTower(st, "pad_4", "barricade_1");
+  finishAllBuilds(st);
   const e = spawn(st, "swat");
   const [a, b] = st.soldiers;
   Object.assign(e, { x: a.homeX, y: a.homeY, engagedBy: a.id });
@@ -746,9 +759,10 @@ test("35. A second fighter keeps holding the enemy when the first one falls", ()
   assert.ok(e.pathDist - heldAt < 1, "Enemy must not walk on");
 });
 
-test("36. The whole workshop can be completed with the stars of the campaign", () => {
+test("36. The planned 20 levels give enough stars for the whole workshop", () => {
   const cost = DH.DATA.UPGRADE_PILLARS.reduce((sum, p) => sum + p.costs.reduce((a, c) => a + c, 0), 0);
-  assert.ok(State.maxStars() >= cost, `${State.maxStars()} stars for ${cost} star costs`);
+  const starsPerLevel = State.maxStars() / DH.DATA.LEVEL_ORDER.length;
+  assert.ok(starsPerLevel * DH.DATA.WORLD_ROUTE.length >= cost, `${starsPerLevel} stars per level for ${cost} star costs`);
 });
 
 test("37. A running battle survives closing the browser", () => {
@@ -796,6 +810,66 @@ test("38. Old, damaged and foreign saves are handled safely", () => {
   assert.strictEqual(State.loadSave().starsEarned, 0);
   assert.strictEqual(fakeStorage.deadhold_td_save_v2_defekt, "{kaputt");
   delete fakeStorage.deadhold_td_save_v2;
+});
+
+test("39. Barricade fighters appear only when the tower is finished", () => {
+  const st = newBattle();
+  Sim.buildTower(st, "pad_1", "barricade_1");
+  for (let i = 0; i < 10; i++) Sim.update(st, 0.05);
+  assert.strictEqual(st.soldiers.length, 0, "Nobody may come out of a building site");
+  assert.strictEqual(DH.ENGINE.Mission.store(st, State.defaultSave()), true);
+  const loaded = DH.ENGINE.Mission.restore(DH.ENGINE.Mission.load(), State.defaultSave());
+  loaded.paused = false;
+  finishAllBuilds(loaded);
+  assert.strictEqual(loaded.soldiers.length, 3, "Also after leaving and coming back while building");
+  DH.ENGINE.Mission.clear();
+});
+
+test("40. Every map limits the tower level", () => {
+  const reachable = { level_1: 2, level_2: 3, level_3: 4 };
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = newBattle(lid);
+    st.scrap = 5000;
+    const tower = Sim.buildTower(st, st.pads[0].id, "watchtower_1");
+    for (let i = 0; i < 5; i++) {
+      finishBuild(tower);
+      const next = DH.DATA.TOWERS[tower.defId].upgradesTo;
+      if (next && next[0]) Sim.upgradeTower(st, tower.id, next[0]);
+    }
+    assert.strictEqual(DH.DATA.TOWERS[tower.defId].tier, reachable[lid], lid);
+  }
+});
+
+test("41. A battle can be continued before the first tower and the first wave", () => {
+  const save = State.defaultSave();
+  assert.strictEqual(DH.ENGINE.Mission.store(newBattle("level_1", "rick", save), save), true);
+  const data = DH.ENGINE.Mission.load();
+  assert.ok(data && DH.ENGINE.Mission.restore(data, save));
+  assert.strictEqual(DH.ENGINE.Mission.hasProgress(data), false, "Nothing to lose yet, so no question before a new start");
+  DH.ENGINE.Mission.clear();
+});
+
+test("42. Every level has its own place on the world map", () => {
+  const places = DH.DATA.LEVEL_ORDER.map((lid) => DH.DATA.LEVELS[lid].place);
+  assert.strictEqual(new Set(places).size, places.length);
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    assert.ok(DH.DATA.placeOf(DH.DATA.LEVELS[lid]) && DH.DATA.seasonOf(DH.DATA.LEVELS[lid]), lid);
+  }
+});
+
+test("43. Upgrades bought at the old prices are refunded instead of left unpaid", () => {
+  const old = Object.assign(State.defaultSave(), { starsEarned: 4, boughtUpgrades: { up_wt: 3 } });
+  const save = State.normalizeSave(old);
+  assert.strictEqual(State.getAvailableStars(save), 4);
+});
+
+test("44. Slows and stuns stay within their limits", () => {
+  const st = newBattle();
+  const e = spawn(st, "walker");
+  DH.ENGINE.SimParts.applySlow(e, 0.9, 5);
+  DH.ENGINE.SimParts.applyStun(e, 9);
+  assert.strictEqual(e.slowFactor, 0.5);
+  assert.strictEqual(e.stunTimer, 2);
 });
 
 console.log("\nPassed " + passed + " tests.\n");

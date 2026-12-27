@@ -87,7 +87,7 @@
       hitAnimTimer: 0,
       hitDir: -1,
       isMoving: false,
-      animPhase: Math.random() * Math.PI * 2,
+      animPhase: Math.random() * 40, // distance walked, drives the leg movement
       knockVx: 0,
       knockVy: 0,
       knockZ: 0,
@@ -98,11 +98,14 @@
     return enemy;
   }
 
+  /** Scrap for calling the next wave before its countdown ends. */
+  function earlyWaveBonus(state) { return Math.round(8 + state.waveIntermissionTimer * 1.4); }
+
   function startNextWave(state, isEarlyCall) {
     if (state.waveIndex >= state.totalWaves) return false;
 
     if (isEarlyCall && state.waveIndex > 0 && state.waveIntermissionTimer > 0) {
-      const bonusScrap = Math.round(8 + state.waveIntermissionTimer * 1.4);
+      const bonusScrap = earlyWaveBonus(state);
       state.scrap += bonusScrap;
       state.stats.scrapEarned += bonusScrap;
       const bp = state.level.beaconPos || { x: 110, y: 195 };
@@ -230,6 +233,7 @@
     recordWaveEnemyResolved: recordWaveEnemyResolved,
     spawnEnemy: spawnEnemy,
     startNextWave: startNextWave,
+    earlyWaveBonus: earlyWaveBonus,
     updateWaves: updateWaves,
     updateCorpses: updateCorpses,
     checkOutcome: checkOutcome,

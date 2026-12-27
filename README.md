@@ -8,7 +8,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 
 ## Speichern
 - Das Spiel speichert automatisch im Browser: Sterne, Upgrades, Helden-Level, Toneinstellungen und den laufenden Kampf (alle 5 Sekunden und beim Schließen).
-- Im Lager erscheint **„Fortsetzen“**, solange eine Mission läuft.
+- Auf der Weltkarte erscheint **„Zurück in den Kampf“**, solange ein Kampf läuft, auch in der Werkstatt.
 - Unter **„Spielstand“** kannst du eine Sicherungsdatei herunterladen und wieder laden, zum Beispiel in einem anderen Browser. Wer die Browserdaten löscht, löscht auch den Spielstand.
 
 ## Entwicklung
@@ -17,13 +17,14 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 - **Aufbau:** Spielwerte in `src/data`, Regeln in `src/engine/sim`, Zeichnen in `src/engine/draw`, Oberfläche in `src/ui`. Neue Dateien müssen in `index.html` eingetragen werden; die Tests laden dieselbe Liste.
 
 ## Enthaltene Features
+- **Weltkarte als Hauptmenü** mit 20 Plätzen für die Staffeln 1 bis 4. Ein neues Level bekommt in `src/data/levels.js` mit `place` seinen Platz, die Straße steht in `src/data/world.js`.
 - **3 handgebaute Kampagnen-Karten:**
-  1. **Highway 85 – Blockade** (10 Wellen • Boss: *Gefängnis-Juggernaut*)
-  2. **Hershels Farm – Scheune** (10 Wellen • Savior-Plünderer & Flüsterer • Boss: *Scheunen-Herden-Alpha*)
-  3. **West Georgia Gefängnishof** (12 Wellen • Doppel-Durchbruch • Endboss: *Der Governor im Panzer*)
+  1. **Highway 85 – Blockade** (10 Wellen • Türme bis Stufe 2 • Boss: *Gefängnis-Juggernaut*)
+  2. **Hershels Farm – Scheune** (10 Wellen • Savior-Plünderer & Flüsterer • Türme bis Stufe 3 • Boss: *Scheunen-Herden-Alpha*)
+  3. **West Georgia Gefängnishof** (12 Wellen • Doppel-Durchbruch • Türme bis Stufe 4 • Endboss: *Der Governor im Panzer*)
 - **15 Türme (5 Basis-Türme Lv 1–3 + 10 Stufe-4-Spezialisierungen):**
   - **Wachturm** → *Armbrust-Nest (0 Lärm)* / *.50-Cal Scharfschütze*
-  - **Barrikaden-Posten** (mit Rally-Point) → *Riot-Schildwall (infektionsimmun)* / *Plünderer-Trupp (+Schrott)*
+  - **Barrikaden-Posten** (mit Wegpunkt für die Kämpfer) → *Riot-Schildwall (infektionsimmun)* / *Plünderer-Trupp (+Schrott)*
   - **Feuer- & Chemie-Posten** *(ignoriert Rüstung!)* → *Flammenwerfer-Bunker* / *Säure-Labor (0 Lärm)*
   - **Schrott-Geschütz** → *Minigun-Nest* / *Rohrbomben-Mörser*
   - **Fallen- & Köder-Station** → *Generator-Schocker (Tesla-Kettenblitz)* / *Lautsprecher-Ködermast (absorbiert 52% Lärm!)*
@@ -38,4 +39,5 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 - **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen
 - **Rechtsklick:** Aktiven Zielmodus abbrechen **oder** Held direkt dorthin bewegen
 - **`1`** Held • **`Q`** Helden-Ultimate • **`2`** Späher-Trupp • **`3`** Napalm-Schlag
-- **`W`** Welle rufen (Früh-Bonus & -30% Cooldown!) • **`Leertaste`** Pause • **`Tab`** 1x/2x Tempo • **`M`** Ton • **`H`** Handbuch • **`F1`** Dev-Tools
+- **Totenkopf auf der Karte:** Welle starten oder früher rufen (Früh-Bonus & -30% Cooldown!)
+- **`Leertaste`** Pause • **`Tab`** 1x/2x Tempo • **`M`** Ton • **`H`** Handbuch • **`F1`** Dev-Tools

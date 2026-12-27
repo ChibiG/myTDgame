@@ -22,21 +22,17 @@ html, body {
   overflow: hidden;
 }
 
-#app {
-  width: 100vw; height: 100vh;
-  display: flex; align-items: center; justify-content: center;
-}
-
+/* Size and position are set in whole screen pixels by layoutStage() in src/main.js */
 #stage-container {
-  position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  max-width: 2560px; max-height: 1440px;
+  position: absolute;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.88), 0 0 0 2px #2c332c;
   background: #141814;
   overflow: hidden;
-  border-radius: 6px;
 }
+
+/* Texts and buttons grow with the stage */
+.hud-scale, #ring-menu, #game-tooltip, #alert-banner, .mode-indicator, .debug-bar,
+.place-level, .place-planned, .season-sign, .modal-overlay > * { zoom: var(--ui, 1); }
 
 #game-canvas { display: block; width: 100%; height: 100%; cursor: default; }
 .hidden { display: none !important; }
@@ -174,12 +170,6 @@ html, body {
 .skill-btn.on-cd { opacity: 0.72; cursor: not-allowed; }
 .skill-ult { border-color: #c9942c; }
 .skill-napalm { border-color: #b84a24; }
-.skill-wave-call { width: 88px; border-color: #c74136; }
-.skill-wave-call.ready-pulse { animation: waveBtnPulse 1.1s infinite alternate; }
-@keyframes waveBtnPulse {
-  from { box-shadow: 0 0 8px rgba(226, 75, 45, 0.5); border-color: #d64e33; }
-  to { box-shadow: 0 0 22px rgba(255, 210, 90, 0.9); border-color: #ffd95c; }
-}
 .skill-art {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
 }
@@ -188,12 +178,6 @@ html, body {
   background: linear-gradient(180deg, rgba(16, 12, 9, 0.15) 0%, rgba(14, 10, 8, 0.92) 45%);
   font-size: 9px; font-weight: 900; letter-spacing: 0.03em; text-align: center;
   color: #fff4d2; text-shadow: 0 1px 2px #000; line-height: 1.05;
-}
-.wave-bonus-pill {
-  position: absolute; top: 3px; right: 2px; z-index: 3;
-  padding: 1px 3px; border-radius: 4px; background: rgba(18, 12, 8, 0.90);
-  border: 1px solid #f2ba3d; font-size: 7.5px; font-weight: 900; color: #ffe066;
-  max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .skill-cd-overlay { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(8, 10, 9, 0.78); pointer-events: none; z-index: 4; }
 .skill-cd-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px #000; pointer-events: none; z-index: 5; }
@@ -243,6 +227,8 @@ html, body {
 .ring-node.cant-afford { opacity: 0.5; border-color: #7c3535; }
 .ring-node.ring-sell { border-color: #b44335; background: radial-gradient(circle at 30% 25%, #47211d, #200e0c); }
 .ring-node.ring-rally { border-color: #4d91c7; background: radial-gradient(circle at 30% 25%, #1e3b52, #101e2b); }
+.ring-node.ring-locked { border-color: #6a665d; background: radial-gradient(circle at 35% 28%, #34312b, #171512); cursor: not-allowed; }
+.ring-node.ring-locked .ring-role-tag { background: #8d877a; }
 .ring-node.ring-spec { border-color: #e29b2e; background: radial-gradient(circle at 30% 25%, #4a3717, #201708); }
 .ring-icon { font-size: 19px; line-height: 1; }
 .ring-cost { font-size: 10px; font-weight: 900; color: #f6c453; margin-top: 2px; }
@@ -285,61 +271,102 @@ html, body {
 .debug-bar button { padding: 3px 7px; font-size: 10.5px; font-weight: 700; border-radius: 5px; border: 1px solid #3c5d7e; background: #1d2d3d; color: #dceeff; cursor: pointer; }
 .debug-bar button:hover { background: #2c4660; }
 
-/* ===== CAMP COMMAND / TITLE SCREEN ===== */
+/* ===== WINDOWS ===== */
 .modal-overlay {
-  position: absolute; inset: 0; z-index: 50;
+  position: absolute; inset: 0; z-index: 60;
   background: radial-gradient(circle at center, rgba(16, 20, 17, 0.8), rgba(7, 9, 8, 0.94));
   backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
   padding: clamp(8px, 1.6vh, 18px);
 }
 
-/* ===== CAMP COMMAND SCREEN (Tactile Kingdom-Rush War-Room UI, Zero-Clip Responsive!) ===== */
-.title-bg-overlay {
-  backdrop-filter: none;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-image:
-    radial-gradient(ellipse at center, rgba(16, 13, 10, 0.42) 0%, rgba(8, 7, 5, 0.88) 100%),
-    url("assets/maps/map_highway.webp");
-  transition: background-image 0.25s ease;
-}
+#mission-overlay, #hero-overlay { background: rgba(12, 9, 6, 0.55); backdrop-filter: none; }
 
-.camp-shell {
-  width: min(98%, 1140px);
-  height: 100%;
-  max-height: 675px;
-  padding: clamp(10px, 1.8vh, 16px) clamp(14px, 2vw, 22px);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(28, 23, 18, 0.94) 0%, rgba(16, 14, 11, 0.96) 100%);
-  border: 2.5px solid #8a6c40;
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(255, 224, 150, 0.28),
-    inset 0 0 0 2px rgba(15, 11, 8, 0.7);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(7px, 1.2vh, 12px);
-  overflow: hidden;
+/* ===== MAIN MENU: WORLD MAP ===== */
+.world-screen {
+  position: absolute; inset: 0; z-index: 50;
+  background: url("assets/maps/world_map.webp") center / 100% 100% no-repeat;
 }
+.world-map { position: absolute; inset: 0; }
+.world-top, .world-bottom {
+  position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 18px; pointer-events: none;
+}
+.world-top { top: 0; background: linear-gradient(180deg, rgba(14, 9, 5, 0.85), rgba(14, 9, 5, 0)); padding-bottom: 26px; }
+.world-bottom { bottom: 0; align-items: flex-end; padding-bottom: 16px; }
+.world-top > *, .world-bottom > * { pointer-events: auto; }
 
-.camp-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  border-bottom: 1.5px solid rgba(212, 168, 92, 0.25);
-  padding-bottom: clamp(6px, 1vh, 10px);
+.season-sign {
+  position: absolute; transform: translate(-50%, -50%); padding: 5px 16px 6px; text-align: center; white-space: nowrap;
+  background: linear-gradient(180deg, #6b4a26, #4a3118); border: 2px solid #26180a; border-radius: 5px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 220, 160, 0.3); pointer-events: none;
 }
-.camp-brand {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 0;
-  flex-wrap: nowrap;
+.season-sign span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #e2bd80; }
+.season-sign strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 16px; letter-spacing: 0.05em; color: #fbeccb; }
+
+.place-planned {
+  position: absolute; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%;
+  background: #3d382f; border: 2.5px solid #15120d; box-shadow: 0 0 0 1.5px rgba(214, 196, 154, 0.5);
 }
+.place-level {
+  position: absolute; width: 112px; height: 104px; margin: -32px 0 0 -56px; padding: 0; border: 0; background: none;
+  color: #fff3d0; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: inherit;
+  transition: transform 0.14s;
+}
+.place-level:hover:not(:disabled) { transform: scale(1.08); }
+.place-level:disabled { cursor: not-allowed; }
+.place-img {
+  width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; border: 4px solid #d8a02c; background-size: 220%; background-position: center;
+  box-shadow: 0 0 0 2.5px #22160a, 0 6px 14px rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.place-level.next .place-img { border-color: #e2452f; animation: placePulse 1s infinite alternate; }
+.place-level.locked .place-img { border-color: #6a665d; background-blend-mode: luminosity; background-color: #33312d; box-shadow: 0 0 0 2.5px #1c1a17, inset 0 0 0 40px rgba(20, 19, 17, 0.55); }
+@keyframes placePulse {
+  from { box-shadow: 0 0 0 2.5px #22160a, 0 0 6px 3px rgba(255, 120, 60, 0.35); }
+  to { box-shadow: 0 0 0 2.5px #22160a, 0 0 20px 9px rgba(255, 170, 70, 0.85); }
+}
+.place-stars {
+  margin-top: -9px; padding: 0 8px; border-radius: 99px; background: #22160a; border: 1.5px solid #8b6a37;
+  color: #ffd046; font-size: 13px; line-height: 17px; white-space: nowrap; z-index: 1;
+}
+.place-level.locked .place-stars { display: none; }
+.place-name {
+  margin-top: 3px; padding: 1px 8px 2px; border-radius: 4px; background: rgba(24, 16, 8, 0.88);
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.place-level.locked .place-name { color: #b9b1a1; }
+
+.camp-hero-btn {
+  position: relative; display: flex; align-items: center; gap: 11px; padding: 6px 16px 6px 6px; border-radius: 11px;
+  border: 2px solid #8a6c40; background: linear-gradient(180deg, rgba(46, 36, 25, 0.96), rgba(22, 17, 12, 0.96));
+  color: #f8ebc8; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); font-family: inherit;
+}
+.camp-hero-btn:hover { border-color: #ffd054; }
+.camp-hero-btn img { width: 60px; height: 60px; border-radius: 8px; display: block; }
+.camp-hero-text { display: flex; flex-direction: column; font-size: 12px; line-height: 1.4; }
+.camp-hero-text strong { font-size: 15px; }
+.camp-hero-text em { font-style: normal; color: #e4a846; font-weight: 700; }
+
+.mission-card {
+  position: relative; width: 720px; max-width: 96%; padding: 18px; border-radius: 14px;
+  display: grid; grid-template-columns: 330px 1fr; gap: 14px 18px;
+  background: linear-gradient(180deg, #2c2319, #17120d); border: 2.5px solid #8a6c40;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 224, 150, 0.28);
+}
+.mission-img { width: 330px; height: 186px; object-fit: cover; border-radius: 9px; border: 2px solid #6b5638; display: block; }
+.mission-info h2 { margin: 3px 0 4px; padding-right: 30px; font-size: 22px; line-height: 1.15; color: #f9ebc6; }
+.mission-season { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #e4a846; }
+.mission-stars { margin: 8px 0 6px; font-size: 24px; letter-spacing: 3px; line-height: 1; color: #ffd046; }
+.mission-facts { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.6; color: #cfc6b3; }
+.mission-facts strong { color: #fff2cc; }
+.mission-diff { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 7px; }
+.mission-card .play-cta { grid-column: 1 / -1; justify-self: center; min-width: 280px; }
+.card-close {
+  position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 8px; padding: 0;
+  border: 1.5px solid #6b5638; background: #241d15; color: #f5e6c4; font-size: 14px; cursor: pointer;
+}
+.card-close:hover { border-color: #ffd054; }
+.hero-panel { width: 720px; max-width: 96%; max-height: 96%; background: linear-gradient(180deg, #2c2319, #17120d); border: 2.5px solid #8a6c40; }
+
 .game-logo {
   margin: 0;
   font-family: var(--font-display);
@@ -349,15 +376,6 @@ html, body {
   color: #f8e8c0;
   text-shadow: 0 3px 0 #6b2214, 0 6px 16px rgba(0, 0, 0, 0.95);
   white-space: nowrap;
-}
-.title-eyebrow {
-  font-size: clamp(9.5px, 0.95vw, 11.5px);
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  color: #e4a846;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .camp-meta-bar {
   display: flex;
@@ -391,14 +409,6 @@ html, body {
 }
 .camp-tool-btn:hover { border-color: #ffd054; filter: brightness(1.15); transform: translateY(-1px); }
 
-.camp-columns {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  gap: clamp(8px, 1.2vw, 14px);
-}
 .camp-panel {
   min-height: 0;
   min-width: 0;
@@ -425,12 +435,6 @@ html, body {
   font-weight: 900;
   letter-spacing: 0.08em;
   color: #f3d280;
-  white-space: nowrap;
-}
-.camp-section-hint {
-  font-size: 10px;
-  font-weight: 700;
-  color: #a99b82;
   white-space: nowrap;
 }
 .hero-skills-cta {
@@ -460,88 +464,6 @@ html, body {
   border: 1.5px solid #1b1309; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
-/* 3 Illustrated Campaign Map Cards with Painted Map Thumbnails */
-.campaign-map-list {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(5px, 0.8vh, 7px);
-}
-.map-card {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  text-align: left;
-  padding: clamp(5px, 0.7vh, 7px) clamp(8px, 0.9vw, 10px);
-  border-radius: 9px;
-  border: 1.5px solid #4a3f2f;
-  background: linear-gradient(90deg, rgba(36, 30, 22, 0.92) 0%, rgba(24, 21, 16, 0.88) 100%);
-  color: var(--text-main);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-.map-card:hover { border-color: #c8a258; background: linear-gradient(90deg, rgba(50, 40, 28, 0.95) 0%, rgba(32, 27, 20, 0.92) 100%); }
-.map-card.selected {
-  border-color: #ffd054;
-  background: linear-gradient(90deg, rgba(96, 66, 22, 0.45) 0%, rgba(42, 32, 18, 0.92) 100%);
-  box-shadow: 0 0 14px rgba(255, 200, 70, 0.28), inset 0 0 0 1px rgba(255, 224, 130, 0.2);
-}
-.map-card.locked {
-  opacity: 0.56;
-  cursor: not-allowed;
-  border-color: #363027;
-  background: rgba(16, 15, 13, 0.88);
-}
-.map-card.locked:hover { border-color: #363027; background: rgba(16, 15, 13, 0.88); }
-.map-card.locked .map-card-thumb { filter: grayscale(0.9) brightness(0.55); border-color: #3b352c; }
-.map-lock-tag {
-  display: inline-block; padding: 2px 7px; border-radius: 5px;
-  background: rgba(120, 32, 24, 0.55); border: 1px solid #9e4738;
-  color: #ffc5b8; font-size: 10px; font-weight: 900; letter-spacing: 0.04em;
-}
-.map-card-thumb {
-  width: clamp(86px, 10.5vw, 140px);
-  height: clamp(50px, 9.4vh, 80px);
-  border-radius: 7px;
-  object-fit: cover;
-  border: 2px solid #6b5638;
-  flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72);
-}
-.map-card.selected .map-card-thumb { border-color: #ffd054; }
-.map-card-info { flex: 1; min-width: 0; }
-.map-card-name {
-  font-size: clamp(11.5px, 1.15vw, 13.5px);
-  font-weight: 900;
-  color: #f9ebc6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.map-card-sub {
-  font-size: clamp(9.5px, 0.88vw, 10.8px);
-  color: #b5aa95;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.map-card-meta { text-align: right; flex-shrink: 0; }
-.map-card-stars { font-size: clamp(12px, 1.1vw, 14px); letter-spacing: 1px; white-space: nowrap; }
-.map-card-best { font-size: 9.5px; color: #c4cfaf; margin-top: 2px; white-space: nowrap; }
-
-/* Compact 4-Column Horizontal Difficulty Strip (Zero Vertical Overflow!) */
-.camp-diff-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex-shrink: 0;
-}
 .difficulty-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -715,32 +637,6 @@ html, body {
 .hd-mini-pip.on { background: #ffd046; border-color: #fff2b2; box-shadow: 0 0 4px rgba(255, 208, 70, 0.7); }
 .hd-plus { font-size: 10px; font-weight: 900; color: #ffd046; margin-left: 2px; }
 
-/* Pinned Bottom Launch Bar (ALWAYS 100% VISIBLE!) */
-.camp-bottom-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-  border-top: 1.5px solid rgba(212, 168, 92, 0.25);
-  padding-top: clamp(7px, 1vh, 10px);
-}
-.camp-hints {
-  font-size: clamp(9.5px, 0.88vw, 11px);
-  color: #bfb5a1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.camp-hints strong { color: #e8dec5; }
-.camp-hints code {
-  padding: 1px 4px;
-  background: rgba(255, 220, 140, 0.14);
-  border: 1px solid rgba(255, 210, 110, 0.25);
-  border-radius: 4px;
-  color: #ffd875;
-  font-weight: 800;
-}
 .play-cta {
   padding: clamp(8px, 1.2vh, 12px) clamp(18px, 2.2vw, 28px);
   font-size: clamp(12.5px, 1.2vw, 15px);
@@ -751,6 +647,8 @@ html, body {
   background: linear-gradient(180deg, #e59322 0%, #a84912 100%);
   box-shadow: 0 5px 20px rgba(229, 147, 34, 0.5), inset 0 1px 0 rgba(255, 244, 195, 0.5);
 }
+
+.play-cta small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0; opacity: 0.9; }
 
 /* Buttons & Shared Modals */
 .primary-btn, .secondary-btn, .danger-btn, .ghost-btn {
@@ -842,7 +740,6 @@ html, body {
 .saves-card { width: min(560px, 94%); font-size: 14px; line-height: 1.5; }
 .saves-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
 .saves-status { min-height: 1.5em; margin: 6px 0; color: #ffd054; }
-.camp-actions { display: flex; gap: 10px; flex-shrink: 0; }
 .help-card h2 { margin: 0 0 14px; color: #f6e3b4; }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
 .help-box { padding: 12px; background: rgba(0, 0, 0, 0.28); border: 1px solid #3c473a; border-radius: 9px; }

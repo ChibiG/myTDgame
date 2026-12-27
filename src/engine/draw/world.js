@@ -459,9 +459,8 @@
 
   function drawBreacherZombie(ctx, br) {
     const Assets = DH.ENGINE.Assets;
-    const img = Assets && Assets.get(Assets.enemySpriteKey(br.typeId || "walker", 0));
+    const key = Assets.enemySpriteKey(br.typeId || "walker", 0);
     const lungeP = br.lungeTimer > 0 ? Math.sin((br.lungeTimer / 0.26) * Math.PI) : 0;
-    const bob = !br.arrived ? Math.sin(br.animPhase * 2) * 1.4 : 0;
     const lx = lungeP * 9;
     const tilt = lungeP * 0.16;
 
@@ -469,9 +468,8 @@
     ctx.translate(br.x, br.y);
     ctx.fillStyle = "rgba(16, 12, 8, 0.44)";
     ctx.beginPath(); ctx.ellipse(lx * 0.4, 4, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
-    if (img) {
-      P.drawSpriteAnchored(ctx, img, lx, 5 - bob, br.typeId === "swat" ? 48 : 44, false, tilt, 1, 1);
-    }
+    P.drawFigure(ctx, key, br.arrived ? null : br.typeId === "swat" ? "stomp" : "shamble", br.animPhase,
+      lx, 5, br.typeId === "swat" ? 48 : 44, false, tilt, 1, 1);
     if (br.lungeTimer > 0.06) {
       ctx.strokeStyle = "#ff523d"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
       for (let sc = -1; sc <= 1; sc++) {
@@ -547,7 +545,7 @@
     ctx.save();
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
     if (skullImg) {
-      ctx.drawImage(skullImg, -r, -r, r * 2, r * 2);
+      ctx.drawImage(P.sharpCopy(skullImg, 52), -r, -r, r * 2, r * 2);
     } else {
       ctx.fillStyle = "#8a1f1a"; ctx.fillRect(-r, -r, r * 2, r * 2);
     }
@@ -560,7 +558,7 @@
     ctx.strokeStyle = "#e09d2c"; ctx.lineWidth = 1.6;
     P.roundRect(ctx, -42, 28, 84, 17, 4); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#ffe282"; ctx.font = "900 9.5px Segoe UI, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(state.waveIndex === 0 ? "WELLE START" : "FRÜH RUFEN!", 0, 39.5);
+    ctx.fillText(state.waveIndex === 0 ? "WELLE 1" : "WELLE " + (state.waveIndex + 1) + " · " + Math.ceil(state.waveIntermissionTimer) + "s", 0, 39.5);
     ctx.restore();
   }
 

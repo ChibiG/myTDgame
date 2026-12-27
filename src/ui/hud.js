@@ -1,4 +1,4 @@
-// Camp Command Screen (3 Maps + 4 Heroes), HUD, Alexandria Workshop, Inspector & End Screen
+// Main menu with hero selection, HUD, Alexandria Workshop, Inspector & End Screen
 (function (DH) {
   let alertTimeout = null;
   let els = {};
@@ -16,14 +16,14 @@
       "hero-card", "btn-hud-hero-up", "hero-portrait-img", "hero-name", "hero-lvl-badge", "hero-state-tag",
       "hero-hp-fill", "hero-hp-text", "hero-xp-fill", "hero-xp-text",
       "btn-skill-ultimate", "ult-icon", "ult-name", "btn-skill-scouts", "btn-skill-napalm",
-      "btn-call-wave", "call-wave-label", "call-wave-bonus",
       "inspector-panel", "insp-title", "insp-badge", "insp-stats", "insp-desc",
       "debug-bar", "mode-indicator", "mode-indicator-text", "alert-banner",
-      "title-overlay", "title-stars", "campaign-map-list", "difficulty-grid", "hero-select-grid", "hero-select-summary",
-      "btn-play-mission", "btn-resume-mission", "btn-open-saves", "saves-overlay", "saves-status",
+      "title-overlay", "title-stars", "hero-overlay", "btn-open-heroes", "btn-heroes-close", "camp-hero-img", "camp-hero-name", "camp-hero-level",
+      "camp-hero-points", "hero-select-grid", "hero-select-summary",
+      "btn-resume-mission", "btn-open-saves", "saves-overlay", "saves-status",
       "btn-save-export", "btn-save-import", "save-import-file", "btn-saves-close", "btn-open-workshop", "btn-open-hero-skills",
       "workshop-overlay", "ws-stars-avail", "workshop-grid",
-      "btn-ws-reset", "btn-ws-reset-save", "btn-ws-close",
+      "btn-ws-reset", "btn-ws-reset-save", "btn-ws-close", "btn-ws-resume",
       "hero-skills-overlay", "hs-portrait", "hs-name", "hs-sub", "hs-pts-avail", "hero-skills-grid",
       "btn-hs-reset", "btn-hs-close",
       "help-overlay", "btn-help-close",
@@ -48,14 +48,26 @@
     callbacks = cbs;
     cacheElements();
 
-    els["btn-play-mission"].addEventListener("click", function () {
+    DH.UI.WorldMap.init({
+      save: callbacks.getSave,
+      start: function (levelId) {
+        DH.ENGINE.Audio.unlock();
+        DH.ENGINE.Audio.play("click");
+        const s = callbacks.getSave();
+        const running = DH.ENGINE.Mission.load();
+        if (running && DH.ENGINE.Mission.hasProgress(running) &&
+          !window.confirm("Es gibt einen angefangenen Kampf. Neu starten und ihn verwerfen?")) return;
+        callbacks.startGame(levelId, s.selectedHero, s.selectedDifficulty);
+      },
+    });
+    els["btn-open-heroes"].addEventListener("click", function () {
       DH.ENGINE.Audio.unlock();
       DH.ENGINE.Audio.play("click");
-      const s = callbacks.getSave();
-      let lid = s.selectedLevel || "level_1";
-      if (!DH.ENGINE.State.isLevelUnlocked(s, lid)) lid = "level_1";
-      if (DH.ENGINE.Mission.load() && !window.confirm("Es gibt eine angefangene Mission. Neu starten und sie verwerfen?")) return;
-      callbacks.startGame(lid, s.selectedHero || "rick", s.selectedDifficulty || "normal");
+      els["hero-overlay"].classList.remove("hidden");
+    });
+    els["btn-heroes-close"].addEventListener("click", function () {
+      DH.ENGINE.Audio.play("click");
+      els["hero-overlay"].classList.add("hidden");
     });
     els["btn-resume-mission"].addEventListener("click", function () {
       DH.ENGINE.Audio.unlock();
@@ -109,6 +121,10 @@
       refreshCampScreen(s);
     });
 
+    els["btn-ws-resume"].addEventListener("click", function () {
+      DH.ENGINE.Audio.play("click");
+      callbacks.resumeMission();
+    });
     els["btn-ws-close"].addEventListener("click", function () {
       DH.ENGINE.Audio.play("click");
       els["workshop-overlay"].classList.add("hidden");
@@ -154,7 +170,6 @@
     els["btn-skill-ultimate"].addEventListener("click", function () { callbacks.castUltimate(); });
     els["btn-skill-scouts"].addEventListener("click", function () { callbacks.enterSkillMode("skill_scouts"); });
     els["btn-skill-napalm"].addEventListener("click", function () { callbacks.enterSkillMode("skill_napalm"); });
-    els["btn-call-wave"].addEventListener("click", function () { callbacks.callNextWave(); });
 
     els["btn-end-next"].addEventListener("click", function () {
       els["end-overlay"].classList.add("hidden");
@@ -247,96 +262,14 @@
     const mission = DH.ENGINE.Mission.load();
     els["btn-resume-mission"].classList.toggle("hidden", !mission);
     if (mission) {
-      els["btn-resume-mission"].textContent = "⏵ FORTSETZEN: " +
-        DH.DATA.LEVELS[mission.levelId].name.split("–")[0].trim().toUpperCase() + ", WELLE " + mission.state.waveIndex;
+      els["btn-resume-mission"].innerHTML = "⏵ ZURÜCK IN DEN KAMPF<small>" +
+        DH.UI.WorldMap.shortName(DH.DATA.LEVELS[mission.levelId]) + ", Welle " + mission.state.waveIndex + "</small>";
     }
     const availStars = DH.ENGINE.State.getAvailableStars(save);
     els["title-stars"].textContent = save.starsEarned + " Sterne (" + availStars + " frei)";
 
-    let selLid = save.selectedLevel || "level_1";
-    if (!DH.ENGINE.State.isLevelUnlocked(save, selLid)) {
-      selLid = "level_1";
-      save.selectedLevel = selLid;
-    }
-    const selLvl = DH.DATA.LEVELS[selLid] || DH.DATA.LEVELS.level_1;
-    const bgPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[selLvl.mapImage]) || "assets/maps/map_highway.webp";
-    if (els["title-overlay"]) {
-      els["title-overlay"].style.backgroundImage =
-        'radial-gradient(ellipse at center, rgba(16, 13, 10, 0.42) 0%, rgba(8, 7, 5, 0.88) 100%), url("' + bgPath + '")';
-    }
-
-    // Render 3 Campaign Map Cards with Sequential Campaign Unlocks & Hand-Painted Thumbnails!
-    const mapList = els["campaign-map-list"];
-    mapList.innerHTML = "";
-    const unlockHints = {
-      level_2: "Schließe zuerst '1. Highway 85' ab!",
-      level_3: "Schließe zuerst '2. Hershels Farm' ab!",
-    };
-    DH.DATA.LEVEL_ORDER.forEach(function (lid) {
-      const lvl = DH.DATA.LEVELS[lid];
-      const unlocked = DH.ENGINE.State.isLevelUnlocked(save, lid);
-      const stars = (save.levelStars && save.levelStars[lid]) || 0;
-      const hard = !!(save.hardCompleted && save.hardCompleted[lid]);
-      const apoc = !!(save.apocCompleted && save.apocCompleted[lid]);
-      const best = (save.bestWaves && save.bestWaves[lid]) || 0;
-      const selected = unlocked && selLid === lid;
-      const thumbPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[lvl.mapImage]) || "assets/maps/map_highway.webp";
-
-      const card = document.createElement("button");
-      card.className = "map-card" + (selected ? " selected" : "") + (unlocked ? "" : " locked");
-      card.disabled = !unlocked;
-      card.dataset.levelId = lid;
-      card.innerHTML =
-        '<img class="map-card-thumb" src="' + thumbPath + '" alt="' + lvl.name + '" />' +
-        '<div class="map-card-info"><div class="map-card-name">' + (unlocked ? "" : "🔒 ") + lvl.index + ". " + lvl.name +
-        '</div><div class="map-card-sub">' + (unlocked ? lvl.subtitle : (unlockHints[lid] || "Vorherige Karte abschließen!")) + "</div></div>" +
-        '<div class="map-card-meta">' +
-        (unlocked
-          ? '<div class="map-card-stars">' + "⭐".repeat(stars) + "☆".repeat(3 - stars) + (apoc ? " 💀" : hard ? " 🔥" : "") +
-            '</div><div class="map-card-best">Welle ' + best + "/" + lvl.waves.length + "</div>"
-          : '<span class="map-lock-tag">GESPERRT</span>') +
-        "</div>";
-
-      card.addEventListener("click", function () {
-        if (!unlocked) return;
-        save.selectedLevel = lid;
-        DH.ENGINE.State.writeSave(save);
-        DH.ENGINE.Audio.unlock();
-        DH.ENGINE.Audio.play("click");
-        refreshCampScreen(save);
-      });
-      mapList.appendChild(card);
-    });
-
-    // Render Compact 4-Column Horizontal Difficulty Strip
-    const diffGrid = els["difficulty-grid"];
-    diffGrid.innerHTML = "";
-    const curDiffId = save.selectedDifficulty || "normal";
-    const diffShort = {
-      easy: { label: "Leicht", stat: "24🛡️ -22% HP" },
-      normal: { label: "Normal", stat: "18🛡️ Knackig" },
-      veteran: { label: "Veteran", stat: "12🛡️ +2⭐" },
-      apocalypse: { label: "Apokalypse", stat: "8🛡️ +5⭐" },
-    };
-    DH.DATA.DIFFICULTY_ORDER.forEach(function (did) {
-      const d = DH.DATA.DIFFICULTIES[did];
-      const sh = diffShort[did] || { label: d.name, stat: d.tag };
-      const btn = document.createElement("button");
-      btn.className = "diff-btn" + (curDiffId === did ? " selected" : "");
-      btn.dataset.difficulty = did;
-      btn.title = d.name + ": " + d.sub;
-      btn.innerHTML =
-        '<div class="diff-btn-top">' + d.icon + " " + sh.label + "</div>" +
-        '<div class="diff-btn-sub">' + sh.stat + "</div>";
-      btn.addEventListener("click", function () {
-        save.selectedDifficulty = did;
-        DH.ENGINE.State.writeSave(save);
-        DH.ENGINE.Audio.unlock();
-        DH.ENGINE.Audio.play("click");
-        refreshCampScreen(save);
-      });
-      diffGrid.appendChild(btn);
-    });
+    if (!DH.ENGINE.State.isLevelUnlocked(save, save.selectedLevel)) save.selectedLevel = DH.DATA.LEVEL_ORDER[0];
+    DH.UI.WorldMap.render(save);
 
     // Render 4 Playable Hero Cards with custom comic portraits!
     const heroGrid = els["hero-select-grid"];
@@ -434,7 +367,11 @@
       ? "⚡ UPGRADES (" + curPts + " frei)"
       : "⚡ UPGRADES (" + curSpent + " aktiv)";
     els["btn-open-hero-skills"].classList.toggle("has-pts", curPts > 0);
-    els["btn-play-mission"].textContent = "▶ " + selLvl.name.split("–")[0].trim().toUpperCase() + " STARTEN";
+    els["camp-hero-img"].src = curHero.portrait;
+    els["camp-hero-name"].textContent = curHero.name;
+    els["camp-hero-level"].textContent = "Stufe " + curLvlNum;
+    els["camp-hero-points"].textContent = "+" + curPts + " ⚡";
+    els["camp-hero-points"].classList.toggle("hidden", curPts === 0);
   }
 
   function showTitle(save) {
@@ -442,12 +379,15 @@
     els["bottom-hud"].classList.add("hidden");
     els["end-overlay"].classList.add("hidden");
     els["title-overlay"].classList.remove("hidden");
+    DH.UI.WorldMap.close();
     refreshCampScreen(save);
   }
 
   function showGameplayHUD(state) {
     els["title-overlay"].classList.add("hidden");
     els["workshop-overlay"].classList.add("hidden");
+    els["hero-overlay"].classList.add("hidden");
+    DH.UI.WorldMap.close();
     if (els["hero-skills-overlay"]) els["hero-skills-overlay"].classList.add("hidden");
     els["end-overlay"].classList.add("hidden");
     els["top-hud"].classList.remove("hidden");
@@ -468,6 +408,7 @@
 
   function openWorkshop(save) {
     renderWorkshop(save);
+    els["btn-ws-resume"].classList.toggle("hidden", !DH.ENGINE.Mission.load());
     els["workshop-overlay"].classList.remove("hidden");
   }
 
@@ -702,32 +643,9 @@
     updateSkillButton(els["btn-skill-scouts"], state.skillCooldowns.scouts, DH.DATA.GLOBAL_SKILLS.scouts.cooldown, state.mode === "skill_scouts");
     updateSkillButton(els["btn-skill-napalm"], state.skillCooldowns.napalm, napalmMax, state.mode === "skill_napalm");
 
-    const waveBtn = els["btn-call-wave"];
-    const nextWaveDef = state.level.waves[state.waveIndex];
-    if (state.waveIndex >= state.totalWaves) {
-      waveBtn.disabled = true; waveBtn.classList.remove("ready-pulse");
-      els["call-wave-label"].textContent = "LETZTE WELLE";
-      els["call-wave-bonus"].textContent = "FINALE";
-    } else if (state.waveIndex === 0) {
-      waveBtn.disabled = false; waveBtn.classList.add("ready-pulse");
-      els["call-wave-label"].textContent = "WELLE 1";
-      els["call-wave-bonus"].textContent = "START";
-      waveBtn.title = "Welle 1 starten: " + nextWaveDef.preview;
-    } else if (state.waveIntermissionTimer > 0) {
-      waveBtn.disabled = false; waveBtn.classList.add("ready-pulse");
-      const bonus = Math.round(8 + state.waveIntermissionTimer * 1.4);
-      els["call-wave-label"].textContent = "WELLE " + (state.waveIndex + 1) + " (" + Math.ceil(state.waveIntermissionTimer) + "s)";
-      els["call-wave-bonus"].textContent = "+" + bonus + "⚙️";
-      waveBtn.title = "Früh rufen (+" + bonus + " Schrott & -30% Cooldowns)! Nächste Welle: " + nextWaveDef.preview;
-    } else {
-      waveBtn.disabled = true; waveBtn.classList.remove("ready-pulse");
-      els["call-wave-label"].textContent = "WELLE LÄUFT";
-      els["call-wave-bonus"].textContent = state.enemies.length + " aktiv";
-    }
-
     if (state.mode) {
       els["mode-indicator"].classList.remove("hidden");
-      if (state.mode === "rally") els["mode-indicator-text"].textContent = "🚩 Klicke auf die Straße für neuen Sammelpunkt (Rechtsklick = Abbrechen)";
+      if (state.mode === "rally") els["mode-indicator-text"].textContent = "🚩 Klicke auf die Straße, um den Wegpunkt zu setzen (Rechtsklick = Abbrechen)";
       else if (state.mode === "skill_scouts") els["mode-indicator-text"].textContent = "🪓 Klicke auf die Straße, um den Späher-Trupp abzusetzen";
       else if (state.mode === "skill_napalm") els["mode-indicator-text"].textContent = "🔥 Klicke das Zielgebiet für den Napalm-Schlag (+18 Lärm!)";
     } else {
@@ -789,7 +707,7 @@
         statRow("HP", Math.max(0, Math.round(e.hp)) + "/" + e.maxHp) +
         statRow("Rüstung", Math.round(e.armor * 100) + "%") +
         statRow("Tempo", e.def.speed) +
-        statRow("Schrott", e.def.scrap + " ⚙️");
+        statRow("Schrott", DH.ENGINE.Sim.killScrap(state, e) + " ⚙️");
       els["insp-desc"].textContent = e.def.desc;
     } else {
       panel.classList.add("hidden");
@@ -842,7 +760,7 @@
       if (won && nextLid && DH.ENGINE.State.isLevelUnlocked(save, nextLid)) {
         els["btn-end-next"].classList.remove("hidden");
         els["btn-end-next"].dataset.nextLevel = nextLid;
-        els["btn-end-next"].textContent = "▶ " + DH.DATA.LEVELS[nextLid].name.split("–")[0].trim();
+        els["btn-end-next"].textContent = "▶ " + DH.UI.WorldMap.shortName(DH.DATA.LEVELS[nextLid]);
       } else {
         els["btn-end-next"].classList.add("hidden");
       }
@@ -851,7 +769,7 @@
     els["end-stars"].textContent = won
       ? "⭐".repeat(earnedStarsNow) + "☆".repeat(3 - earnedStarsNow) + (state.difficulty === "apocalypse" ? " 💀" : state.difficulty === "veteran" ? " 🔥" : "")
       : "💀";
-    els["end-title"].textContent = won ? "GEBIET GESICHERT!" : "DER ZAUN IST GEFALLEN";
+    els["end-title"].textContent = won ? "GEBIET GESICHERT!" : "DAS LAGER IST GEFALLEN";
     els["end-subtitle"].textContent = won
       ? (unlockedNewMap
           ? "🔓 NEUE KARTE FREIGESCHALTET: " + DH.DATA.LEVELS[nextLid].name + "! +" + newStarsAdded + " Vorrats-Sterne!"
@@ -860,7 +778,7 @@
             : "Stark verteidigt! Probiere die nächste Karte, Veteran oder einen neuen Helden.")
       : newStarsAdded > 0
         ? "Überrannt in Welle " + state.waveIndex + " – aber du hast 1 Vorrats-Stern für die Werkstatt gerettet!"
-        : "Die Beißer haben den Zaun in Welle " + state.waveIndex + " durchbrochen. Baue jede Runde weiter aus!";
+        : "In Welle " + state.waveIndex + " waren alle Leben verloren. Baue jede Runde weiter aus!";
 
     els["end-stats"].innerHTML =
       '<div class="end-stat">Erledigte Gegner<strong>' + state.stats.kills + "</strong></div>" +
