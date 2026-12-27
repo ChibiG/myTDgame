@@ -35,7 +35,7 @@ Diese Datei legt fest, wie Deadhold sich spielen soll und welche Level es geben 
 5. **Jeder Verlust ist verständlich.** Der Spieler sieht vorher, welche Gegner kommen und über welchen Weg.
 6. **Kein Pflicht-Grinden.** Jedes Level ist auf „Normal“ mit den bis dahin verdienten Sternen schaffbar.
 7. **Die Serie gibt den Rahmen.** Orte und Gegner passen zur Staffel. Für den Spielspaß darf die Handlung vereinfacht werden.
-8. **Klare deutsche Begriffe.** Es heißt „Leben“ statt „Zaun“ und „Sammelpunkt“ statt „Rally“.
+8. **Klare deutsche Begriffe.** Es heißt „Leben“ statt „Zaun“ und „Wegpunkt“ statt „Rally“.
 
 ## 3. Ablauf eines Levels
 
@@ -77,7 +77,7 @@ Im Vorbild gibt es im ersten Level nur Stufe 1, im zweiten Stufe 2 und erst im v
 - Das Hauptspiel bringt höchstens 60 Sterne, 3 pro Level.
 - Der volle Ausbau der Werkstatt kostet rund 54 Sterne. Er ist also erst kurz vor Schluss möglich.
 - Veteran und Apokalypse geben im fertigen Hauptspiel Medaillen statt zusätzlicher Sterne. So macht der schwere Modus nicht stärker.
-- **Übergang:** Mit nur drei Karten bleiben die Bonus-Sterne, sonst wäre die Werkstatt nicht ausbaubar.
+- **Übergang:** Die Werkstatt kostet 36 Sterne. Drei Karten bringen mit den Bonus-Sternen für Veteran und Apokalypse höchstens 24. Der volle Ausbau geht also erst mit weiteren Leveln.
 
 ## 5. Machtgrenzen
 
@@ -87,8 +87,8 @@ Diese Grenzen gelten auf „Normal“. „Schwerer Gegner“ meint den SWAT-Bei�
 |---|---|
 | Napalm | höchstens 60 % des Lebens eines schweren Gegners pro Einsatz |
 | Späher-Trupp | hält auf, tötet aber keinen schweren Gegner allein |
-| Helden-Ultimate | höchstens 75 % des Lebens eines schweren Gegners |
-| Fähigkeit gegen Boss | höchstens 10 % seines Lebens pro Einsatz |
+| Helden-Ultimate, Held auf Stufe 1 | tötet keinen schweren Gegner in 6 Sekunden, auch nicht zusammen mit normalen Angriffen |
+| Napalm oder Ultimate gegen Boss | höchstens 10 % seines Lebens zusätzlich zu den normalen Angriffen |
 | Held allein | hält Welle 1 auf, verliert aber spätestens Welle 3 |
 | Werkstatt | höchstens +30 % je Wert bei vollem Ausbau |
 | Heldentalent | höchstens +30 % je Wert bei vollem Ausbau |
@@ -96,17 +96,19 @@ Diese Grenzen gelten auf „Normal“. „Schwerer Gegner“ meint den SWAT-Bei�
 | Betäubung | höchstens 2 Sekunden, Bosse höchstens 0,5 Sekunden |
 | Sofort-Tod | nie gegen Bosse |
 
-**Stand vom 27.12.2026, vor der laufenden Überarbeitung** (gemessen an einem einzelnen Gegner auf Highway 85, 7 Sekunden lang, Held auf Stufe 1, beim Ultimate inklusive normaler Angriffe):
+**Stand vom 27.12.2026 mit den abgeschwächten Werten aus [PR 3](https://github.com/ChibiG/myTDgame/pull/3)** (ein einzelner SWAT-Beißer mit 420 Leben, 6 Sekunden Kontakt, Held auf Stufe 1):
 
-| Einsatz | SWAT-Beißer | Boss Juggernaut |
+| Einsatz | ohne Ultimate | mit Ultimate |
 |---|---|---|
-| Napalm | tot nach 3,3 s | −15 % |
-| Rick | −56 % | −7 % |
-| Daryl | −84 % | −10 % |
-| Michonne | tot nach 2,8 s | −21 % |
-| Negan | tot nach 5,6 s | −14 % |
+| Rick | −32 % | −50 % |
+| Daryl | −37 % | −65 % |
+| Michonne | −55 % | −88 % |
+| Negan | −67 % | −86 % |
 
-Napalm, Michonne und Negan sind damit klar zu stark. Die Werkstatt liegt mit bis zu +75 % ebenfalls über der Grenze.
+- Napalm allein nimmt einem SWAT-Beißer 45 % und dem Juggernaut 5 % seines Lebens. Vorher starb der SWAT-Beißer nach 3,3 Sekunden.
+- Ein Späher-Trupp nimmt einem SWAT-Beißer in 22 Sekunden etwa 62 bis 74 %.
+- Werkstatt und Heldentalente geben höchstens +30 % Schaden.
+- Auf Stufe 10 mit allen Talenten töten Michonne und Negan einen SWAT-Beißer auch ohne Ultimate. Ein Ultimate kostet den Juggernaut dort 5 bis 8 % zusätzlich.
 
 **Eine Balance-Änderung ist gut, wenn:**
 - ab Level 4 keine einzelne Turmart allein 3 Sterne schafft,
