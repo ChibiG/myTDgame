@@ -10,12 +10,12 @@
     "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "hordesTriggered", "frenzyTimer",
     "ammoBuffTimer", "neganTributeTimer", "waveIndex", "waveActive", "waveIntermissionTimer",
     "waveTotalEnemies", "waveSpawnedEnemies", "waveKilledEnemies", "waveLeaks", "waveTrackers",
-    "spawnQueue", "corpses", "soldiers", "towers", "skillCooldowns", "stats",
+    "spawnQueue", "events", "corpses", "soldiers", "towers", "skillCooldowns", "stats",
   ];
   const HERO_FIELDS = [
     "x", "y", "homeX", "homeY", "targetX", "targetY", "hasMoveOrder", "facing", "hp", "alive",
     "respawnTimer", "respawnDuration", "autoSkillCooldown", "ultimateCooldown", "ultimateBuffTimer",
-    "scavengeTargetId", "scavengeProgress", "scavengeDuration", "kills", "combatStance",
+    "scavengeTargetId", "scavengeProgress", "scavengeDuration", "kills", "combatStance", "sickTime",
   ];
   const BARRIER_FIELDS = ["status", "breachTimer", "hpPct", "slamTimer", "clearedPatches", "breachers"];
 
@@ -65,6 +65,7 @@
       const tower = state.towers.find(function (t) { return t.padId === pad.id; });
       pad.towerId = tower ? tower.id : null;
     });
+    state.events = Object.assign(DH.ENGINE.SimParts.createEventState(state.level), state.events);
     state.soldiers.forEach(function (s) { s.engagedEnemyId = null; });
     state.scavengeSpots.forEach(function (s) { s.looted = d.looted.indexOf(s.id) !== -1; });
     state.laneBarriers.forEach(function (b) {

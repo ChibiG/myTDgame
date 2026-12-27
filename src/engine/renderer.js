@@ -32,6 +32,7 @@
     P.drawBreachedRubbleAndArrows(ctx, state);
     P.drawZones(ctx, state);
     P.drawDyingEnemies(ctx, state);
+    P.drawEventGround(ctx, state);
 
     // 3. Interactive Build Pad Markers (blending cleanly into the painted map circles!)
     P.drawBuildPads(ctx, state);
@@ -94,6 +95,7 @@
     P.drawFlyingRagdolls(ctx, state);
     P.drawGibs(ctx, state);
     P.drawNoiseRipples(ctx, state);
+    P.drawEventOverlay(ctx, state);
     P.drawParticles(ctx, state);
     P.drawFloatingTexts(ctx, state);
 

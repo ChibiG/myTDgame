@@ -74,9 +74,9 @@ test("1. Data integrity: 5 base towers, 25 total tower stages, 10 Tier-4 special
   }
 });
 
-test("2. Data integrity: 3 campaign maps, 11 enemy types, all wave references valid", () => {
-  assert.strictEqual(DH.DATA.LEVEL_ORDER.length, 3);
-  assert.strictEqual(Object.keys(DH.DATA.ENEMIES).length, 11);
+test("2. Data integrity: 12 campaign maps, 27 enemy types, all wave references valid", () => {
+  assert.strictEqual(DH.DATA.LEVEL_ORDER.length, 12);
+  assert.strictEqual(Object.keys(DH.DATA.ENEMIES).length, 27);
   for (const lid of DH.DATA.LEVEL_ORDER) {
     const lvl = DH.DATA.LEVELS[lid];
     assert.ok(lvl.buildPads.length >= 7, lid + " pads");
@@ -84,6 +84,8 @@ test("2. Data integrity: 3 campaign maps, 11 enemy types, all wave references va
     for (const w of lvl.waves) {
       for (const g of w.groups) {
         assert.ok(DH.DATA.ENEMIES[g.type], "Unknown enemy " + g.type + " in " + lid);
+        assert.ok(lvl.rawPaths[g.path], "Unknown path " + g.path + " in " + lid);
+        assert.ok(g.hole === undefined || lvl.special.holes[g.hole], "Unknown hole in " + lid);
       }
     }
   }
@@ -445,7 +447,7 @@ test("20. Zombie death collapse rotates FORWARD matching lying-forward dead spri
 
 test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviving zombies airborne & sends killed zombies flying", () => {
   const save = State.defaultSave();
-  const st = State.createGameState("level_1", "rick", "normal", save);
+  const st = State.createGameState("town", "rick", "normal", save);
   // Spawn 1 weak walker (will be blast-killed & launched as flying ragdoll) + 1 tough swat (will survive & fly airborne!)
   st.enemies.push(
     {
@@ -480,11 +482,13 @@ test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviv
   assert.strictEqual(ragdoll.bounced, true, "Flying ragdoll should bounce on impact");
 });
 
-test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks flank path progressively on Wave 3 across all 3 maps", () => {
+test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks the flank path progressively on Wave 3 on every map with a second road", () => {
   const save = State.defaultSave();
   for (const lid of DH.DATA.LEVEL_ORDER) {
+    if (lid === "atlanta") continue; // the first map has a single road
     const st = State.createGameState(lid, "rick", "normal", save);
-    assert.strictEqual(st.laneBarriers.length, 1, lid + " must have a hidden side-path barrier");
+    st.lives = 1000;
+    assert.ok(st.laneBarriers.length >= 1, lid + " must have a hidden side-path barrier");
     const bar = st.laneBarriers[0];
     assert.strictEqual(bar.status, "sealed", lid + " barrier must start sealed");
     assert.ok(bar.breachDuration >= 15.5, lid + " breach duration must be >= 16s");
@@ -496,7 +500,7 @@ test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks flank path pr
     assert.strictEqual(bar.status, "sealed");
     Sim.startNextWave(st, false); // Wave 3 -> triggers 16s animated breach!
     assert.strictEqual(bar.status, "breaching", lid + " barrier must begin breaching on Wave 3");
-    assert.ok(bar.breachers.length >= 3, lid + " breach must spawn animated breacher zombies");
+    assert.ok(bar.breachers.length >= (bar.breacherType === "governor_tank" ? 1 : 3), lid + " breach must spawn animated breacher zombies");
 
     // Simulate 9s -> STILL breaching with first camouflage patches peeled away!
     for (let i = 0; i < 180; i++) Sim.update(st, 0.05);
@@ -510,18 +514,21 @@ test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks flank path pr
   }
 });
 
-test("23. Campaign Map Unlock Progression: Map 1 unlocked -> Map 2 requires Map 1 clear -> Map 3 requires Map 2 clear", () => {
+test("23. Campaign unlock: every map needs the one before it, maps beaten in an older save stay open", () => {
   const save = State.defaultSave();
-  assert.strictEqual(State.isLevelUnlocked(save, "level_1"), true);
-  assert.strictEqual(State.isLevelUnlocked(save, "level_2"), false);
-  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), false);
-
-  save.levelStars.level_1 = 2;
-  assert.strictEqual(State.isLevelUnlocked(save, "level_2"), true);
-  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), false);
-
-  save.levelStars.level_2 = 1;
-  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), true);
+  const order = DH.DATA.LEVEL_ORDER;
+  assert.deepStrictEqual([order[0], order[3], order[5], order[10], order[11]], ["atlanta", "level_1", "level_2", "level_3", "railyard"]);
+  assert.strictEqual(State.isLevelUnlocked(save, order[0]), true);
+  for (let i = 1; i < order.length; i++) {
+    assert.strictEqual(State.isLevelUnlocked(save, order[i]), false, order[i]);
+    save.levelStars[order[i - 1]] = 1;
+    assert.strictEqual(State.isLevelUnlocked(save, order[i]), true, order[i]);
+  }
+  const old = State.normalizeSave({ levelStars: { level_1: 3, level_2: 1 } });
+  assert.strictEqual(State.isLevelUnlocked(old, "level_1"), true);
+  assert.strictEqual(State.isLevelUnlocked(old, "level_2"), true);
+  assert.strictEqual(State.isLevelUnlocked(old, "cells"), true);
+  assert.strictEqual(State.isLevelUnlocked(old, "field"), false);
 });
 
 test("24. Tight Anti-AFK Balance: Doing nothing (0 towers) loses heavy fence lives in Waves 1-2, whereas building towers defends", () => {
@@ -589,7 +596,7 @@ test("26. Streamlined Global Workshop Pillars: 6 single-attribute 3-rank pillars
   assert.strictEqual(mods.scoutHpMult, 1.20);
   assert.strictEqual(mods.napalmCooldownReduction, 10);
 
-  const st = State.createGameState("level_1", "rick", "normal", save);
+  const st = State.createGameState("town", "rick", "normal", save);
   assert.strictEqual(Sim.castGlobalNapalm(st, 500, 350), true);
   assert.strictEqual(st.skillCooldowns.napalm, 50, "Rank 2 Napalm pillar should cut CD from 60s to 50s");
   assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
@@ -759,10 +766,10 @@ test("35. A second fighter keeps holding the enemy when the first one falls", ()
   assert.ok(e.pathDist - heldAt < 1, "Enemy must not walk on");
 });
 
-test("36. The planned 20 levels give enough stars for the whole workshop", () => {
+test("36. All stars of the main game pay for exactly the whole workshop", () => {
   const cost = DH.DATA.UPGRADE_PILLARS.reduce((sum, p) => sum + p.costs.reduce((a, c) => a + c, 0), 0);
-  const starsPerLevel = State.maxStars() / DH.DATA.LEVEL_ORDER.length;
-  assert.ok(starsPerLevel * DH.DATA.WORLD_ROUTE.length >= cost, `${starsPerLevel} stars per level for ${cost} star costs`);
+  assert.strictEqual(DH.DATA.LEVEL_ORDER.length, DH.DATA.WORLD_ROUTE.length);
+  assert.strictEqual(State.maxStars(), cost);
 });
 
 test("37. A running battle survives closing the browser", () => {
@@ -797,7 +804,8 @@ test("37. A running battle survives closing the browser", () => {
 
 test("38. Old, damaged and foreign saves are handled safely", () => {
   const old = State.normalizeSave({ starsEarned: 5, levelStars: { level_1: 3 }, hardCompleted: { level_1: true }, apocCompleted: { level_1: true } });
-  assert.strictEqual(old.starsEarned, 8, "Hard-mode stars are credited to old saves");
+  assert.strictEqual(old.starsEarned, 5, "Bonus stars of older versions are kept");
+  assert.strictEqual(old.apocCompleted.level_1, true);
   const odd = State.normalizeSave({
     starsEarned: 9999, heroProgress: { rick: { level: "<b>", xp: -5 } }, heroSkills: { rick: { rick_gun: 99, x: 1 } }, selectedHero: "nobody",
   });
@@ -826,7 +834,7 @@ test("39. Barricade fighters appear only when the tower is finished", () => {
 });
 
 test("40. Every map limits the tower level", () => {
-  const reachable = { level_1: 2, level_2: 3, level_3: 4 };
+  const reachable = [1, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4];
   for (const lid of DH.DATA.LEVEL_ORDER) {
     const st = newBattle(lid);
     st.scrap = 5000;
@@ -836,7 +844,7 @@ test("40. Every map limits the tower level", () => {
       const next = DH.DATA.TOWERS[tower.defId].upgradesTo;
       if (next && next[0]) Sim.upgradeTower(st, tower.id, next[0]);
     }
-    assert.strictEqual(DH.DATA.TOWERS[tower.defId].tier, reachable[lid], lid);
+    assert.strictEqual(DH.DATA.TOWERS[tower.defId].tier, reachable[DH.DATA.LEVELS[lid].place - 1], lid);
   }
 });
 
@@ -870,6 +878,168 @@ test("44. Slows and stuns stay within their limits", () => {
   DH.ENGINE.SimParts.applyStun(e, 9);
   assert.strictEqual(e.slowFactor, 0.5);
   assert.strictEqual(e.stunTimer, 2);
+});
+
+test("45. Towers, specializations, skills and heroes are unlocked step by step", () => {
+  const can = (lid, base) => !!Sim.buildTower(newBattle(lid), DH.DATA.LEVELS[lid].buildPads[0].id, base + "_1");
+  assert.strictEqual(DH.DATA.BASE_TOWER_ORDER.filter((b) => can("atlanta", b)).sort().join(), "barricade,watchtower");
+  assert.ok(can("quarry", "artillery") && !can("quarry", "chem") && can("lab", "chem") && !can("lab", "traps") && can("level_1", "traps"));
+
+  const farm = newBattle("level_2");
+  const spec = (base) => Sim.isTierAllowed(farm, Object.values(DH.DATA.TOWERS).find((t) => t.baseType === base && t.tier === 4));
+  assert.strictEqual(spec("watchtower"), true);
+  assert.strictEqual(spec("chem"), false);
+
+  assert.strictEqual(Sim.castGlobalNapalm(newBattle("level_1"), 500, 300), false);
+  assert.strictEqual(Sim.castGlobalNapalm(newBattle("town"), 500, 300), true);
+
+  const save = State.defaultSave();
+  assert.strictEqual(State.isHeroUnlocked(save, "daryl"), false);
+  save.levelStars.quarry = 1;
+  assert.strictEqual(State.isHeroUnlocked(save, "daryl"), true);
+  save.heroProgress.michonne.level = 2;
+  assert.strictEqual(State.isHeroUnlocked(save, "michonne"), true, "Already levelled heroes of older saves stay");
+  save.heroProgress.negan.level = 5;
+  assert.strictEqual(State.isHeroUnlocked(save, "negan"), false, "Negan is the reward for the last map");
+  save.levelStars.railyard = 1;
+  assert.strictEqual(State.isHeroUnlocked(save, "negan"), true);
+});
+
+const run = (st, seconds) => { for (let i = 0; i < seconds * 20; i++) Sim.update(st, 0.05); };
+
+test("46. Tank: fires once at a group when the hero gets there", () => {
+  const st = newBattle("atlanta");
+  const tank = st.level.special.tank;
+  Object.assign(st.hero, { x: tank.x, y: tank.y + 20, homeX: tank.x, homeY: tank.y + 20 });
+  run(st, 1);
+  assert.strictEqual(st.events.tankUsed, false, "Nothing to shoot at");
+  for (let i = 0; i < 4; i++) spawn(st, "walker");
+  run(st, 1);
+  assert.strictEqual(st.events.tankUsed, true);
+  assert.ok(st.stats.kills >= 3);
+});
+
+test("47. Night: towers away from the camp fires see less", () => {
+  const st = newBattle("quarry");
+  const range = (pad) => Sim.getEffectiveTowerStats(st, Sim.buildTower(st, pad, "watchtower_1")).range;
+  assert.ok(range("q_pad_6") < range("q_pad_5"));
+});
+
+test("48. Self-destruction: costs lives, kills walkers and only hurts the boss", () => {
+  const st = newBattle("lab");
+  st.lives = 40;
+  st.waveIndex = st.totalWaves - 1;
+  Sim.startNextWave(st, false);
+  assert.strictEqual(st.events.countdown, 150);
+  st.spawnQueue = [];
+  spawn(st, "walker");
+  const boss = spawn(st, "juggernaut");
+  st.events.countdown = 0.01;
+  Sim.update(st, 0.05);
+  assert.strictEqual(st.lives, 32);
+  assert.strictEqual(st.enemies.filter((e) => e.alive).map((e) => e.typeId).join(), "juggernaut");
+  assert.ok(boss.hp > 0 && boss.hp < boss.maxHp * 0.7);
+});
+
+test("49. Herd: a part of it passes by a quiet camp, but not a loud one", () => {
+  const leaving = (noise) => {
+    const st = newBattle("level_1");
+    parkHero(st);
+    st.lives = 1000;
+    st.waveIndex = 5;
+    st.laneBarriers[0].status = "breached";
+    Sim.startNextWave(st, false);
+    st.spawnQueue = st.spawnQueue.filter((q) => q.herdIndex !== undefined);
+    let max = 0;
+    for (let i = 0; i < 400; i++) { st.noise = noise; Sim.update(st, 0.05); max = Math.max(max, st.enemies.filter((e) => e.leaving).length); }
+    return max;
+  };
+  assert.ok(leaving(0) >= 5);
+  assert.strictEqual(leaving(60), 0);
+});
+
+test("50. Cover: shooters take less damage behind it", () => {
+  const st = newBattle("town");
+  const cover = st.level.special.cover;
+  const e = spawn(st, "raider");
+  const hit = () => { const before = e.hp; DH.ENGINE.SimParts.damageEnemy(st, e, 100, "physical", 0, {}); return before - e.hp; };
+  Object.assign(e, { x: 10, y: 10 });
+  const open = hit();
+  Object.assign(e, cover.spots[0]);
+  assert.ok(hit() < open * 0.75);
+});
+
+test("51. Barn and arena paths open in their wave", () => {
+  for (const [lid, wave] of [["level_2", 6], ["wallcity", 5]]) {
+    const st = newBattle(lid);
+    assert.strictEqual(DH.ENGINE.SimParts.isPathOpen(st, 2), false);
+    st.waveIndex = wave - 1;
+    Sim.startNextWave(st, false);
+    assert.strictEqual(DH.ENGINE.SimParts.isPathOpen(st, 2), true, lid);
+  }
+});
+
+test("52. Sirens raise the noise until the hero switches them off", () => {
+  const st = newBattle("field");
+  parkHero(st);
+  st.waveIndex = 3;
+  Sim.startNextWave(st, false);
+  st.spawnQueue = [];
+  run(st, 5);
+  assert.ok(st.noise > 15, "noise " + st.noise);
+  for (const [i, s] of st.level.special.sirens.entries()) {
+    Object.assign(st.hero, { x: s.x, y: s.y, homeX: s.x, homeY: s.y });
+    run(st, 2);
+    assert.strictEqual(st.events.sirens[i], false);
+  }
+});
+
+test("53. Roof: walkers fall down at the hole and go on from there", () => {
+  const st = newBattle("market");
+  parkHero(st);
+  const hole = st.level.special.holes[1];
+  st.spawnQueue.push({ type: "walker", path: 0, delay: 0, hole: 1, isHordeBonus: true });
+  Sim.update(st, 0.01);
+  const e = st.enemies[0];
+  assert.ok(e.knockZ > 150);
+  run(st, 2);
+  assert.strictEqual(e.knockZ, 0);
+  assert.ok(Math.hypot(e.x - hole.x, e.y - hole.y) < 130 && e.pathDist > 300);
+});
+
+test("54. Snipers hit defenders until a watchtower keeps them down", () => {
+  const st = newBattle("railyard");
+  st.waveIndex = 5;
+  const spot = st.level.special.snipers[2];
+  Object.assign(st.hero, { x: spot.x, y: spot.y - 60, homeX: spot.x, homeY: spot.y - 60 });
+  const far = spawn(st, "walker");
+  far.def = Object.assign({}, far.def, { speed: 0 });
+  run(st, 8);
+  assert.ok(st.hero.hp < st.hero.maxHp);
+  finishBuild(Sim.buildTower(st, "r_pad_11", "watchtower_1"));
+  run(st, 0.1);
+  assert.strictEqual(st.events.snipers[2].suppressed, true);
+});
+
+test("55. Specials survive closing the browser", () => {
+  const save = State.defaultSave();
+  const st = newBattle("lab", "rick", save);
+  st.waveIndex = st.totalWaves - 1;
+  Sim.startNextWave(st, false);
+  run(st, 3);
+  DH.ENGINE.Mission.store(st, save);
+  const loaded = DH.ENGINE.Mission.restore(DH.ENGINE.Mission.load(), save);
+  assert.strictEqual(loaded.events.countdown, st.events.countdown);
+  DH.ENGINE.Mission.clear();
+});
+
+test("56. Minibosses cannot be killed or stopped by one lucky hit", () => {
+  const st = newBattle("atlanta");
+  const mini = spawn(st, "mini_tanker");
+  DH.ENGINE.SimParts.applyStun(mini, 5);
+  DH.ENGINE.SimParts.applySlow(mini, 0.9, 5);
+  assert.strictEqual(mini.stunTimer, 0.5);
+  assert.strictEqual(mini.slowFactor, 0.75);
 });
 
 console.log("\nPassed " + passed + " tests.\n");

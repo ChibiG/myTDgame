@@ -17,18 +17,24 @@
     return sk;
   }
 
+  function perLevel(value) {
+    const map = {};
+    DH.DATA.LEVEL_ORDER.forEach(function (lid) { map[lid] = value; });
+    return map;
+  }
+
   function defaultSave() {
     return {
       starsEarned: 0,
       boughtUpgrades: {},
       selectedHero: "rick",
-      selectedLevel: "level_1",
+      selectedLevel: DH.DATA.LEVEL_ORDER[0],
       heroProgress: defaultHeroProgress(),
       heroSkills: defaultHeroSkills(),
-      levelStars: { level_1: 0, level_2: 0, level_3: 0 },
-      hardCompleted: { level_1: false, level_2: false, level_3: false },
-      apocCompleted: { level_1: false, level_2: false, level_3: false },
-      bestWaves: { level_1: 0, level_2: 0, level_3: 0 },
+      levelStars: perLevel(0),
+      hardCompleted: perLevel(false),
+      apocCompleted: perLevel(false),
+      bestWaves: perLevel(0),
       selectedDifficulty: "normal",
       muted: false,
       musicMuted: false,
@@ -71,20 +77,17 @@
     return Number.isFinite(n) ? DH.UTIL.clamp(n, min, max) : min;
   }
 
-  /** Stars a player can own: 3 per map, +2 for beating it on Veteran, +3 more for Apocalypse. */
+  /** Stars come from the maps only, 3 each. Veteran and Apocalypse give a medal on the world map. */
   function starsFromProgress(save) {
     let sum = 0;
     DH.DATA.LEVEL_ORDER.forEach(function (lid) {
       sum += save.levelStars[lid];
-      if (save.hardCompleted[lid]) sum += DH.DATA.DIFFICULTIES.veteran.bonusStars;
-      if (save.apocCompleted[lid]) sum += DH.DATA.DIFFICULTIES.apocalypse.bonusStars;
     });
     return sum;
   }
 
   function maxStars() {
-    return DH.DATA.LEVEL_ORDER.length *
-      (3 + DH.DATA.DIFFICULTIES.veteran.bonusStars + DH.DATA.DIFFICULTIES.apocalypse.bonusStars);
+    return DH.DATA.LEVEL_ORDER.length * 3;
   }
 
   /** Builds a valid save from stored or imported data. Unknown fields are dropped, numbers are range-checked. */
@@ -114,12 +117,12 @@
       const rank = wholeNumber(part("boughtUpgrades", p.id), 0, p.maxRank);
       if (rank > 0) s.boughtUpgrades[p.id] = rank;
     });
-    if (DH.DATA.HEROES[src.selectedHero]) s.selectedHero = src.selectedHero;
+    if (DH.DATA.HEROES[src.selectedHero] && isHeroUnlocked(s, src.selectedHero)) s.selectedHero = src.selectedHero;
     if (DH.DATA.LEVELS[src.selectedLevel]) s.selectedLevel = src.selectedLevel;
     if (DH.DATA.DIFFICULTIES[src.selectedDifficulty]) s.selectedDifficulty = src.selectedDifficulty;
     s.muted = src.muted === true;
     s.musicMuted = src.musicMuted === true;
-    // Older saves earned fewer bonus stars for the hard modes; credit the difference
+    // Older saves also hold bonus stars for the hard modes; they keep them
     s.starsEarned = Math.max(wholeNumber(src.starsEarned, 0, maxStars()), starsFromProgress(s));
     if (getSpentStars(s) > s.starsEarned) s.boughtUpgrades = {}; // bought at older, lower prices: hand the stars back
     return s;
@@ -196,7 +199,17 @@
     const idx = DH.DATA.LEVEL_ORDER.indexOf(levelId);
     if (idx <= 0) return true;
     const stars = (save && save.levelStars) || {};
-    return (stars[DH.DATA.LEVEL_ORDER[idx - 1]] || 0) >= 1;
+    // A map that was already beaten stays open, even if new maps were added before it
+    return (stars[levelId] || 0) >= 1 || (stars[DH.DATA.LEVEL_ORDER[idx - 1]] || 0) >= 1;
+  }
+
+  /** Heroes join during the campaign. Whoever was already levelled up in an older save stays, except the final reward. */
+  function isHeroUnlocked(save, heroId) {
+    const place = DH.DATA.UNLOCKS.heroes[heroId];
+    const order = DH.DATA.LEVEL_ORDER;
+    if (place > order.length) return ((save.levelStars || {})[order[order.length - 1]] || 0) >= 1;
+    const prog = save.heroProgress && save.heroProgress[heroId];
+    return isLevelUnlocked(save, order[place - 1]) || !!(prog && prog.level > 1);
   }
 
   function getHeroSpentSkillPoints(save, heroId) {
@@ -358,7 +371,7 @@
   }
 
   function createGameState(levelId, heroId, difficulty, save) {
-    const lvl = DH.DATA.LEVELS[levelId] || DH.DATA.LEVELS.level_1;
+    const lvl = DH.DATA.LEVELS[levelId] || DH.DATA.LEVELS[DH.DATA.LEVEL_ORDER[0]];
     const mods = computeModifiers(save);
     const paths = lvl.rawPaths.map(function (pts) {
       return DH.UTIL.buildPathData(pts);
@@ -443,6 +456,7 @@
       shockwaves: [],
       reinforceDrops: [],
       laneBarriers: laneBarriers,
+      events: DH.ENGINE.SimParts.createEventState(lvl),
       projectiles: [],
       enemyShots: [],
       lightningArcs: [],
@@ -497,6 +511,7 @@
     syncHeroLiveStats: syncHeroLiveStats,
     computeHeroDerivedStats: computeHeroDerivedStats,
     isLevelUnlocked: isLevelUnlocked,
+    isHeroUnlocked: isHeroUnlocked,
     computeModifiers: computeModifiers,
     createGameState: createGameState,
   };

@@ -59,6 +59,12 @@
     order.forEach(function (baseKey, idx) {
       const def = DH.DATA.TOWERS[baseKey + "_1"];
       const role = DH.DATA.TOWER_ROLES[baseKey] || { color: "#e8c468", bg: "#2b241c", tag: def.shortName };
+      if (!DH.ENGINE.Sim.isTowerUnlocked(state, baseKey)) {
+        const pos = -Math.PI / 2 + (Math.PI * 2 * idx) / order.length;
+        appendLockedNode(def, role.tag, "Diesen Turm gibt es ab Karte " + DH.DATA.UNLOCKS.towers[baseKey] + ".", pad,
+          Math.cos(pos) * radius, Math.sin(pos) * radius);
+        return;
+      }
       const canAfford = state.scrap >= def.cost;
       const ang = -Math.PI / 2 + (Math.PI * 2 * idx) / order.length;
       const nx = Math.cos(ang) * radius;
@@ -155,16 +161,15 @@
     menuEl.classList.remove("hidden");
   }
 
-  /** The map does not allow this tower level yet. */
-  function appendLockedNode(state, tower, nextDef, nx, ny) {
+  /** Shows what is not available on this map yet, and when it will be. */
+  function appendLockedNode(def, tag, reason, anchor, nx, ny) {
     const node = document.createElement("button");
     node.className = "ring-node ring-locked";
     node.style.left = nx.toFixed(1) + "px";
     node.style.top = ny.toFixed(1) + "px";
-    node.innerHTML = '<span class="ring-icon">🔒</span><span class="ring-role-tag">STUFE ' + nextDef.tier + "</span>";
+    node.innerHTML = '<span class="ring-icon">🔒</span><span class="ring-role-tag">' + tag + "</span>";
     node.addEventListener("mouseenter", function () {
-      showTooltip('<div class="tt-title">🔒 ' + nextDef.name + '</div><div class="tt-desc">' +
-        "Auf dieser Karte sind Türme bis Stufe " + state.level.maxTowerTier + " ausbaubar. Spätere Karten erlauben mehr.</div>", tower.x, tower.y);
+      showTooltip('<div class="tt-title">🔒 ' + def.name + '</div><div class="tt-desc">' + reason + "</div>", anchor.x, anchor.y);
     });
     node.addEventListener("mouseleave", hideTooltip);
     node.addEventListener("click", function (ev) { ev.stopPropagation(); });
@@ -172,7 +177,13 @@
   }
 
   function appendUpgradeNode(state, tower, nextDef, nx, ny, isSpec) {
-    if (!DH.ENGINE.Sim.isTierAllowed(state, nextDef)) { appendLockedNode(state, tower, nextDef, nx, ny); return; }
+    if (!DH.ENGINE.Sim.isTierAllowed(state, nextDef)) {
+      const reason = nextDef.tier === 4
+        ? "Diese Spezialisierung gibt es ab Karte " + DH.DATA.UNLOCKS.specs[nextDef.baseType] + "."
+        : "Auf dieser Karte sind Türme bis Stufe " + state.level.maxTowerTier + " ausbaubar. Spätere Karten erlauben mehr.";
+      appendLockedNode(nextDef, "STUFE " + nextDef.tier, reason, tower, nx, ny);
+      return;
+    }
     const canAfford = state.scrap >= nextDef.cost && tower.buildTimer <= 0;
     const nInfo = noiseTag(nextDef.noise);
     const spriteSrc = DH.ENGINE.Assets.towerSpritePath(nextDef.id);

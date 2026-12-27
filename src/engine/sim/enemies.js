@@ -64,12 +64,12 @@
               x: e.x + U.rand(-18, 18), y: e.y + U.rand(-12, 12), pathDist: Math.max(0, e.pathDist - 12),
             });
           }
-          P.addFloatingText(state, e.x, e.y - 44, "HERDEN-RUF!", "#ff8080", 14);
+          P.addFloatingText(state, e.x, e.y - 44, e.def.summonText || "HERDEN-RUF!", "#ff8080", 14);
           DH.ENGINE.Audio.play("horde");
         }
       }
 
-      // Enemy Ranged Fire (Savior Raiders & Governor Tank!)
+      // Enemy Ranged Fire (human shooters and tank)
       if (e.def.rangedAttackRange) {
         e.rangedCooldown -= step;
         if (e.rangedCooldown <= 0) {
@@ -125,9 +125,12 @@
           } else {
             P.damageFriendly(state, blocker, e.def.damage, blockerIsHero, e.x);
           }
+          if (e.def.isInfectious && blocker.alive) blocker.sickTime = 4;
         }
         continue;
       }
+
+      if (e.leaving || P.holdsCover(state, e, step)) continue;
 
       // Advance along path
       const pathData = state.paths[e.pathIndex] || state.paths[0];
@@ -140,6 +143,8 @@
           speedMult *= 1.14; break;
         }
       }
+
+      if (e.def.enrageSpeed && e.hp < e.maxHp * 0.5) speedMult *= e.def.enrageSpeed;
 
       const diffSpeed = (state.diffCfg && state.diffCfg.speedMult) || 1.0;
       const moveSpeed = e.def.speed * slowEff * speedMult * diffSpeed;

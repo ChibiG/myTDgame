@@ -1,16 +1,15 @@
-// 3 Hand-Painted Kingdom-Rush-Style Campaign Maps with Pixel-Calibrated Roads & Build Pads (1280x720)
+// The first three maps with roads and build pads measured on the images (1280x720). The other nine are in campaign.js
 (function (DH) {
-  DH.DATA.LEVEL_ORDER = ["level_1", "level_2", "level_3"];
-
   DH.DATA.LEVELS = {
-    // ================= MAP 1: HIGHWAY 85 – ATLANTA BLOCKADE =================
+    // ================= HIGHWAY 85 – ATLANTA BLOCKADE =================
     level_1: {
       id: "level_1",
-      index: 1,
       name: "Highway 85 – Blockade",
-      subtitle: "Verlassene Autobahn vor Atlanta • 10 Wellen",
-      place: 1, // place on the world map (src/data/world.js)
-      maxTowerTier: 2, // towers cannot be upgraded further on this map
+      subtitle: "Verlassene Autobahn vor Atlanta",
+      specialText: "In Welle 6 zieht eine Herde vorbei. Bleibt der Lärm unter 35%, lässt dich ein großer Teil in Ruhe.",
+      special: { herd: { wave: 6, quietNoise: 35, turnDist: 210, exit: { x: 262, y: -40 } } },
+      place: 4, // place on the world map (src/data/world.js)
+      maxTowerTier: 3, // towers cannot be upgraded further on this map
       theme: "highway",
       mapImage: "map_highway",
       sanctuaryLabel: "ZUFLUCHT",
@@ -20,7 +19,7 @@
       killScrapMult: 0.7, // few upgrades to buy here, so kills pay less
       mapHpMult: 1.0,
       // The long S-curve favours the defence: later waves gain more HP, the hard modes even more
-      waveHpGrowth: 0.18,
+      waveHpGrowth: 0.12,
       difficultyHpMult: { veteran: 1.1, apocalypse: 1.15 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
@@ -102,125 +101,36 @@
         },
       ],
 
-      waves: [
-        {
-          title: "Erste Vorhut",
-          preview: "14× Beißer → 5× schnelle Läufer (sofort Türme bauen!)",
-          groups: [
-            { type: "walker", count: 8, interval: 1.15, path: 0, delay: 0 },
-            { type: "walker", count: 6, interval: 0.78, path: 0, delay: 7.0 },
-            { type: "runner", count: 5, interval: 0.72, path: 0, delay: 9.8 },
-          ],
-        },
-        {
-          title: "Blutige Jagd",
-          preview: "14× Beißer → 9× Läufer → 2× gepanzerte SWATs!",
-          groups: [
-            { type: "walker", count: 14, interval: 0.85, path: 0, delay: 0 },
-            { type: "runner", count: 9, interval: 0.68, path: 0, delay: 6.5 },
-            { type: "swat", count: 2, interval: 2.3, path: 0, delay: 11.5 },
-          ],
-        },
-        {
-          title: "Geheime Wald-Flanke!",
-          preview: "Beißer & Läufer (Autobahn) → 16s Durchbruch im Wald!",
-          groups: [
-            { type: "walker", count: 14, interval: 0.85, path: 0, delay: 0 },
-            { type: "runner", count: 6, interval: 0.72, path: 0, delay: 6.5 },
-            { type: "crawler", count: 14, interval: 0.48, path: 1, delay: 16.5 },
-            { type: "runner", count: 6, interval: 0.68, path: 1, delay: 20.5 },
-          ],
-        },
-        {
-          title: "Gefängnis-Riot-Trupp",
-          preview: "16× Beißer → 8× Läufer → 5× SWATs auf beiden Wegen!",
-          groups: [
-            { type: "walker", count: 10, interval: 0.82, path: 0, delay: 0 },
-            { type: "walker", count: 6, interval: 0.75, path: 1, delay: 4.5 },
-            { type: "runner", count: 8, interval: 0.65, path: 1, delay: 8.0 },
-            { type: "swat", count: 3, interval: 2.2, path: 0, delay: 9.5 },
-            { type: "swat", count: 2, interval: 2.2, path: 1, delay: 12.0 },
-          ],
-        },
-        {
-          title: "Krabbler-Flut",
-          preview: "22× Krabbler → 11× Läufer → 4× SWAT-Spitze",
-          groups: [
-            { type: "crawler", count: 14, interval: 0.48, path: 0, delay: 0 },
-            { type: "crawler", count: 8, interval: 0.42, path: 1, delay: 4.5 },
-            { type: "runner", count: 11, interval: 0.62, path: 1, delay: 7.5 },
-            { type: "swat", count: 4, interval: 2.0, path: 0, delay: 11.5 },
-          ],
-        },
-        {
-          title: "Giftige Gefahr",
-          preview: "14× Beißer → 10× Läufer → 5× Aufgeblähte!",
-          groups: [
-            { type: "walker", count: 14, interval: 0.78, path: 0, delay: 0 },
-            { type: "runner", count: 10, interval: 0.66, path: 1, delay: 5.0 },
-            { type: "bloater", count: 3, interval: 2.4, path: 0, delay: 9.0 },
-            { type: "bloater", count: 2, interval: 2.4, path: 1, delay: 11.5 },
-          ],
-        },
-        {
-          title: "Zangenangriff",
-          preview: "16× Krabbler → 14× Läufer → 7× SWAT-Durchbruch",
-          groups: [
-            { type: "crawler", count: 16, interval: 0.42, path: 1, delay: 0 },
-            { type: "runner", count: 14, interval: 0.56, path: 0, delay: 4.0 },
-            { type: "swat", count: 4, interval: 1.9, path: 0, delay: 9.5 },
-            { type: "swat", count: 3, interval: 1.9, path: 1, delay: 11.0 },
-          ],
-        },
-        {
-          title: "Chemische Herde",
-          preview: "18× Beißer → 6× SWAT → 7× Aufgeblähte!",
-          groups: [
-            { type: "walker", count: 18, interval: 0.62, path: 0, delay: 0 },
-            { type: "swat", count: 6, interval: 1.7, path: 1, delay: 6.0 },
-            { type: "bloater", count: 4, interval: 2.1, path: 0, delay: 10.5 },
-            { type: "bloater", count: 3, interval: 2.1, path: 1, delay: 12.5 },
-          ],
-        },
-        {
-          title: "Vor dem Sturm",
-          preview: "18× Krabbler → 16× Läufer → 8× SWAT + 6× Aufgeblähte",
-          groups: [
-            { type: "crawler", count: 18, interval: 0.38, path: 1, delay: 0 },
-            { type: "runner", count: 16, interval: 0.52, path: 0, delay: 3.5 },
-            { type: "swat", count: 8, interval: 1.6, path: 0, delay: 9.0 },
-            { type: "bloater", count: 6, interval: 2.0, path: 1, delay: 11.5 },
-          ],
-        },
-        {
-          title: "FINALE: DER JUGGERNAUT",
-          preview: "Massen-Vorhut → SWAT & Aufgeblähte → BOSS Juggernaut!",
-          groups: [
-            { type: "walker", count: 16, interval: 0.58, path: 0, delay: 0 },
-            { type: "runner", count: 14, interval: 0.54, path: 1, delay: 4.0 },
-            { type: "swat", count: 7, interval: 1.6, path: 0, delay: 8.5 },
-            { type: "bloater", count: 5, interval: 2.1, path: 1, delay: 11.0 },
-            { type: "juggernaut", count: 1, interval: 1.0, path: 0, delay: 14.5 },
-          ],
-        },
-      ],
+      waves: DH.DATA.makeWaves([
+        ["Erste Vorhut", ["walker", 14, 0.95, 0, 0], ["runner", 5, 0.72, 0, 9.8]],
+        ["Blutige Jagd", ["walker", 14, 0.85, 0, 0], ["runner", 9, 0.68, 0, 6.5], ["swat", 2, 2.3, 0, 11.5]],
+        [["Geheime Wald-Flanke!", "Neuer Weg!"], ["walker", 14, 0.85, 0, 0], ["runner", 6, 0.72, 0, 6.5], ["crawler", 14, 0.48, 1, 16.5], ["runner", 6, 0.68, 1, 20.5]],
+        ["Giftige Gefahr", ["walker", 16, 0.8, 0, 0], ["bloater", 3, 2.4, 0, 7], ["swat", 2, 2.2, 1, 9]],
+        ["Krabbler-Flut", ["crawler", 14, 0.48, 0, 0], ["crawler", 8, 0.42, 1, 4.5], ["runner", 11, 0.62, 1, 7.5], ["swat", 4, 2.0, 0, 11.5]],
+        [["Die Herde auf der Autobahn", "🧟 Bleib leise!"], ["walker", 30, 0.55, 0, 0, { herd: true }], ["runner", 6, 0.7, 1, 12]],
+        ["Zangenangriff", ["crawler", 16, 0.42, 1, 0], ["runner", 14, 0.56, 0, 4], ["swat", 4, 1.9, 0, 9.5], ["swat", 3, 1.9, 1, 11]],
+        ["Chemische Herde", ["walker", 18, 0.62, 0, 0], ["swat", 6, 1.7, 1, 6], ["bloater", 4, 2.1, 0, 10.5], ["bloater", 3, 2.1, 1, 12.5]],
+        ["Vor dem Sturm", ["crawler", 18, 0.38, 1, 0], ["runner", 16, 0.52, 0, 3.5], ["swat", 8, 1.6, 0, 9], ["bloater", 5, 2.0, 1, 11.5]],
+        ["FINALE: DER TRUCKER", ["walker", 16, 0.58, 0, 0], ["runner", 14, 0.54, 1, 4], ["swat", 6, 1.6, 0, 8.5], ["mini_trucker", 1, 1, 0, 13], ["bloater", 4, 2.1, 1, 14]],
+      ]),
     },
 
-    // ================= MAP 2: HERSHELS FARM – SCHEUNEN-VERTEIDIGUNG =================
+    // ================= HERSHELS FARM – SCHEUNEN-VERTEIDIGUNG =================
     level_2: {
       id: "level_2",
-      index: 2,
       name: "Hershels Farm – Scheune",
-      subtitle: "Zwei Feldwege & Savior-Plünderer • 10 Wellen",
-      place: 10,
-      maxTowerTier: 3,
+      subtitle: "Zwei Feldwege und eine verschlossene Scheune",
+      specialText: "In Welle 6 bricht die Scheune von innen auf: Beißer laufen von dort zum Farmhaus. Wachtürme lassen sich ab hier spezialisieren.",
+      special: { openings: [{ path: 2, wave: 6, alert: "🚪 DIE SCHEUNE BRICHT AUF! Beißer laufen zum Farmhaus!" }] },
+      place: 6,
+      maxTowerTier: 4,
       theme: "farm",
       mapImage: "map_farm",
       sanctuaryLabel: "SCHEUNE",
       sanctuaryY: 405,
       beaconPos: { x: 54, y: 152 },
       startingScrap: 245,
-      mapHpMult: 1.20,
+      mapHpMult: 1.12,
       difficultyHpMult: { apocalypse: 0.95 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
@@ -243,6 +153,12 @@
           { x: 446, y: 376 }, { x: 532, y: 448 }, { x: 626, y: 542 },
           { x: 765, y: 566 }, { x: 868, y: 514 }, { x: 928, y: 466 },
           { x: 1086, y: 454 }, { x: 1126, y: 404 },
+        ],
+        // Path 2: Out of the barn, back over the upper loop to the farmhouse (opens in wave 6)
+        [
+          { x: 1126, y: 404 }, { x: 1086, y: 454 }, { x: 984, y: 468 },
+          { x: 892, y: 424 }, { x: 888, y: 320 }, { x: 850, y: 245 },
+          { x: 947, y: 180 },
         ],
       ],
 
@@ -297,27 +213,27 @@
         },
       ],
 
-      waves: [
-        { title: "Weide-Eindringlinge", preview: "15× Beißer + 6× Läufer (Nordweg)", groups: [{ type: "walker", count: 15, interval: 0.95, path: 0, delay: 0 }, { type: "runner", count: 6, interval: 0.75, path: 0, delay: 8.5 }] },
-        { title: "Späher-Läufer", preview: "14× Beißer → 12× Läufer + 2× SWAT!", groups: [{ type: "walker", count: 14, interval: 0.85, path: 0, delay: 0 }, { type: "runner", count: 12, interval: 0.65, path: 0, delay: 6.5 }, { type: "swat", count: 2, interval: 2.2, path: 0, delay: 12.0 }] },
-        { title: "Savior-Durchbruch!", preview: "Beißer (Nord) → 16s Durchbruch am Süd-Feldweg!", groups: [{ type: "walker", count: 16, interval: 0.82, path: 0, delay: 0 }, { type: "runner", count: 6, interval: 0.72, path: 0, delay: 7.5 }, { type: "raider", count: 5, interval: 2.1, path: 1, delay: 16.5 }, { type: "runner", count: 6, interval: 0.68, path: 1, delay: 19.0 }] },
-        { title: "Krabbler & SWATs", preview: "16× Krabbler → 4× gepanzerte SWATs", groups: [{ type: "crawler", count: 16, interval: 0.52, path: 1, delay: 0 }, { type: "swat", count: 4, interval: 2.5, path: 0, delay: 7.5 }] },
-        { title: "Plünderer-Überfall", preview: "Läufer → Saviors → Aufgeblähte!", groups: [{ type: "runner", count: 8, interval: 0.85, path: 1, delay: 0 }, { type: "raider", count: 3, interval: 2.0, path: 0, delay: 6.0 }, { type: "raider", count: 3, interval: 2.0, path: 1, delay: 8.5 }, { type: "bloater", count: 3, interval: 2.8, path: 0, delay: 12.5 }] },
-        { title: "Gepanzerter Sturm", preview: "12× Beißer → Saviors → 6× SWAT", groups: [{ type: "walker", count: 12, interval: 0.72, path: 1, delay: 0 }, { type: "raider", count: 4, interval: 1.9, path: 0, delay: 7.0 }, { type: "swat", count: 3, interval: 2.2, path: 0, delay: 11.0 }, { type: "swat", count: 3, interval: 2.2, path: 1, delay: 13.0 }] },
-        { title: "Gift-Nebel auf der Farm", preview: "14× Krabbler → 6× Aufgeblähte!", groups: [{ type: "crawler", count: 14, interval: 0.45, path: 0, delay: 0 }, { type: "bloater", count: 3, interval: 2.6, path: 0, delay: 6.0 }, { type: "bloater", count: 3, interval: 2.6, path: 1, delay: 9.0 }] },
-        { title: "Flüsterer im Kornfeld!", preview: "Läufer-Schwarm → Flüsterer-Verstärkung", groups: [{ type: "runner", count: 10, interval: 0.68, path: 0, delay: 0 }, { type: "whisperer", count: 2, interval: 3.0, path: 0, delay: 5.5 }, { type: "runner", count: 6, interval: 0.6, path: 1, delay: 8.0 }, { type: "whisperer", count: 1, interval: 2.5, path: 1, delay: 10.0 }] },
-        { title: "Große Scheunen-Belagerung", preview: "Saviors → Flüsterer → SWAT + Aufgeblähte", groups: [{ type: "raider", count: 6, interval: 1.7, path: 1, delay: 0 }, { type: "whisperer", count: 2, interval: 2.6, path: 1, delay: 6.5 }, { type: "swat", count: 6, interval: 1.8, path: 0, delay: 9.0 }, { type: "bloater", count: 4, interval: 2.3, path: 0, delay: 13.5 }] },
-        { title: "FINALE: SCHEUNEN-ALPHA!", preview: "Vorhut → Saviors & SWAT → BOSS Herden-Alpha!", groups: [{ type: "raider", count: 5, interval: 1.9, path: 1, delay: 0 }, { type: "whisperer", count: 3, interval: 2.8, path: 1, delay: 5.5 }, { type: "swat", count: 5, interval: 2.0, path: 0, delay: 9.0 }, { type: "bloater", count: 3, interval: 2.6, path: 0, delay: 12.5 }, { type: "barn_alpha", count: 1, interval: 1.0, path: 0, delay: 15.5 }] },
-      ],
+      waves: DH.DATA.makeWaves([
+        ["Weide-Eindringlinge", ["walker", 15, 0.95, 0, 0], ["runner", 6, 0.75, 0, 8.5]],
+        ["Späher-Läufer", ["walker", 14, 0.85, 0, 0], ["runner", 12, 0.65, 0, 6.5], ["swat", 2, 2.4, 0, 12]],
+        [["Durchbruch am Süd-Feldweg", "Neuer Weg!"], ["walker", 16, 0.82, 0, 0], ["runner", 6, 0.72, 0, 7.5], ["raider", 4, 2.0, 1, 17]],
+        ["Krabbler & SWATs", ["crawler", 16, 0.52, 1, 0], ["swat", 4, 2.5, 0, 7.5]],
+        ["Der Brunnen", ["raider", 5, 1.9, 0, 0], ["walker", 12, 0.75, 1, 3], ["mini_well", 1, 1, 0, 10]],
+        [["Die Scheune bricht auf", "🚪 Von innen!"], ["runner", 10, 0.7, 0, 0], ["walker", 14, 1.0, 2, 3]],
+        ["Gift-Nebel auf der Farm", ["crawler", 14, 0.45, 0, 0], ["bloater", 3, 2.6, 0, 6], ["bloater", 3, 2.6, 1, 8]],
+        ["Noch mehr in der Scheune", ["walker", 14, 0.8, 2, 0], ["runner", 6, 0.8, 2, 8], ["raider", 6, 1.7, 1, 4]],
+        ["Große Belagerung", ["raider", 6, 1.7, 1, 0], ["swat", 6, 1.9, 0, 5], ["bloater", 4, 2.3, 1, 10]],
+        ["FINALE: SCHEUNEN-ALPHA!", ["raider", 5, 1.9, 1, 0], ["swat", 5, 2.0, 0, 5], ["walker", 10, 0.9, 2, 7], ["barn_alpha", 1, 1, 0, 13]],
+      ]),
     },
 
-    // ================= MAP 3: WEST GEORGIA GEFÄNGNISHOF =================
+    // ================= WEST GEORGIA GEFÄNGNISHOF =================
     level_3: {
       id: "level_3",
-      index: 3,
       name: "West Georgia Gefängnishof",
-      subtitle: "Flüsterer, SWATs & Der Governor im Panzer • 12 Wellen",
-      place: 20,
+      subtitle: "Die Grippe geht um, und draußen rollt ein Panzer an",
+      specialText: "In Welle 3 reißt der Panzer den Südzaun ein. In der letzten Welle kommt er selbst.",
+      place: 11,
       maxTowerTier: 4,
       theme: "prison",
       mapImage: "map_prison",
@@ -325,7 +241,7 @@
       sanctuaryY: 345,
       beaconPos: { x: 58, y: 148 },
       startingScrap: 380,
-      mapHpMult: 1.40,
+      mapHpMult: 1.32,
       difficultyHpMult: { veteran: 0.94, apocalypse: 0.88 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
@@ -392,8 +308,8 @@
           y: 506,
           unlockWave: 3,
           breachDuration: 16.0,
-          breacherCount: 4,
-          breacherType: "swat",
+          breacherCount: 1,
+          breacherType: "governor_tank",
           debrisColor: "#93a3b0",
           coverPatches: [
             { sprite: "cover_prison", x: 52, y: 548, h: 118, threshold: 0.76 },
@@ -404,20 +320,21 @@
         },
       ],
 
-      waves: [
-        { title: "Zaunbruch Nord", preview: "18× Beißer → 8× Läufer + 2× SWAT!", groups: [{ type: "walker", count: 18, interval: 0.85, path: 0, delay: 0 }, { type: "runner", count: 8, interval: 0.68, path: 0, delay: 7.5 }, { type: "swat", count: 2, interval: 2.3, path: 0, delay: 11.5 }] },
-        { title: "Gefängnis-Wachen", preview: "16× Beißer → 6× SWAT-Spitze (Nord-Zaun)", groups: [{ type: "walker", count: 16, interval: 0.80, path: 0, delay: 0 }, { type: "runner", count: 8, interval: 0.65, path: 0, delay: 6.5 }, { type: "swat", count: 6, interval: 2.0, path: 0, delay: 9.0 }] },
-        { title: "Süd-Tor Durchbruch!", preview: "Saviors (Nord) → 16s Durchbruch am Süd-Hof!", groups: [{ type: "raider", count: 6, interval: 1.9, path: 0, delay: 0 }, { type: "walker", count: 12, interval: 0.78, path: 0, delay: 5.0 }, { type: "crawler", count: 16, interval: 0.45, path: 1, delay: 16.5 }, { type: "raider", count: 4, interval: 1.9, path: 1, delay: 20.0 }] },
-        { title: "Flüsterer im Hof", preview: "Beißer → Läufer → 3× Flüsterer", groups: [{ type: "walker", count: 12, interval: 0.82, path: 0, delay: 0 }, { type: "runner", count: 6, interval: 0.78, path: 1, delay: 7.0 }, { type: "whisperer", count: 2, interval: 2.8, path: 0, delay: 10.5 }, { type: "whisperer", count: 1, interval: 2.5, path: 1, delay: 12.5 }] },
-        { title: "Aufgeblähter Zellenblock", preview: "4× SWAT → 5× Aufgeblähte!", groups: [{ type: "swat", count: 4, interval: 2.2, path: 1, delay: 0 }, { type: "bloater", count: 3, interval: 2.6, path: 0, delay: 7.5 }, { type: "bloater", count: 2, interval: 2.6, path: 1, delay: 10.5 }] },
-        { title: "Sturmtrupp", preview: "10× Läufer → 6× Saviors → 6× SWAT", groups: [{ type: "runner", count: 10, interval: 0.68, path: 0, delay: 0 }, { type: "raider", count: 6, interval: 1.7, path: 1, delay: 6.5 }, { type: "swat", count: 6, interval: 1.9, path: 0, delay: 11.5 }] },
-        { title: "Ratten-Schwarm", preview: "24× Krabbler → 4× Flüsterer-Tempo!", groups: [{ type: "crawler", count: 12, interval: 0.42, path: 0, delay: 0 }, { type: "crawler", count: 12, interval: 0.36, path: 1, delay: 4.5 }, { type: "whisperer", count: 2, interval: 2.4, path: 0, delay: 7.0 }, { type: "whisperer", count: 2, interval: 2.4, path: 1, delay: 8.5 }] },
-        { title: "Juggernaut-Ausbruch!", preview: "Saviors & Aufgeblähte → Juggernaut-Mini-Boss!", groups: [{ type: "raider", count: 4, interval: 2.0, path: 1, delay: 0 }, { type: "bloater", count: 4, interval: 2.4, path: 0, delay: 6.0 }, { type: "juggernaut", count: 1, interval: 1.0, path: 0, delay: 11.5 }] },
-        { title: "Flüsterer-Horde", preview: "16× Läufer → 6× SWAT → 5× Flüsterer", groups: [{ type: "runner", count: 16, interval: 0.55, path: 0, delay: 0 }, { type: "swat", count: 6, interval: 1.8, path: 1, delay: 7.0 }, { type: "whisperer", count: 3, interval: 2.3, path: 0, delay: 11.0 }, { type: "whisperer", count: 2, interval: 2.4, path: 1, delay: 13.0 }] },
-        { title: "Gift & Blei", preview: "8× Saviors → 6× SWAT → 6× Aufgeblähte", groups: [{ type: "raider", count: 8, interval: 1.5, path: 1, delay: 0 }, { type: "swat", count: 6, interval: 1.8, path: 0, delay: 7.5 }, { type: "bloater", count: 6, interval: 2.1, path: 0, delay: 12.5 }] },
-        { title: "Letzte Vorhut", preview: "6× SWAT → 4× Flüsterer → Scheunen-Alpha!", groups: [{ type: "swat", count: 6, interval: 1.8, path: 0, delay: 0 }, { type: "whisperer", count: 4, interval: 2.2, path: 0, delay: 7.5 }, { type: "barn_alpha", count: 1, interval: 1.0, path: 1, delay: 12.5 }] },
-        { title: "ENDBOSS: DER GOVERNOR!", preview: "Saviors & SWAT → Flüsterer → PANZER-ENDBOSS!", groups: [{ type: "raider", count: 8, interval: 1.6, path: 1, delay: 0 }, { type: "swat", count: 6, interval: 2.0, path: 0, delay: 6.5 }, { type: "bloater", count: 4, interval: 2.5, path: 1, delay: 11.0 }, { type: "whisperer", count: 3, interval: 2.6, path: 0, delay: 13.5 }, { type: "governor_tank", count: 1, interval: 1.0, path: 0, delay: 16.5 }] },
-      ],
+      waves: DH.DATA.makeWaves([
+        ["Zaunbruch Nord", ["sick", 12, 0.9, 0, 0], ["runner", 8, 0.68, 0, 8], ["swat", 2, 2.4, 0, 11]],
+        ["Fieber im Hof", ["sick", 14, 0.8, 0, 0], ["swat", 6, 2.0, 0, 7]],
+        [["Der Panzer rammt den Südzaun", "Neuer Weg!"], ["guard", 6, 1.9, 0, 0], ["walker", 12, 0.78, 0, 5], ["crawler", 14, 0.45, 1, 17]],
+        ["Beide Seiten", ["inmate", 14, 0.7, 0, 0], ["sick", 14, 0.7, 1, 4], ["runner", 8, 0.7, 1, 11]],
+        ["Aufgeblähter Zellenblock", ["swat", 5, 2.0, 1, 0], ["bloater", 4, 2.4, 0, 6], ["bloater", 3, 2.4, 1, 10]],
+        ["Sturmtrupp", ["runner", 14, 0.6, 0, 0], ["guard", 7, 1.6, 1, 5], ["swat", 6, 1.9, 0, 9]],
+        ["Ratten-Schwarm", ["crawler", 16, 0.42, 0, 0], ["crawler", 16, 0.36, 1, 4.5], ["sick", 14, 0.6, 0, 8]],
+        ["Wärter-Ausbruch", ["guard", 6, 1.7, 1, 0], ["bloater", 4, 2.2, 0, 5], ["mini_riot", 1, 1, 0, 11]],
+        ["Welle der Kranken", ["sick", 26, 0.45, 0, 0], ["swat", 7, 1.7, 1, 6]],
+        ["Gift & Blei", ["guard", 10, 1.4, 1, 0], ["swat", 6, 1.8, 0, 6], ["bloater", 6, 2.0, 0, 11]],
+        ["Von überall", ["inmate", 20, 0.5, 1, 0], ["runner", 18, 0.45, 0, 4], ["guard", 6, 1.6, 0, 11]],
+        ["Letzte Vorhut", ["swat", 9, 1.5, 0, 0], ["sick", 18, 0.5, 1, 4], ["bloater", 5, 2.0, 1, 12]],
+        ["ENDBOSS: DER GOVERNOR!", ["guard", 8, 1.5, 1, 0], ["swat", 6, 1.8, 0, 5], ["bloater", 4, 2.2, 1, 11], ["governor_tank", 1, 1, 0, 14]],
+      ]),
     },
   };
 

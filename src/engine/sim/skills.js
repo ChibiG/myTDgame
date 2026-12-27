@@ -3,7 +3,12 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
 
+  function isSkillUnlocked(state, skillId) {
+    return state.level.place >= DH.DATA.UNLOCKS.skills[skillId];
+  }
+
   function castGlobalScouts(state, x, y) {
+    if (!isSkillUnlocked(state, "scouts")) return false;
     if (state.skillCooldowns.scouts > 0) return false;
     const cfg = DH.DATA.GLOBAL_SKILLS.scouts;
     const count = cfg.count;
@@ -95,6 +100,7 @@
   }
 
   function castGlobalNapalm(state, x, y) {
+    if (!isSkillUnlocked(state, "napalm")) return false;
     if (state.skillCooldowns.napalm > 0) return false;
     const cfg = DH.DATA.GLOBAL_SKILLS.napalm;
     state.skillCooldowns.napalm = Math.max(18, (cfg.cooldown - (state.mods.napalmCooldownReduction || 0)) * state.mods.napalmCooldownMult);
@@ -131,6 +137,7 @@
   }
 
   Object.assign(P, {
+    isSkillUnlocked: isSkillUnlocked,
     castGlobalScouts: castGlobalScouts,
     updateReinforceDrops: updateReinforceDrops,
     castGlobalNapalm: castGlobalNapalm,

@@ -118,7 +118,7 @@
 
       const airImg = Assets && Assets.get(Assets.enemySpriteKey(d.typeId, 3));
       if (airImg) {
-        const h = d.def.isBoss ? 78 : d.typeId === "crawler" ? 29 : d.typeId === "swat" ? 47 : 42;
+        const h = (d.def.spriteH || 44) * 0.94;
         const aspect = airImg.naturalWidth / Math.max(1, airImg.naturalHeight);
         const w = h * aspect;
         ctx.save();
@@ -160,7 +160,7 @@
         const angle = d.fallDir * t * (Math.PI * 0.48);
         const img = Assets && Assets.get(Assets.enemySpriteKey(d.typeId, 3));
         if (img) {
-          const h = d.def.isBoss ? 80 : d.typeId === "crawler" ? 30 : d.typeId === "swat" ? 48 : 42;
+          const h = (d.def.spriteH || 44) * 0.96;
           P.drawSpriteAnchored(ctx, img, 0, 4, h, d.facing < 0, angle, 1, 1);
         }
       }

@@ -53,7 +53,7 @@
       nx = Math.cos(a);
       ny = Math.sin(a);
     }
-    const resist = enemy.def.isBoss ? 0.22 : enemy.typeId === "swat" || enemy.typeId === "bloater" ? 0.65 : 1.0;
+    const resist = enemy.def.isBoss ? 0.22 : enemy.def.isMiniBoss ? 0.35 : enemy.typeId === "swat" || enemy.typeId === "bloater" ? 0.65 : 1.0;
     const eff = force * resist;
     if (eff < 45) return;
 
@@ -62,7 +62,7 @@
     enemy.knockVx = (enemy.knockVx || 0) + nx * eff * 0.55;
     enemy.knockVy = (enemy.knockVy || 0) + ny * eff * 0.35;
     enemy.airSpin = (nx >= 0 ? 1 : -1) * U.rand(0.45, 0.95);
-    if (!enemy.def.isBoss) {
+    if (!P.isTough(enemy.def)) {
       enemy.stunTimer = Math.max(enemy.stunTimer, U.clamp(eff / 420, 0.25, 0.55));
       enemy.pathDist = Math.max(0, enemy.pathDist - eff * 0.08);
       if (eff >= 150) P.releaseEnemyBlockers(state, enemy);
@@ -112,13 +112,13 @@
 
   /** No enemy can be stunned longer than 2 seconds at a time, bosses only for a moment. */
   function applyStun(enemy, duration) {
-    enemy.stunTimer = Math.max(enemy.stunTimer, Math.min(duration, enemy.def.isBoss ? 0.5 : 2));
+    enemy.stunTimer = Math.max(enemy.stunTimer, Math.min(duration, P.isTough(enemy.def) ? 0.5 : 2));
   }
 
   function applySlow(enemy, amount, duration) {
     if (!(amount > 0) || !(duration > 0)) return;
     enemy.slows = enemy.slows || [];
-    addTimedEffect(enemy.slows, Math.min(amount, enemy.def.isBoss ? 0.25 : 0.5), duration, null);
+    addTimedEffect(enemy.slows, Math.min(amount, P.isTough(enemy.def) ? 0.25 : 0.5), duration, null);
     syncSlow(enemy);
   }
 

@@ -103,7 +103,7 @@
       state.enemies.forEach(function (e) {
         if (e.alive && U.dist(h.x, h.y, e.x, e.y) <= shockRad) {
           e.armor = Math.max(0, e.armor - 0.35);
-          if (!e.def.isBoss) P.applyStun(e, stunDur);
+          if (!P.isTough(e.def)) P.applyStun(e, stunDur);
           else P.applySlow(e, 0.5, stunDur);
           const blast = { x: h.x, y: h.y, force: 255 };
           P.damageEnemy(state, e, dmg, "explosive", 0.7, { source: "hero", crit: true, blast: blast });
@@ -206,7 +206,7 @@
     },
     negan: function (state, h, engaged, dmg) {
       const cfg = h.cfg;
-      if (!engaged.def.isBoss) {
+      if (!P.isTough(engaged.def)) {
         engaged.pathDist = Math.max(0, engaged.pathDist - 58);
         P.applyStun(engaged, 1.2 + heroBonus(h, "stunTime"));
       }
@@ -505,7 +505,7 @@
     DH.ENGINE.Audio.play(isHeadshot ? "headshot" : cfg.rangedStyle === "bolt" ? "crossbow" : "revolver");
 
     let finalDmg = dmg;
-    if (isHeadshot && !target.def.isBoss && target.hp <= target.maxHp * (cfg.headshotExecThreshold || 0.62)) {
+    if (isHeadshot && !P.isTough(target.def) && target.hp <= target.maxHp * (cfg.headshotExecThreshold || 0.62)) {
       finalDmg = target.hp + 999;
     }
 
