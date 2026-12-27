@@ -58,6 +58,11 @@
     if (enemy.hp <= 0) killEnemy(state, enemy, meta);
   }
 
+  /** Scrap for a kill, before bonuses. */
+  function killScrap(state, enemy) {
+    return Math.round(enemy.def.scrap * (state.level.killScrapMult || 1));
+  }
+
   function killEnemy(state, enemy, meta) {
     if (!enemy.alive) return;
     enemy.alive = false;
@@ -109,7 +114,7 @@
     state.dyingEnemies.push(dying);
     if (state.dyingEnemies.length > 36) state.dyingEnemies.shift();
 
-    let scrapGain = enemy.def.scrap;
+    let scrapGain = killScrap(state, enemy);
     if (enemy.isHordeBonus) scrapGain = Math.round(scrapGain * 1.25);
     if (state.neganTributeTimer > 0) scrapGain = Math.round(scrapGain * 1.25);
     if (meta && meta.bonusScrap) scrapGain += meta.bonusScrap;
@@ -277,6 +282,7 @@
     releaseEnemyBlockers: releaseEnemyBlockers,
     damageEnemy: damageEnemy,
     killEnemy: killEnemy,
+    killScrap: killScrap,
     damageFriendly: damageFriendly,
     findFirstEnemyInRange: findFirstEnemyInRange,
     findStrongestEnemyInRange: findStrongestEnemyInRange,

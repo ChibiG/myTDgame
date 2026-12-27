@@ -42,7 +42,7 @@
         tx: b.x - 32 - (i % 2) * 12,
         ty: b.y + slotY,
         facing: 1,
-        animPhase: Math.random() * Math.PI * 2,
+        animPhase: Math.random() * 40,
         lungeTimer: 0,
         arrived: false,
       });
@@ -93,7 +93,7 @@
           const mv = Math.min(d, 98 * step);
           br.x += ((br.tx - br.x) / d) * mv;
           br.y += ((br.ty - br.y) / d) * mv;
-          br.animPhase += step * 8.5;
+          br.animPhase += mv;
         } else {
           br.arrived = true;
           anyArrived = true;

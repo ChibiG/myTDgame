@@ -231,12 +231,13 @@
     const stanceKey = h.combatStance === "melee"
       ? (h.cfg.meleeSprite || "hero_" + h.heroId)
       : (h.cfg.rangedSprite || "hero_" + h.heroId);
-    const img = Assets && (Assets.get(stanceKey) || Assets.get("hero_" + h.heroId));
+    const spriteKey = Assets.get(stanceKey) ? stanceKey : "hero_" + h.heroId;
+    const img = Assets.get(spriteKey);
     const selected = state.selection && state.selection.type === "hero";
     const accent = h.cfg.accentColor || "#ffd452";
     const drawH = HERO_SPRITE_HEIGHTS[stanceKey] || 58;
 
-    // Fluid squash-and-stretch stride, 3-phase melee swing, ranged shoulder kick & living idle (ZERO size jump on weapon switch!)
+    // Walk frames, 3-phase melee swing, ranged shoulder kick & living idle (ZERO size jump on weapon switch!)
     const isScav = !!h.scavengeTargetId;
     const swing = P.evalSwingAnim(h.attackAnimTimer, 0.34, h.facing);
     const recoilP = h.muzzleTimer > 0 ? Math.sin((h.muzzleTimer / 0.16) * Math.PI) : 0;
@@ -252,11 +253,7 @@
       sqY *= 0.93 + Math.sin(state.time * 10) * 0.03;
       sqX *= 1.04 - Math.sin(state.time * 10) * 0.025;
     } else if (h.isMoving) {
-      const arc = Math.abs(Math.sin(h.animPhase));
-      strideY = arc * 3.4;
-      bodyTilt = 0.075 * h.facing + Math.cos(h.animPhase) * 0.032;
-      sqX *= 1 - arc * 0.045 + (1 - arc) * 0.038;
-      sqY *= 1 + arc * 0.055 - (1 - arc) * 0.038;
+      bodyTilt = 0.07 * h.facing; // the legs and the rise and fall come from the walk frames
     } else {
       // Subtle living combat-ready breathing & weight sway
       const breath = Math.sin(state.time * 2.7);
@@ -284,7 +281,7 @@
 
     if (img) {
       if (hitP > 0.35) ctx.filter = "brightness(1.38)";
-      P.drawSpriteAnchored(ctx, img, lungeX, 6 - strideY, drawH, h.facing < 0, strikeTilt, sqX, sqY);
+      P.drawFigure(ctx, spriteKey, h.isMoving && !isScav ? "run" : null, h.animPhase, lungeX, 6 - strideY, drawH, h.facing < 0, strikeTilt, sqX, sqY);
       ctx.filter = "none";
     }
 
@@ -408,16 +405,11 @@
     const jumpArc = s.jumpTimer > 0 ? Math.sin((s.jumpTimer / 0.28) * Math.PI) * 28 : 0;
     const hitP = s.hitAnimTimer > 0 ? Math.sin((s.hitAnimTimer / 0.16) * Math.PI) : 0;
 
-    let strideY = 0;
     let bodyTilt = 0;
     let sqX = swing.sqX;
     let sqY = swing.sqY;
     if (s.isMoving) {
-      const arc = Math.abs(Math.sin(s.animPhase));
-      strideY = arc * (s.isCompanionDog ? 3.8 : 2.6);
-      bodyTilt = (s.isCompanionDog ? 0.09 : 0.065) * s.facing + Math.cos(s.animPhase) * 0.03;
-      sqX *= 1 - arc * 0.04 + (1 - arc) * 0.035;
-      sqY *= 1 + arc * 0.05 - (1 - arc) * 0.035;
+      bodyTilt = (s.isCompanionDog ? 0.03 : 0.055) * s.facing;
     } else {
       const tNow = (state && state.time) || 0;
       const breath = Math.sin(tNow * 3.1 + (s.animPhase || 0));
@@ -443,7 +435,7 @@
       else if (s.style === "scav_squad") h = 47;
       else if (s.style === "barricade_2" || s.style === "scout_vet") h = 45;
       if (hitP > 0.35) ctx.filter = "brightness(1.45)";
-      P.drawSpriteAnchored(ctx, img, lungeX, 5 - strideY - jumpArc, h, s.facing < 0, tilt, sqX, sqY);
+      P.drawFigure(ctx, key, s.isMoving ? (s.isCompanionDog ? "trot" : "run") : null, s.animPhase, lungeX, 5 - jumpArc, h, s.facing < 0, tilt, sqX, sqY);
       ctx.filter = "none";
     }
 
@@ -483,44 +475,33 @@
     ctx.restore();
   }
 
+  function gaitOf(e) {
+    if (e.typeId === "runner") return "run";
+    if (e.typeId === "swat" || e.typeId === "bloater" || e.def.isBoss) return "stomp";
+    if (e.typeId === "raider" || e.typeId === "whisperer") return "walk";
+    return "shamble";
+  }
+
   function drawEnemy(ctx, e, state) {
     const Assets = DH.ENGINE.Assets;
     const def = e.def;
-    const img = Assets && Assets.get(Assets.enemySpriteKey(e.typeId, e.damageStage || 0));
+    const spriteKey = Assets.enemySpriteKey(e.typeId, e.damageStage || 0);
+    const img = Assets.get(spriteKey);
     const selected = state.selection && state.selection.type === "enemy" && state.selection.id === e.id;
 
-    // Organic per-archetype gait (Weighty Limp / Urgent Sprint / Heavy Stomp + 3-Phase Bite & Tactile Hit Squash!)
+    // Walk frames by type (see gaitOf) + 3-Phase Bite & Tactile Hit Squash!
     let strideY = 0;
     let lean = 0;
     let sqX = 1;
     let sqY = 1;
     if (e.isMoving) {
       if (def.isTank) {
-        const rumble = Math.sin(e.animPhase * 6);
+        const rumble = Math.sin(e.animPhase * 0.6);
         strideY = rumble * 0.5;
         sqY = 1 + rumble * 0.012;
-      } else if (e.typeId === "runner" || e.typeId === "crawler") {
-        // Urgent predatory forward sprint with springy stride!
-        const arc = Math.abs(Math.sin(e.animPhase));
-        strideY = arc * (e.typeId === "crawler" ? 1.8 : 3.5);
-        lean = (e.typeId === "crawler" ? 0.08 : 0.13) * e.facing + Math.cos(e.animPhase) * 0.04;
-        sqX = 1 - arc * 0.055 + (1 - arc) * 0.05;
-        sqY = 1 + arc * 0.06 - (1 - arc) * 0.05;
-      } else if (e.typeId === "swat" || e.typeId === "bloater" || def.isBoss) {
-        // Heavy armored/giant stomping lumber!
-        const stomp = Math.pow(Math.abs(Math.sin(e.animPhase * 0.85)), 1.4);
-        strideY = stomp * 2.1;
-        lean = 0.03 * e.facing + Math.sin(e.animPhase * 0.85) * 0.055;
-        sqY = 0.94 + stomp * 0.095;
-        sqX = 1.05 - stomp * 0.075;
       } else {
-        // Asymmetric limping zombie shamble (dragging foot -> heavy plant -> lurch forward!)
-        const limp = Math.pow(Math.abs(Math.sin(e.animPhase)), 1.5);
-        const sway = Math.sin(e.animPhase);
-        strideY = limp * 2.1;
-        lean = (0.055 + (e.damageStage >= 2 ? 0.035 : 0)) * e.facing + sway * (e.damageStage >= 2 ? 0.07 : 0.042);
-        sqY = 0.955 + limp * 0.075;
-        sqX = 1.04 - limp * 0.06;
+        const gait = gaitOf(e);
+        lean = (gait === "run" ? 0.05 : gait === "shamble" && e.damageStage >= 2 ? 0.07 : 0.03) * e.facing;
       }
     } else if (!def.isTank) {
       // Subtle menacing idle sway when blocked
@@ -575,7 +556,7 @@
       if (e.hitFlash > 0) ctx.filter = "brightness(1.75)";
       else if (e.typeId === "turned") ctx.filter = "hue-rotate(30deg) saturate(1.2)";
       else if (e.slowTimer > 0) ctx.filter = "hue-rotate(155deg) saturate(0.9)";
-      P.drawSpriteAnchored(ctx, img, lungeX, 5 - strideY - airZ, spriteH, e.facing < 0, lean, sqX, sqY);
+      P.drawFigure(ctx, spriteKey, e.isMoving && airZ < 1 ? gaitOf(e) : null, e.animPhase, lungeX, 5 - strideY - airZ, spriteH, e.facing < 0, lean, sqX, sqY);
       ctx.filter = "none";
     }
 

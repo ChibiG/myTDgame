@@ -15,7 +15,7 @@
       radius: 13,
       color: "#6b7d5d",
       shirtColor: "#4f564d",
-      desc: "Klassischer Beißer. Zäh in dichten Herden – ohne Türme überrennen sie den Zaun.",
+      desc: "Klassischer Beißer. Zäh in dichten Herden – ohne Türme überrennen sie das Lager.",
     },
     turned: {
       id: "turned",
@@ -158,7 +158,7 @@
       hasHelmet: true,
       isBoss: true,
       cleaveRadius: 46,
-      desc: "MAP-1-BOSS! Gepanzerter Riesen-SWAT mit schwerem Flächen-Schildschlag. Kostet 6 Zaun!",
+      desc: "MAP-1-BOSS! Gepanzerter Riesen-SWAT mit schwerem Flächen-Schildschlag. Kostet 6 Leben!",
     },
     barn_alpha: {
       id: "barn_alpha",

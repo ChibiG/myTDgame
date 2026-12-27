@@ -3,6 +3,7 @@
   const U = DH.UTIL;
   const KEY = "deadhold_td_mission_v1";
   const VERSION = 1;
+  let current = null; // the same snapshot in memory, for browsers that refuse to store it
 
   // Plain values that are stored and restored one to one
   const STATE_FIELDS = [
@@ -92,19 +93,28 @@
   /** Stores the running battle together with the hero's experience, so both always match. */
   function store(state, save) {
     if (!state || state.screen !== "playing") return false;
-    if (state.waveIndex === 0 && state.towers.length === 0) return false; // nothing worth keeping yet
     save.heroProgress[state.heroId] = { level: state.hero.level, xp: state.hero.xp };
+    current = JSON.stringify(snapshot(state));
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(snapshot(state)));
+      window.localStorage.setItem(KEY, current);
     } catch (e) {
       return false;
     }
     return DH.ENGINE.State.writeSave(save);
   }
 
+  function readStored() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+
+  /** Has the player already built or fought in this battle? Otherwise nothing is lost by starting anew. */
+  function hasProgress(data) {
+    return data.state.waveIndex > 0 || data.state.towers.length > 0 || data.looted.length > 0;
+  }
+
   function load() {
     try {
-      const d = JSON.parse(window.localStorage.getItem(KEY));
+      const d = JSON.parse(readStored() || current);
       return isUsable(d) ? d : null;
     } catch (e) {
       return null;
@@ -119,8 +129,9 @@
   }
 
   function clear() {
+    current = null;
     try { window.localStorage.removeItem(KEY); } catch (e) { /* storage not available */ }
   }
 
-  DH.ENGINE.Mission = { store: store, load: load, clear: clear, importSnapshot: importSnapshot, snapshot: snapshot, restore: restore };
+  DH.ENGINE.Mission = { store: store, load: load, clear: clear, hasProgress: hasProgress, importSnapshot: importSnapshot, snapshot: snapshot, restore: restore };
 })(window.Deadhold);

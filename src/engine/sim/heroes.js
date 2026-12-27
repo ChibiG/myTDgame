@@ -78,11 +78,11 @@
       const cfg = h.cfg;
       h.ultimateBuffTimer = 5.5;
       const bladeMult = 1 + heroBonus(h, "meleeDamage");
-      const dmg = Math.round((cfg.meleeDamage + (h.level - 1) * cfg.meleeDmgPerLevel) * bladeMult * 2.4);
+      const dmg = Math.round((cfg.meleeDamage + (h.level - 1) * cfg.meleeDmgPerLevel) * bladeMult * 1.5);
       state.enemies.forEach(function (e) {
         if (e.alive && U.dist(h.x, h.y, e.x, e.y) <= 130) {
           P.damageEnemy(state, e, dmg, "physical", 1.0, { source: "hero", crit: true });
-          P.applyBleed(e, 24, 4.0, { source: "hero" });
+          P.applyBleed(e, 14, 3.0, { source: "hero" });
         }
       });
       h.slashTimer = 0.35;
@@ -97,13 +97,13 @@
       h.attackAnimTimer = 0.34;
       const batMult = 1 + heroBonus(h, "meleeDamage");
       const shockRad = 155;
-      const stunDur = 2.5 + heroBonus(h, "stunTime");
-      const dmg = Math.round((cfg.meleeDamage + (h.level - 1) * cfg.meleeDmgPerLevel) * batMult * 3.1);
+      const stunDur = 1.5 + heroBonus(h, "stunTime");
+      const dmg = Math.round((cfg.meleeDamage + (h.level - 1) * cfg.meleeDmgPerLevel) * batMult * 2.2);
       P.addShockwave(state, h.x, h.y - 4, shockRad, "#ff7832");
       state.enemies.forEach(function (e) {
         if (e.alive && U.dist(h.x, h.y, e.x, e.y) <= shockRad) {
           e.armor = Math.max(0, e.armor - 0.35);
-          if (!e.def.isBoss) e.stunTimer = Math.max(e.stunTimer, stunDur);
+          if (!e.def.isBoss) P.applyStun(e, stunDur);
           else P.applySlow(e, 0.5, stunDur);
           const blast = { x: h.x, y: h.y, force: 255 };
           P.damageEnemy(state, e, dmg, "explosive", 0.7, { source: "hero", crit: true, blast: blast });
@@ -197,8 +197,8 @@
       const spinRad = 76;
       state.enemies.forEach(function (e) {
         if (e.alive && U.dist(h.x, h.y, e.x, e.y) <= spinRad) {
-          P.damageEnemy(state, e, dmg * 1.9, "physical", 0.75, { source: "hero", crit: true });
-          P.applyBleed(e, 18, 3.2, { source: "hero" });
+          P.damageEnemy(state, e, dmg * 1.5, "physical", 0.6, { source: "hero", crit: true });
+          P.applyBleed(e, 10, 3.0, { source: "hero" });
         }
       });
       heroSay(state, U.pick(cfg.quotes.skill));
@@ -208,11 +208,11 @@
       const cfg = h.cfg;
       if (!engaged.def.isBoss) {
         engaged.pathDist = Math.max(0, engaged.pathDist - 58);
-        engaged.stunTimer = Math.max(engaged.stunTimer, 1.8 + heroBonus(h, "stunTime"));
+        P.applyStun(engaged, 1.2 + heroBonus(h, "stunTime"));
       }
       engaged.armor = Math.max(0, engaged.armor - 0.25);
       const hrBlast = { x: h.x, y: h.y, force: 235 };
-      P.damageEnemy(state, engaged, dmg * 2.1, "physical", 0.65, { source: "hero", crit: true, blast: hrBlast });
+      P.damageEnemy(state, engaged, dmg * 1.6, "physical", 0.5, { source: "hero", crit: true, blast: hrBlast });
       if (engaged.alive) P.applyBlastKnockback(state, engaged, h.x, h.y, 235);
       P.addShockwave(state, engaged.x, engaged.y - 6, 56, "#ffb547");
       heroSay(state, U.pick(cfg.quotes.skill));
@@ -290,7 +290,7 @@
         if (target) {
           const dmg = ((cfg.rangedDamage || 35) + (h.level - 1) * (cfg.rangedDmgPerLevel || 6)) * rangedMult;
           if (h.rapidShotMode === "daryl_explosive") {
-            fireDarylExplosiveBolt(state, target, dmg * 2.7);
+            fireDarylExplosiveBolt(state, target, dmg * 2.0);
             h.rapidShotTimer = 0.22;
           } else {
             fireHeroBullet(state, target, dmg * 1.25, false);
@@ -314,7 +314,7 @@
         h.x += dx * moveAmt; h.y += dy * moveAmt;
         if (Math.abs(dx) > 0.15) h.facing = dx >= 0 ? 1 : -1;
         h.isMoving = true;
-        h.animPhase += step * 8.8;
+        h.animPhase += moveAmt;
         if (Math.random() < step * 9) {
           P.addParticles(state, h.x - h.facing * 5, h.y + 5, 1, "#bfa989", 8, 26, 2.0, 3.8, 0.28);
         }
@@ -399,7 +399,7 @@
           h.x += ((desiredX - h.x) / d) * mv;
           h.y += ((desiredY - h.y) / d) * mv;
           h.isMoving = true;
-          h.animPhase += step * 8.5;
+          h.animPhase += mv;
         }
       }
 
@@ -450,7 +450,7 @@
       h.x += ((h.homeX - h.x) / dHome) * mv;
       h.y += ((h.homeY - h.y) / dHome) * mv;
       h.isMoving = true;
-      h.animPhase += step * 8;
+      h.animPhase += mv;
     }
 
     h.outOfCombatTimer += step;

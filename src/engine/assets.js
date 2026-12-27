@@ -6,6 +6,7 @@
   const MANIFEST = {
     // 3 Hand-Painted Battle Maps
     map_highway: "assets/maps/map_highway.webp",
+    world_map: "assets/maps/world_map.webp",
     map_farm: "assets/maps/map_farm.webp",
     map_prison: "assets/maps/map_prison.webp",
 

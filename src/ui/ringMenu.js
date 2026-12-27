@@ -122,9 +122,9 @@
       rallyBtn.className = "ring-node ring-rally";
       rallyBtn.style.left = (radius * 0.92).toFixed(1) + "px";
       rallyBtn.style.top = (radius * 0.35).toFixed(1) + "px";
-      rallyBtn.innerHTML = '<span class="ring-icon">🚩</span><span class="ring-cost">RALLY</span>';
+      rallyBtn.innerHTML = '<span class="ring-icon">🚩</span><span class="ring-cost">WEGPUNKT</span>';
       rallyBtn.addEventListener("mouseenter", function () {
-        showTooltip('<div class="tt-title">Sammelpunkt versetzen</div><div class="tt-desc">Bestimme, wo deine 3 Überlebenden die Straße blockieren.</div>', tower.x, tower.y);
+        showTooltip('<div class="tt-title">Wegpunkt setzen</div><div class="tt-desc">Bestimme, wo deine Überlebenden die Straße blockieren.</div>', tower.x, tower.y);
       });
       rallyBtn.addEventListener("mouseleave", hideTooltip);
       rallyBtn.addEventListener("click", function (ev) {
@@ -155,8 +155,25 @@
     menuEl.classList.remove("hidden");
   }
 
+  /** The map does not allow this tower level yet. */
+  function appendLockedNode(state, tower, nextDef, nx, ny) {
+    const node = document.createElement("button");
+    node.className = "ring-node ring-locked";
+    node.style.left = nx.toFixed(1) + "px";
+    node.style.top = ny.toFixed(1) + "px";
+    node.innerHTML = '<span class="ring-icon">🔒</span><span class="ring-role-tag">STUFE ' + nextDef.tier + "</span>";
+    node.addEventListener("mouseenter", function () {
+      showTooltip('<div class="tt-title">🔒 ' + nextDef.name + '</div><div class="tt-desc">' +
+        "Auf dieser Karte sind Türme bis Stufe " + state.level.maxTowerTier + " ausbaubar. Spätere Karten erlauben mehr.</div>", tower.x, tower.y);
+    });
+    node.addEventListener("mouseleave", hideTooltip);
+    node.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    menuEl.appendChild(node);
+  }
+
   function appendUpgradeNode(state, tower, nextDef, nx, ny, isSpec) {
-    const canAfford = state.scrap >= nextDef.cost;
+    if (!DH.ENGINE.Sim.isTierAllowed(state, nextDef)) { appendLockedNode(state, tower, nextDef, nx, ny); return; }
+    const canAfford = state.scrap >= nextDef.cost && tower.buildTimer <= 0;
     const nInfo = noiseTag(nextDef.noise);
     const spriteSrc = DH.ENGINE.Assets.towerSpritePath(nextDef.id);
     const role = (DH.DATA.TOWER_ROLES && DH.DATA.TOWER_ROLES[nextDef.baseType]) || { color: "#f5be36", bg: "#3a2d12" };
@@ -209,7 +226,7 @@
       const nodes = menuEl.querySelectorAll(".ring-node");
       nextIds.forEach(function (nid, idx) {
         if (!nodes[idx]) return;
-        nodes[idx].classList.toggle("cant-afford", state.scrap < DH.DATA.TOWERS[nid].cost);
+        nodes[idx].classList.toggle("cant-afford", state.scrap < DH.DATA.TOWERS[nid].cost || tower.buildTimer > 0);
       });
     }
   }
@@ -219,6 +236,8 @@
     openForPad: openForPad,
     openForTower: openForTower,
     close: close,
+    showTooltip: showTooltip,
+    hideTooltip: hideTooltip,
     refreshAffordability: refreshAffordability,
     isOpen: function () { return !!activeContext; },
   };

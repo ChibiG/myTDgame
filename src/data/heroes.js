@@ -19,7 +19,7 @@
       moveSpeed: 124,
 
       meleeDamage: 18,
-      meleeDmgPerLevel: 2.8,
+      meleeDmgPerLevel: 1.5,
       meleeRate: 0.92,
       cleaveEveryNth: 3,
       cleaveRadius: 46,
@@ -32,7 +32,7 @@
       rangedSprite: "hero_rick",
       meleeSprite: "hero_rick_melee",
       rangedDamage: 18,
-      rangedDmgPerLevel: 2.8,
+      rangedDmgPerLevel: 1.5,
       rangedRate: 1.24,
       rangedRange: 168,
       rangedNoise: 1.6,
@@ -62,10 +62,10 @@
 
       summary: "Colt Python + Rote-Griff-Machete. Seine Anführer-Aura stärkt Türme & verhindert Barrikaden-Infektion.",
       skills: [
-        { id: "rick_gun", stat: "rangedDamage", perRank: 0.25, name: "Colt-Kaliber", icon: "🔫", maxRank: 3, statBadge: "+25% Revolver-Schaden", desc: "Erhöht Ricks Revolver-Schaden pro Stufe spürbar um +25%." },
-        { id: "rick_blade", stat: "meleeDamage", perRank: 0.3, name: "Macheten-Wucht", icon: "🔪", maxRank: 3, statBadge: "+30% Nahkampf-Schaden", desc: "Erhöht Ricks Macheten-Schaden pro Stufe massiv um +30%." },
-        { id: "rick_aura", stat: "auraSpeed", perRank: 0.1, name: "Anführer-Drill", icon: "⭐", maxRank: 3, statBadge: "+10% Turm-Feuerrate", desc: "Türme in Ricks Aura feuern pro Stufe +10% schneller." },
-        { id: "rick_hp", stat: "maxHp", perRank: 90, name: "Überlebenswille", icon: "❤️", maxRank: 3, statBadge: "+90 Max-Leben", desc: "Erhöht Ricks maximales Leben pro Stufe um +90 HP." },
+        { id: "rick_gun", stat: "rangedDamage", perRank: 0.1, name: "Colt-Kaliber", icon: "🔫", maxRank: 3, statBadge: "+10% Revolver-Schaden", desc: "Erhöht Ricks Revolver-Schaden pro Stufe um +10%." },
+        { id: "rick_blade", stat: "meleeDamage", perRank: 0.1, name: "Macheten-Wucht", icon: "🔪", maxRank: 3, statBadge: "+10% Nahkampf-Schaden", desc: "Erhöht Ricks Macheten-Schaden pro Stufe um +10%." },
+        { id: "rick_aura", stat: "auraSpeed", perRank: 0.04, name: "Anführer-Drill", icon: "⭐", maxRank: 3, statBadge: "+4% Turm-Feuerrate", desc: "Türme in Ricks Aura feuern pro Stufe +4% schneller." },
+        { id: "rick_hp", stat: "maxHp", perRank: 30, name: "Überlebenswille", icon: "❤️", maxRank: 3, statBadge: "+30 Max-Leben", desc: "Erhöht Ricks maximales Leben pro Stufe um +30 HP." },
       ],
       quotes: {
         move: ["Los geht's!", "Ich übernehme die Flanke.", "Bleibt dicht zusammen!", "Position halten."],
@@ -93,7 +93,7 @@
       moveSpeed: 138,
 
       meleeDamage: 18,
-      meleeDmgPerLevel: 3,
+      meleeDmgPerLevel: 1.5,
       meleeRate: 0.80,
       cleaveEveryNth: 3,
       cleaveRadius: 40,
@@ -106,7 +106,7 @@
       rangedSprite: "hero_daryl",
       meleeSprite: "hero_daryl_melee",
       rangedDamage: 24,
-      rangedDmgPerLevel: 3.6,
+      rangedDmgPerLevel: 1.8,
       rangedRate: 1.02,
       rangedRange: 230,
       rangedNoise: 0, // 100% LAUTLOS!
@@ -128,7 +128,7 @@
       ultimateName: "SPRENG-BOLZEN!",
       ultimateIcon: "🏹",
       ultimateCooldown: 32,
-      ultimateDesc: "Feuert 3 explosive Sprengbolzen auf die stärksten Beißer in Reichweite (massiver AoE + Stun)!",
+      ultimateDesc: "Feuert 3 explosive Sprengbolzen auf die stärksten Beißer in Reichweite (Flächenschaden + kurze Betäubung)!",
 
       scavengeTimeBase: 4.0,
       scavengeSpeedMult: 1.45,
@@ -138,10 +138,10 @@
 
       summary: "Jagd-Armbrust (0 Lärm) & Bowie-Jagdmesser im Nahkampf + Schäferhund 'Dog'. Findet +32% mehr Plünder-Schrott!",
       skills: [
-        { id: "daryl_bow", stat: "rangedDamage", perRank: 0.25, name: "Jagd-Bolzen", icon: "🏹", maxRank: 3, statBadge: "+25% Bolzen-Schaden", desc: "Erhöht Daryls Armbrust-Schaden pro Stufe spürbar um +25%." },
-        { id: "daryl_dog", stat: "dogDamage", perRank: 0.45, name: "Kampfhund 'Dog'", icon: "🐕", maxRank: 3, statBadge: "+45% Dog-Schaden", desc: "Daryls treuer Hund beißt pro Stufe +45% härter zu." },
-        { id: "daryl_range", stat: "range", perRank: 35, name: "Adlerauge", icon: "🎯", maxRank: 3, statBadge: "+35px Reichweite", desc: "Erhöht Daryls Schussreichweite pro Stufe um +35px." },
-        { id: "daryl_loot", stat: "loot", perRank: 0.25, name: "Plünder-Instinkt", icon: "⚙️", maxRank: 3, statBadge: "+25% Plünder-Schrott", desc: "Bringt pro Stufe +25% mehr Schrott aus jedem Wrack." },
+        { id: "daryl_bow", stat: "rangedDamage", perRank: 0.1, name: "Jagd-Bolzen", icon: "🏹", maxRank: 3, statBadge: "+10% Bolzen-Schaden", desc: "Erhöht Daryls Armbrust-Schaden pro Stufe um +10%." },
+        { id: "daryl_dog", stat: "dogDamage", perRank: 0.1, name: "Kampfhund 'Dog'", icon: "🐕", maxRank: 3, statBadge: "+10% Dog-Schaden", desc: "Daryls treuer Hund beißt pro Stufe +10% härter zu." },
+        { id: "daryl_range", stat: "range", perRank: 15, name: "Adlerauge", icon: "🎯", maxRank: 3, statBadge: "+15 Reichweite", desc: "Erhöht Daryls Schussreichweite pro Stufe um +15." },
+        { id: "daryl_loot", stat: "loot", perRank: 0.1, name: "Plünder-Instinkt", icon: "⚙️", maxRank: 3, statBadge: "+10% Plünder-Schrott", desc: "Bringt pro Stufe +10% mehr Schrott aus jedem Wrack." },
       ],
       quotes: {
         move: ["Bin unterwegs.", "Spur ist noch frisch.", "Komm, Dog!", "Leise bleiben."],
@@ -169,8 +169,8 @@
       dodge: 0.28,
       moveSpeed: 164, // Extrem schnell zu Fuß!
 
-      meleeDamage: 29,
-      meleeDmgPerLevel: 4.5,
+      meleeDamage: 23,
+      meleeDmgPerLevel: 1.9,
       meleeRate: 0.68, // Blitzschnelles Katana!
       cleaveEveryNth: 1, // JEDER Hieb trifft bis zu 2 Beißer!
       cleaveRadius: 48,
@@ -195,8 +195,8 @@
       ultimateName: "KLINGENSTURM!",
       ultimateIcon: "⚔️",
       ultimateCooldown: 30,
-      ultimateBuff: { dodge: 0.8, moveSpeed: 1.35, attackSpeed: 2, armorPierce: 1 },
-      ultimateDesc: "5,5s lang 80% Ausweichen, doppeltes Katana-Tempo & 100% Rüstungsdurchschlag + Wirbel-Schlag!",
+      ultimateBuff: { dodge: 0.6, moveSpeed: 1.25, attackSpeed: 1.5, armorPierce: 0.6 },
+      ultimateDesc: "5,5s lang 60% Ausweichen, 1,5-faches Katana-Tempo & 60% Rüstungsdurchschlag + Wirbel-Schlag!",
 
       scavengeTimeBase: 3.8,
       scavengeSpeedMult: 1.35,
@@ -206,10 +206,10 @@
 
       summary: "Blitzschnelles Katana (0 Lärm, Flächenhiebe, 28% Ausweichen) & rasendes Lauftempo zum schnellen Flanken-Wechsel.",
       skills: [
-        { id: "mich_blade", stat: "meleeDamage", perRank: 0.28, name: "Katana-Schärfe", icon: "⚔️", maxRank: 3, statBadge: "+28% Katana-Schaden", desc: "Erhöht Michonnes Katana-Schaden pro Stufe um +28%." },
-        { id: "mich_dodge", stat: "dodge", perRank: 0.1, name: "Kampf-Reflexe", icon: "💨", maxRank: 3, statBadge: "+10% Ausweichen", desc: "Erhöht Michonnes Ausweich-Chance im Nahkampf um +10%." },
-        { id: "mich_step", stat: "moveSpeed", perRank: 25, name: "Schattenlauf", icon: "👟", maxRank: 3, statBadge: "+25 Lauftempo", desc: "Michonne flitzt pro Stufe +25 schneller zwischen Flanken." },
-        { id: "mich_ult", stat: "ultimateCooldown", perRank: 6, name: "Klingen-Fokus", icon: "⚡", maxRank: 3, statBadge: "-6s Ultimate-CD", desc: "Verkürzt Klingensturm-Cooldown pro Stufe um volle 6 Sekunden." },
+        { id: "mich_blade", stat: "meleeDamage", perRank: 0.1, name: "Katana-Schärfe", icon: "⚔️", maxRank: 3, statBadge: "+10% Katana-Schaden", desc: "Erhöht Michonnes Katana-Schaden pro Stufe um +10%." },
+        { id: "mich_dodge", stat: "dodge", perRank: 0.04, name: "Kampf-Reflexe", icon: "💨", maxRank: 3, statBadge: "+4% Ausweichen", desc: "Erhöht Michonnes Ausweich-Chance im Nahkampf um +4%." },
+        { id: "mich_step", stat: "moveSpeed", perRank: 12, name: "Schattenlauf", icon: "👟", maxRank: 3, statBadge: "+12 Lauftempo", desc: "Michonne flitzt pro Stufe +12 schneller zwischen Flanken." },
+        { id: "mich_ult", stat: "ultimateCooldown", perRank: 3, name: "Klingen-Fokus", icon: "⚡", maxRank: 3, statBadge: "-3s Ultimate-CD", desc: "Verkürzt Klingensturm-Cooldown pro Stufe um 3 Sekunden." },
       ],
       quotes: {
         move: ["Ich erledige das.", "Schnell & lautlos.", "Aus dem Weg.", "Kein Problem."],
@@ -236,8 +236,8 @@
       armorPerLevel: 0.024,
       moveSpeed: 114,
 
-      meleeDamage: 32,
-      meleeDmgPerLevel: 5,
+      meleeDamage: 26,
+      meleeDmgPerLevel: 2.2,
       meleeRate: 1.12,
       cleaveEveryNth: 2, // Jeder 2. Lucille-Schwung ist ein Flächen-Schlag!
       cleaveRadius: 52,
@@ -254,7 +254,7 @@
       rangedSprite: "hero_negan_ranged",
       meleeSprite: "hero_negan",
       rangedDamage: 20,
-      rangedDmgPerLevel: 3,
+      rangedDmgPerLevel: 1.6,
       rangedRate: 1.38,
       rangedRange: 128,
       rangedNoise: 2.2,
@@ -270,7 +270,7 @@
       ultimateName: "LUCILLE SMASH!",
       ultimateIcon: "🏏",
       ultimateCooldown: 35,
-      ultimateDesc: "'Eeny, Meeny, Miny, Moe!' – Massiver AoE-Schlag mit 2,5s Betäubung, Rüstungsbruch & Bonus-Schrott!",
+      ultimateDesc: "'Eeny, Meeny, Miny, Moe!' – Flächenschlag mit 1,5s Betäubung, Rüstungsbruch & Bonus-Schrott!",
 
       scavengeTimeBase: 4.4,
       scavengeSpeedMult: 1.15,
@@ -280,10 +280,10 @@
 
       summary: "Mit 'Lucille' unaufhaltsamer Front-Tank: bricht Rüstung, betäubt Horden & schüchtert Beißer ein!",
       skills: [
-        { id: "neg_bat", stat: "meleeDamage", perRank: 0.3, name: "Lucille-Wucht", icon: "🏏", maxRank: 3, statBadge: "+30% Nahkampf-Schaden", desc: "Erhöht Negans Schläger-Schaden pro Stufe massiv um +30%." },
-        { id: "neg_armor", stat: "armor", perRank: 0.1, name: "Leder-Panzer", icon: "🛡️", maxRank: 3, statBadge: "+10% Rüstung", desc: "Reduziert erlittenen Schaden pro Stufe um weitere +10%." },
-        { id: "neg_tank", stat: "maxHp", perRank: 110, name: "I Am Negan", icon: "❤️", maxRank: 3, statBadge: "+110 Max-Leben", desc: "Erhöht Negans maximales Leben pro Stufe um +110 HP." },
-        { id: "neg_stun", stat: "stunTime", perRank: 1, name: "Schock-Wucht", icon: "💫", maxRank: 3, statBadge: "+1,0s Betäubung", desc: "Lucille-Homerun & Smash betäuben pro Stufe +1,0s länger." },
+        { id: "neg_bat", stat: "meleeDamage", perRank: 0.1, name: "Lucille-Wucht", icon: "🏏", maxRank: 3, statBadge: "+10% Nahkampf-Schaden", desc: "Erhöht Negans Schläger-Schaden pro Stufe um +10%." },
+        { id: "neg_armor", stat: "armor", perRank: 0.04, name: "Leder-Panzer", icon: "🛡️", maxRank: 3, statBadge: "+4% Rüstung", desc: "Reduziert erlittenen Schaden pro Stufe um weitere 4%." },
+        { id: "neg_tank", stat: "maxHp", perRank: 40, name: "I Am Negan", icon: "❤️", maxRank: 3, statBadge: "+40 Max-Leben", desc: "Erhöht Negans maximales Leben pro Stufe um +40 HP." },
+        { id: "neg_stun", stat: "stunTime", perRank: 0.15, name: "Schock-Wucht", icon: "💫", maxRank: 3, statBadge: "+0,15s Betäubung", desc: "Lucille-Homerun & Smash betäuben pro Stufe 0,15s länger." },
       ],
       quotes: {
         move: ["Lucille ist durstig!", "Na los, zeigt was ihr könnt.", "Ich bin Negan.", "Zeit für Ordnung."],
@@ -309,6 +309,6 @@
   };
 
   DH.DATA.heroXpForLevel = function (level) {
-    return Math.round(460 * Math.pow(1.52, level - 1));
+    return Math.round(900 * Math.pow(1.45, level - 1));
   };
 })(window.Deadhold);

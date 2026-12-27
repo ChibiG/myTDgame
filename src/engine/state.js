@@ -121,6 +121,7 @@
     s.musicMuted = src.musicMuted === true;
     // Older saves earned fewer bonus stars for the hard modes; credit the difference
     s.starsEarned = Math.max(wholeNumber(src.starsEarned, 0, maxStars()), starsFromProgress(s));
+    if (getSpentStars(s) > s.starsEarned) s.boughtUpgrades = {}; // bought at older, lower prices: hand the stars back
     return s;
   }
 
@@ -164,23 +165,22 @@
     return {
       watchtowerNoiseMult: 1.0,
       watchtowerRangeMult: 1.0,
-      watchtowerDamageMult: 1 + rWt * 0.15,
+      watchtowerDamageMult: 1 + rWt * 0.10,
 
       preventBarricadeInfection: rBar >= 2,
-      barricadeHpMult: 1 + rBar * 0.25,
+      barricadeHpMult: 1 + rBar * 0.10,
       barricadeRespawnMult: 1.0,
 
-      chemDotMult: 1 + rChem * 0.25,
+      chemDotMult: 1 + rChem * 0.10,
       chemRadiusMult: 1.0,
       decoyAbsorptionBonus: 0.0,
 
       artilleryNoiseMult: 1.0,
-      artilleryDamageMult: 1 + rArt * 0.20,
+      artilleryDamageMult: 1 + rArt * 0.10,
       artilleryRadiusMult: 1.0,
 
-      extraScoutCount: rScouts,
-      scoutHpMult: 1.0,
-      napalmCooldownReduction: rNapalm * 10,
+      scoutHpMult: 1 + rScouts * 0.10,
+      napalmCooldownReduction: rNapalm * 5,
       napalmCooldownMult: 1.0,
       napalmDamageMult: 1.0,
 
@@ -193,11 +193,10 @@
   }
 
   function isLevelUnlocked(save, levelId) {
-    if (!levelId || levelId === "level_1") return true;
+    const idx = DH.DATA.LEVEL_ORDER.indexOf(levelId);
+    if (idx <= 0) return true;
     const stars = (save && save.levelStars) || {};
-    if (levelId === "level_2") return (stars.level_1 || 0) >= 1;
-    if (levelId === "level_3") return (stars.level_2 || 0) >= 1;
-    return true;
+    return (stars[DH.DATA.LEVEL_ORDER[idx - 1]] || 0) >= 1;
   }
 
   function getHeroSpentSkillPoints(save, heroId) {

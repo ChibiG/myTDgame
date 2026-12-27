@@ -145,7 +145,7 @@
       const moveSpeed = e.def.speed * slowEff * speedMult * diffSpeed;
       e.pathDist += moveSpeed * step;
       e.isMoving = true;
-      e.animPhase += step * (moveSpeed * 0.11);
+      e.animPhase += moveSpeed * step;
 
       if (e.pathDist >= pathData.totalLength) {
         e.alive = false;
@@ -157,7 +157,7 @@
         state.waveLeaks = (state.waveLeaks || 0) + 1;
         state.lives = Math.max(0, state.lives - e.def.lifeCost);
         state.screenShake = Math.max(state.screenShake, 7);
-        P.addFloatingText(state, U.WIDTH - 75, state.level.sanctuaryY || 340, "-" + e.def.lifeCost + " ZAUN!", "#ff4d4d", 16);
+        P.addFloatingText(state, U.WIDTH - 75, state.level.sanctuaryY || 340, "-" + e.def.lifeCost + " LEBEN!", "#ff4d4d", 16);
         DH.ENGINE.Audio.play("leak");
         state.enemies.splice(i, 1);
         continue;

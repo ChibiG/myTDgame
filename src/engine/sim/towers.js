@@ -3,6 +3,8 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
 
+  const BUILD_TIME = 1.4; // seconds until a new tower fires or sends out its fighters
+
   function getTowerById(state, id) {
     for (let i = 0; i < state.towers.length; i++) {
       if (state.towers[i].id === id) return state.towers[i];
@@ -80,8 +82,8 @@
       visualAngle: 0,
       facing: 1,
       muzzleTimer: 0,
-      buildTimer: 0.85,
-      buildDuration: 0.85,
+      buildTimer: BUILD_TIME,
+      buildDuration: BUILD_TIME,
       upgradeAnimTimer: 0,
       upgradeAnimDuration: 0.55,
       kills: 0,
@@ -91,16 +93,21 @@
 
     pad.towerId = tower.id;
     state.towers.push(tower);
-    if (def.isBarricade) syncBarricadeSoldiers(state, tower, true);
     P.addParticles(state, tower.x, tower.y, 16, "#d8c49a", 30, 105, 3, 6, 0.65);
     DH.ENGINE.Audio.play("build");
     return tower;
+  }
+
+  /** Each map limits how far towers can be upgraded (maxTowerTier in the level data). */
+  function isTierAllowed(state, def) {
+    return def.tier <= (state.level.maxTowerTier || 4);
   }
 
   function upgradeTower(state, towerId, nextDefId) {
     const tower = getTowerById(state, towerId);
     const nextDef = DH.DATA.TOWERS[nextDefId];
     if (!tower || !nextDef || state.scrap < nextDef.cost) return false;
+    if (tower.buildTimer > 0 || !isTierAllowed(state, nextDef)) return false;
     if ((DH.DATA.TOWERS[tower.defId].upgradesTo || []).indexOf(nextDefId) === -1) return false;
 
     state.scrap -= nextDef.cost;
@@ -200,7 +207,7 @@
           respawnTime: def.respawnTime * m.barricadeRespawnMult,
           lifeTimer: null, attackCooldown: 0.2,
           engagedEnemyId: null, outOfCombatTimer: 0,
-          facing: 1, animPhase: Math.random() * Math.PI * 2, slashTimer: 0,
+          facing: 1, animPhase: Math.random() * 40, slashTimer: 0,
           attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
           engageSide: 1, facingLockTimer: 0, jumpTimer: 0,
         });
@@ -229,7 +236,7 @@
       if (t.muzzleTimer > 0) t.muzzleTimer = Math.max(0, t.muzzleTimer - step);
       if (t.upgradeAnimTimer > 0) t.upgradeAnimTimer = Math.max(0, t.upgradeAnimTimer - step);
 
-      // Tower Construction Animation (0.85s build scaffold + dust puffs!)
+      // Tower Construction Animation (build scaffold + dust puffs!)
       if (t.buildTimer > 0) {
         t.buildTimer = Math.max(0, t.buildTimer - step);
         if (Math.random() < step * 14) {
@@ -238,6 +245,7 @@
         if (t.buildTimer === 0) {
           P.addParticles(state, t.x, t.y - 6, 14, "#ffe082", 25, 95, 2.5, 5, 0.5);
           DH.ENGINE.Audio.play("click");
+          if (DH.DATA.TOWERS[t.defId].isBarricade) syncBarricadeSoldiers(state, t, true);
         }
         continue;
       }
@@ -375,7 +383,7 @@
     for (let jump = 0; jump < (def.chainCount || 4) && cur; jump++) {
       hitIds[cur.id] = true;
       chainPts.push({ x: cur.x, y: cur.y - 12 });
-      if (!cur.def.isBoss && def.stunDuration) cur.stunTimer = Math.max(cur.stunTimer, def.stunDuration);
+      if (!cur.def.isBoss && def.stunDuration) P.applyStun(cur, def.stunDuration);
       if (def.slowAmount) {
         P.applySlow(cur, def.slowAmount, def.slowDuration || 2.0);
       }
@@ -403,6 +411,8 @@
     getEffectiveTowerStats: getEffectiveTowerStats,
     buildTower: buildTower,
     upgradeTower: upgradeTower,
+    isTierAllowed: isTierAllowed,
+    syncBarricadeSoldiers: syncBarricadeSoldiers,
     sellTower: sellTower,
     setBarricadeRally: setBarricadeRally,
     updateTowers: updateTowers,
