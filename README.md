@@ -12,6 +12,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 - Unter **„Spielstand“** kannst du eine Sicherungsdatei herunterladen und wieder laden, zum Beispiel in einem anderen Browser. Wer die Browserdaten löscht, löscht auch den Spielstand.
 
 ## Entwicklung
+- **Grundregeln und Levelplan:** [docs/SPIELREGELN.md](docs/SPIELREGELN.md)
 - **Tests:** `npm test` (braucht nur Node.js)
 - **Lokaler Server (optional):** `npm start`
 - **Aufbau:** Spielwerte in `src/data`, Regeln in `src/engine/sim`, Zeichnen in `src/engine/draw`, Oberfläche in `src/ui`. Neue Dateien müssen in `index.html` eingetragen werden; die Tests laden dieselbe Liste.
