@@ -4,7 +4,17 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 
 ## Starten auf Windows 11
 - **Am einfachsten:** Doppelklick auf **`Start_Deadhold.bat`** oder direkt auf **`index.html`** (läuft komplett offline in Chrome/Edge ohne Server!).
-- **Automatisierte Tests ausführen:** `node tests/sim.test.js`
+- Du brauchst keine Installation und kein Internet. Lass alle Dateien im selben Ordner.
+
+## Speichern
+- Das Spiel speichert automatisch im Browser: Sterne, Upgrades, Helden-Level, Toneinstellungen und den laufenden Kampf (alle 5 Sekunden und beim Schließen).
+- Im Lager erscheint **„Fortsetzen“**, solange eine Mission läuft.
+- Unter **„Spielstand“** kannst du eine Sicherungsdatei herunterladen und wieder laden, zum Beispiel in einem anderen Browser. Wer die Browserdaten löscht, löscht auch den Spielstand.
+
+## Entwicklung
+- **Tests:** `npm test` (braucht nur Node.js)
+- **Lokaler Server (optional):** `npm start`
+- **Aufbau:** Spielwerte in `src/data`, Regeln in `src/engine/sim`, Zeichnen in `src/engine/draw`, Oberfläche in `src/ui`. Neue Dateien müssen in `index.html` eingetragen werden; die Tests laden dieselbe Liste.
 
 ## Enthaltene Features
 - **3 handgebaute Kampagnen-Karten:**
@@ -16,13 +26,13 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
   - **Barrikaden-Posten** (mit Rally-Point) → *Riot-Schildwall (infektionsimmun)* / *Plünderer-Trupp (+Schrott)*
   - **Feuer- & Chemie-Posten** *(ignoriert Rüstung!)* → *Flammenwerfer-Bunker* / *Säure-Labor (0 Lärm)*
   - **Schrott-Geschütz** → *Minigun-Nest* / *Rohrbomben-Mörser*
-  - **Fallen- & Köder-Station** → *Generator-Schocker (Tesla-Kettenblitz)* / *Lautsprecher-Ködermast (absorbiert 48% Lärm!)*
+  - **Fallen- & Köder-Station** → *Generator-Schocker (Tesla-Kettenblitz)* / *Lautsprecher-Ködermast (absorbiert 52% Lärm!)*
 - **4 spielbare Walking-Dead-Helden mit eigenen Comic-Porträts & dauerhaftem Leveln (Stufe 1–10):**
   - **Rick Grimes** (Colt Python, Rote-Griff-Machete, Anführer-Aura, *Hold the Line!*)
   - **Daryl Dixon** (Lautlose Armbrust, treuer Hund *Dog* als Blocker, *Spreng-Bolzen!*)
   - **Michonne** (Katana-Flächenhiebe, hohes Tempo & Ausweichen, *Klingensturm!*)
   - **Negan** (*Lucille*, Rüstungsbruch & Homerun-Rückstoß, *Lucille Smash!*)
-- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Alexandria-Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
+- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Alexandria-Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
 
 ## Steuerung (Windows 11)
 - **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen

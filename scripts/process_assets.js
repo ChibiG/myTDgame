@@ -1,4 +1,4 @@
-// Asset Pipeline: Cuts 2x2 magenta-keyed sheets into crisp transparent PNGs (with ink-outline despill)
+// Asset Pipeline: Cuts 2x2 magenta-keyed sheets into crisp transparent WebP images (with ink-outline despill)
 // and resizes 3 hand-painted maps + builds coordinate-grid inspection overlays!
 const fs = require("fs");
 const path = require("path");
@@ -8,15 +8,20 @@ const ROOT = path.resolve(__dirname, "..");
 const SPRITE_DIR = path.join(ROOT, "assets", "sprites");
 const MAP_DIR = path.join(ROOT, "assets", "maps");
 const UI_DIR = path.join(ROOT, "assets", "ui");
-const SCRATCH_DIR = "C:\\Users\\alexa\\.gemini\\antigravity\\brain\\577bd29b-f21c-4b41-aa3e-23d8d8b3566e\\scratch";
+
+// Folder with asset_manifest.json: node scripts/process_assets.js <folder>
+const SOURCE_DIR = process.argv[2] ? path.resolve(process.argv[2]) : null;
+if (!SOURCE_DIR) {
+  console.error("Aufruf: node scripts/process_assets.js <Ordner mit asset_manifest.json>");
+  process.exit(1);
+}
 
 fs.mkdirSync(SPRITE_DIR, { recursive: true });
 fs.mkdirSync(MAP_DIR, { recursive: true });
 fs.mkdirSync(UI_DIR, { recursive: true });
-fs.mkdirSync(SCRATCH_DIR, { recursive: true });
 
 /**
- * Extracts a 2x2 magenta-keyed sprite sheet into 4 crisp transparent PNGs.
+ * Extracts a 2x2 magenta-keyed sprite sheet into 4 crisp transparent WebP images.
  * names = [topLeft, topRight, bottomLeft, bottomRight]
  */
 async function processMagentaSheet(srcPath, names, targetSize) {
@@ -170,15 +175,15 @@ async function processMagentaSheet(srcPath, names, targetSize) {
     const cropH = Math.min(h - cropTop, maxY - minY + 1 + pad * 2);
 
     const hiSize = Math.min(460, Math.round((targetSize || 200) * 2));
-    const outPath = path.join(SPRITE_DIR, name + ".png");
+    const outPath = path.join(SPRITE_DIR, name + ".webp");
     await sharp(buf, { raw: { width: w, height: h, channels: 4 } })
       .extract({ left: cropLeft, top: cropTop, width: cropW, height: cropH })
       .resize({ width: hiSize, height: hiSize, fit: "inside", kernel: sharp.kernel.lanczos3 })
       .sharpen({ sigma: 0.55, m1: 0.7, m2: 1.2 })
-      .png({ compressionLevel: 8 })
+      .webp({ quality: 88, alphaQuality: 95 })
       .toFile(outPath);
 
-    console.log("  [SPRITE]", name + ".png", "(" + cropW + "x" + cropH + " -> WQHD max " + hiSize + ")");
+    console.log("  [SPRITE]", name + ".webp", "(" + cropW + "x" + cropH + " -> WQHD max " + hiSize + ")");
   }
 }
 
@@ -195,29 +200,29 @@ async function processUiSkillSheet(srcPath, names) {
   ];
 
   for (let q = 0; q < 4; q++) {
-    const outPath = path.join(UI_DIR, names[q] + ".png");
+    const outPath = path.join(UI_DIR, names[q] + ".webp");
     await sharp(srcPath)
       .extract(quads[q])
       .resize(128, 128, { fit: "cover" })
-      .png({ compressionLevel: 9 })
+      .webp({ quality: 88, alphaQuality: 95 })
       .toFile(outPath);
-    console.log("  [UI]", names[q] + ".png");
+    console.log("  [UI]", names[q] + ".webp");
   }
 }
 
 async function processBattleMap(srcPath, outName) {
-  const outPath = path.join(MAP_DIR, outName + ".jpg");
+  const outPath = path.join(MAP_DIR, outName + ".webp");
   await sharp(srcPath)
     .resize(2560, 1440, { fit: "cover", position: "center", kernel: sharp.kernel.lanczos3 })
     .sharpen({ sigma: 0.75, m1: 0.85, m2: 1.45 })
-    .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
+    .webp({ quality: 88 })
     .toFile(outPath);
 
-  console.log("  [MAP WQHD 2560x1440]", outName + ".jpg generated");
+  console.log("  [MAP WQHD 2560x1440]", outName + ".webp generated");
 }
 
 async function runManifest() {
-  const manifestPath = path.join(SCRATCH_DIR, "asset_manifest.json");
+  const manifestPath = path.join(SOURCE_DIR, "asset_manifest.json");
   if (!fs.existsSync(manifestPath)) {
     console.error("Missing manifest:", manifestPath);
     process.exit(1);

@@ -30,6 +30,8 @@
       apocCompleted: { level_1: false, level_2: false, level_3: false },
       bestWaves: { level_1: 0, level_2: 0, level_3: 0 },
       selectedDifficulty: "normal",
+      muted: false,
+      musicMuted: false,
     };
   }
 
@@ -53,29 +55,85 @@
         }
         return defaultSave();
       }
-      const parsed = JSON.parse(raw);
-      const base = defaultSave();
-      const merged = Object.assign(base, parsed || {});
-      merged.heroProgress = Object.assign(defaultHeroProgress(), parsed.heroProgress || {});
-      merged.heroSkills = Object.assign(defaultHeroSkills(), parsed.heroSkills || {});
-      merged.levelStars = Object.assign({ level_1: 0, level_2: 0, level_3: 0 }, parsed.levelStars || {});
-      merged.hardCompleted = Object.assign({ level_1: false, level_2: false, level_3: false }, parsed.hardCompleted || {});
-      merged.apocCompleted = Object.assign({ level_1: false, level_2: false, level_3: false }, parsed.apocCompleted || {});
-      merged.bestWaves = Object.assign({ level_1: 0, level_2: 0, level_3: 0 }, parsed.bestWaves || {});
-      return merged;
+      return normalizeSave(JSON.parse(raw));
     } catch (e) {
+      // Keep the unreadable save instead of silently overwriting it with a fresh one
+      try {
+        const broken = window.localStorage.getItem(SAVE_KEY);
+        if (broken) window.localStorage.setItem(SAVE_KEY + "_defekt", broken);
+      } catch (ignored) { /* storage not available */ }
       return defaultSave();
     }
+  }
+
+  function wholeNumber(v, min, max) {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? DH.UTIL.clamp(n, min, max) : min;
+  }
+
+  /** Stars a player can own: 3 per map, +2 for beating it on Veteran, +3 more for Apocalypse. */
+  function starsFromProgress(save) {
+    let sum = 0;
+    DH.DATA.LEVEL_ORDER.forEach(function (lid) {
+      sum += save.levelStars[lid];
+      if (save.hardCompleted[lid]) sum += DH.DATA.DIFFICULTIES.veteran.bonusStars;
+      if (save.apocCompleted[lid]) sum += DH.DATA.DIFFICULTIES.apocalypse.bonusStars;
+    });
+    return sum;
+  }
+
+  function maxStars() {
+    return DH.DATA.LEVEL_ORDER.length *
+      (3 + DH.DATA.DIFFICULTIES.veteran.bonusStars + DH.DATA.DIFFICULTIES.apocalypse.bonusStars);
+  }
+
+  /** Builds a valid save from stored or imported data. Unknown fields are dropped, numbers are range-checked. */
+  function normalizeSave(parsed) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Kein Deadhold-Spielstand");
+    const src = parsed;
+    const s = defaultSave();
+    const part = function (key, id) { return src[key] && typeof src[key] === "object" ? src[key][id] : undefined; };
+
+    DH.DATA.LEVEL_ORDER.forEach(function (lid) {
+      s.levelStars[lid] = wholeNumber(part("levelStars", lid), 0, 3);
+      s.hardCompleted[lid] = part("hardCompleted", lid) === true;
+      s.apocCompleted[lid] = part("apocCompleted", lid) === true;
+      s.bestWaves[lid] = wholeNumber(part("bestWaves", lid), 0, DH.DATA.LEVELS[lid].waves.length);
+    });
+    DH.DATA.HERO_ORDER.forEach(function (hid) {
+      const cfg = DH.DATA.HEROES[hid];
+      const prog = part("heroProgress", hid) || {};
+      s.heroProgress[hid] = { level: wholeNumber(prog.level, 1, cfg.maxLevel), xp: wholeNumber(prog.xp, 0, 1e6) };
+      const ranks = part("heroSkills", hid) || {};
+      cfg.skills.forEach(function (sk) {
+        const rank = wholeNumber(ranks[sk.id], 0, sk.maxRank);
+        if (rank > 0) s.heroSkills[hid][sk.id] = rank;
+      });
+    });
+    DH.DATA.UPGRADE_PILLARS.forEach(function (p) {
+      const rank = wholeNumber(part("boughtUpgrades", p.id), 0, p.maxRank);
+      if (rank > 0) s.boughtUpgrades[p.id] = rank;
+    });
+    if (DH.DATA.HEROES[src.selectedHero]) s.selectedHero = src.selectedHero;
+    if (DH.DATA.LEVELS[src.selectedLevel]) s.selectedLevel = src.selectedLevel;
+    if (DH.DATA.DIFFICULTIES[src.selectedDifficulty]) s.selectedDifficulty = src.selectedDifficulty;
+    s.muted = src.muted === true;
+    s.musicMuted = src.musicMuted === true;
+    // Older saves earned fewer bonus stars for the hard modes; credit the difference
+    s.starsEarned = Math.max(wholeNumber(src.starsEarned, 0, maxStars()), starsFromProgress(s));
+    return s;
   }
 
   function writeSave(save) {
     try {
       if (typeof window !== "undefined" && window.localStorage) {
         window.localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        return true;
       }
     } catch (e) {
-      // Ignore storage restrictions
+      // Storage blocked or full: the caller can tell the player
     }
+    return false;
   }
 
   function getSpentStars(save) {
@@ -161,15 +219,19 @@
   }
 
   function computeHeroDerivedStats(cfg, lvl, skills, mods) {
-    const sk = skills || {};
-    const bonusHp = (sk.rick_hp || 0) * 90 + (sk.neg_tank || 0) * 110;
-    const bonusArmor = (sk.neg_armor || 0) * 0.10;
-    const bonusDodge = (sk.mich_dodge || 0) * 0.10;
+    const bonusHp = DH.DATA.heroSkillBonus(cfg, skills, "maxHp");
+    const bonusArmor = DH.DATA.heroSkillBonus(cfg, skills, "armor");
+    const bonusDodge = DH.DATA.heroSkillBonus(cfg, skills, "dodge");
     return {
       maxHp: Math.round((cfg.baseHp + (lvl - 1) * cfg.hpPerLevel + bonusHp) * ((mods && mods.heroHpMult) || 1)),
       armor: Math.min(0.75, cfg.baseArmor + (lvl - 1) * cfg.armorPerLevel + bonusArmor),
       dodge: Math.min(0.70, (cfg.dodge || 0) + bonusDodge),
     };
+  }
+
+  function computeDogDamage(hero) {
+    const bonus = DH.DATA.heroSkillBonus(hero.cfg, hero.skills, "dogDamage");
+    return Math.round((hero.cfg.dogDamage + (hero.level - 1) * 2.5) * (1 + bonus));
   }
 
   function syncHeroLiveStats(state, save) {
@@ -184,8 +246,7 @@
     h.dodge = derived.dodge;
     // Sync Daryl's companion Dog damage live!
     if (h.cfg.hasCompanionDog) {
-      const dogRank = (h.skills && h.skills.daryl_dog) || 0;
-      const dogDmg = Math.round((h.cfg.dogDamage + (h.level - 1) * 2.5) * (1 + dogRank * 0.45));
+      const dogDmg = computeDogDamage(h);
       state.soldiers.forEach(function (s) {
         if (s.isCompanionDog) s.damage = dogDmg;
       });
@@ -257,9 +318,8 @@
 
   function createDogSoldier(hero) {
     const cfg = hero.cfg;
-    const dogRank = (hero.skills && hero.skills.daryl_dog) || 0;
     const maxHp = Math.round(cfg.dogHp + (hero.level - 1) * 16);
-    const dmg = Math.round((cfg.dogDamage + (hero.level - 1) * 2.5) * (1 + dogRank * 0.45));
+    const dmg = computeDogDamage(hero);
     return {
       id: "dog_" + DH.UTIL.nextId(),
       towerId: null,
@@ -424,6 +484,8 @@
     defaultSave: defaultSave,
     loadSave: loadSave,
     writeSave: writeSave,
+    normalizeSave: normalizeSave,
+    maxStars: maxStars,
     resetSave: function () {
       const s = defaultSave();
       writeSave(s);

@@ -16,12 +16,15 @@
       beaconPos: { x: 54, y: 175 },
       startingScrap: 215,
       mapHpMult: 1.0,
+      // The long S-curve favours the defence: later waves gain more HP, the hard modes even more
+      waveHpGrowth: 0.16,
+      difficultyHpMult: { veteran: 1.25, apocalypse: 1.55 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
       heroSpawn: { x: 615, y: 572 },
       hordePathIndex: 1,
 
-      // Calibrated directly against assets/maps/map_highway.jpg
+      // Calibrated directly against assets/maps/map_highway.webp
       rawPaths: [
         // Path 0: Main S-curve cracked highway -> Yellow School Bus Barricade
         [
@@ -44,7 +47,7 @@
         ],
       ],
 
-      // Aligned directly onto the hand-painted stone-bordered circles on map_highway.jpg!
+      // Aligned directly onto the hand-painted stone-bordered circles on map_highway.webp!
       buildPads: [
         { id: "pad_1", x: 226, y: 296 },
         { id: "pad_2", x: 315, y: 482 },
@@ -218,7 +221,7 @@
       heroSpawn: { x: 448, y: 375 },
       hordePathIndex: 1,
 
-      // Calibrated directly against assets/maps/map_farm.jpg
+      // Calibrated directly against assets/maps/map_farm.webp
       rawPaths: [
         // Path 0: Upper farm track -> central crossroads -> upper loop around grassy island -> Red Barn doors!
         [
@@ -237,7 +240,7 @@
         ],
       ],
 
-      // Aligned directly onto the hand-painted round dirt clearings on map_farm.jpg!
+      // Aligned directly onto the hand-painted round dirt clearings on map_farm.webp!
       buildPads: [
         { id: "f_pad_1", x: 242, y: 368 },
         { id: "f_pad_2", x: 438, y: 250 },
@@ -320,7 +323,7 @@
       heroSpawn: { x: 960, y: 368 },
       hordePathIndex: 1,
 
-      // Calibrated directly against assets/maps/map_prison.jpg
+      // Calibrated directly against assets/maps/map_prison.webp
       rawPaths: [
         // Path 0: Upper-left fence breach -> north loop around basketball court -> Cellblock C Gate!
         [
@@ -338,7 +341,7 @@
         ],
       ],
 
-      // Aligned directly onto the hand-painted concrete build rings on map_prison.jpg!
+      // Aligned directly onto the hand-painted concrete build rings on map_prison.webp!
       buildPads: [
         { id: "p_pad_1", x: 332, y: 200 },
         { id: "p_pad_2", x: 472, y: 222 },
