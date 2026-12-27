@@ -1,0 +1,31 @@
+# DEADHOLD – Zombie Apocalypse Tower Defense
+
+Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking Dead* – komplett lokal auf Windows 11 spielbar.
+
+## Starten auf Windows 11
+- **Am einfachsten:** Doppelklick auf **`Start_Deadhold.bat`** oder direkt auf **`index.html`** (läuft komplett offline in Chrome/Edge ohne Server!).
+- **Automatisierte Tests ausführen:** `node tests/sim.test.js`
+
+## Enthaltene Features
+- **3 handgebaute Kampagnen-Karten:**
+  1. **Highway 85 – Blockade** (10 Wellen • Boss: *Gefängnis-Juggernaut*)
+  2. **Hershels Farm – Scheune** (10 Wellen • Savior-Plünderer & Flüsterer • Boss: *Scheunen-Herden-Alpha*)
+  3. **West Georgia Gefängnishof** (12 Wellen • Doppel-Durchbruch • Endboss: *Der Governor im Panzer*)
+- **15 Türme (5 Basis-Türme Lv 1–3 + 10 Stufe-4-Spezialisierungen):**
+  - **Wachturm** → *Armbrust-Nest (0 Lärm)* / *.50-Cal Scharfschütze*
+  - **Barrikaden-Posten** (mit Rally-Point) → *Riot-Schildwall (infektionsimmun)* / *Plünderer-Trupp (+Schrott)*
+  - **Feuer- & Chemie-Posten** *(ignoriert Rüstung!)* → *Flammenwerfer-Bunker* / *Säure-Labor (0 Lärm)*
+  - **Schrott-Geschütz** → *Minigun-Nest* / *Rohrbomben-Mörser*
+  - **Fallen- & Köder-Station** → *Generator-Schocker (Tesla-Kettenblitz)* / *Lautsprecher-Ködermast (absorbiert 48% Lärm!)*
+- **4 spielbare Walking-Dead-Helden mit eigenen Comic-Porträts & dauerhaftem Leveln (Stufe 1–10):**
+  - **Rick Grimes** (Colt Python, Rote-Griff-Machete, Anführer-Aura, *Hold the Line!*)
+  - **Daryl Dixon** (Lautlose Armbrust, treuer Hund *Dog* als Blocker, *Spreng-Bolzen!*)
+  - **Michonne** (Katana-Flächenhiebe, hohes Tempo & Ausweichen, *Klingensturm!*)
+  - **Negan** (*Lucille*, Rüstungsbruch & Homerun-Rückstoß, *Lucille Smash!*)
+- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Alexandria-Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
+
+## Steuerung (Windows 11)
+- **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen
+- **Rechtsklick:** Aktiven Zielmodus abbrechen **oder** Held direkt dorthin bewegen
+- **`1`** Held • **`Q`** Helden-Ultimate • **`2`** Späher-Trupp • **`3`** Napalm-Schlag
+- **`W`** Welle rufen (Früh-Bonus & -30% Cooldown!) • **`Leertaste`** Pause • **`Tab`** 1x/2x Tempo • **`M`** Ton • **`H`** Handbuch • **`F1`** Dev-Tools

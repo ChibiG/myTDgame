@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEADHOLD – Zombie Apocalypse Tower Defense</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-container">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- Floating Alert Banners -->
+      <div id="alert-banner" class="hidden"></div>
+
+      <!-- Contextual Kingdom-Rush Radial Ring Menu (5 Base Towers + 10 Tier-4 Specs) -->
+      <div id="ring-menu" class="hidden"></div>
+
+      <!-- Hover Tooltip -->
+      <div id="game-tooltip" class="hidden"></div>
+
+      <!-- TOP HUD -->
+      <header id="top-hud" class="hud-layer hidden">
+        <div class="hud-group hud-stats">
+          <div class="stat-pill stat-lives" title="Zaun-Integrität (Leben)">
+            <span class="stat-icon">🛡️</span>
+            <span class="stat-label">ZAUN</span>
+            <span id="hud-lives" class="stat-value">20</span>
+          </div>
+          <div class="stat-pill stat-scrap" title="Schrott & Vorräte (Währung)">
+            <span class="stat-icon">⚙️</span>
+            <span class="stat-label">SCHROTT</span>
+            <span id="hud-scrap" class="stat-value">250</span>
+          </div>
+          <div class="stat-pill stat-wave" title="Aktuelle Gegnerwelle & Wellen-Fortschritt (erst leicht, am Ende schwer!)">
+            <span class="stat-icon">☠️</span>
+            <div class="wave-pill-body">
+              <div class="wave-pill-top">
+                <span class="stat-label">WELLE</span>
+                <span id="hud-wave" class="stat-value">0 / 10</span>
+                <span id="hud-diff-badge" class="diff-pill-tag" title="Aktuelle Schwierigkeit">⚔️</span>
+              </div>
+              <div class="wave-prog-track"><div id="hud-wave-prog" class="wave-prog-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Signature Noise Meter + Active Buffs + Boss Bar -->
+        <div class="hud-center-stack">
+          <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Laute Waffen füllen den Balken. Bei 100% stürmt eine Bonus-Herde (+50% Schrott)! Ködermast (T4) absorbiert 48% Lärm.">
+            <div class="noise-header">
+              <span class="noise-title">🔊 LÄRM-PEGEL</span>
+              <span id="noise-status" class="noise-status">LEISE</span>
+              <span id="noise-value" class="noise-pct">0%</span>
+            </div>
+            <div class="noise-bar-track">
+              <div id="noise-bar-fill" class="noise-bar-fill"></div>
+              <div class="noise-tick" style="left: 50%"></div>
+              <div class="noise-tick" style="left: 80%"></div>
+            </div>
+          </div>
+
+          <div id="ammo-buff-pill" class="buff-pill hidden">
+            ⚡ MUNITIONS-BOOST AKTIV (<span id="ammo-buff-timer">15</span>s)
+          </div>
+
+          <div id="boss-bar-panel" class="boss-panel hidden">
+            <div class="boss-header">
+              <span id="boss-name">💀 BOSS</span>
+              <span id="boss-hp-text">0 / 0</span>
+            </div>
+            <div class="boss-track">
+              <div id="boss-fill" class="boss-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="hud-group hud-controls">
+          <button id="btn-speed" class="ctrl-btn" title="Spielgeschwindigkeit (Tab)">1x</button>
+          <button id="btn-pause" class="ctrl-btn" title="Pause / Planen (Leertaste)">⏸</button>
+          <button id="btn-music" class="ctrl-btn active" title="Ambient-Musik an/aus">🎵</button>
+          <button id="btn-mute" class="ctrl-btn" title="Alle Sounds an/aus (M)">🔊</button>
+          <button id="btn-help" class="ctrl-btn" title="Überlebens-Handbuch (H)">?</button>
+          <button id="btn-menu" class="ctrl-btn" title="Zurück zum Lager">⛺</button>
+        </div>
+      </header>
+
+      <!-- BOTTOM HUD -->
+      <footer id="bottom-hud" class="hud-layer hidden">
+        <div class="action-bar">
+          <!-- Selected Hero Card -->
+          <div id="hero-card" class="hero-card" title="Held auswählen (Taste 1). Rechtsklick bewegt den Helden direkt!">
+            <button id="btn-hud-hero-up" class="hud-hero-up-btn hidden" title="Helden-Upgrade verfügbar! Im Kampf sofort aufwerten">⚡ +1</button>
+            <div class="hero-avatar">
+              <img id="hero-portrait-img" src="assets/portrait_rick.jpg" alt="Held" />
+              <span id="hero-lvl-badge" class="lvl-badge">1</span>
+              <span class="hotkey-tag">1</span>
+            </div>
+            <div class="hero-info">
+              <div class="hero-name-row">
+                <span id="hero-name" class="hero-name">RICK GRIMES</span>
+                <span id="hero-state-tag" class="hero-state">BEREIT</span>
+              </div>
+              <div class="mini-bar hp-bar">
+                <div id="hero-hp-fill" class="mini-bar-fill"></div>
+                <span id="hero-hp-text" class="mini-bar-text">370/370</span>
+              </div>
+              <div class="mini-bar xp-bar">
+                <div id="hero-xp-fill" class="mini-bar-fill"></div>
+                <span id="hero-xp-text" class="mini-bar-text">XP 0/110</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Hero Ultimate (Q) -->
+          <button id="btn-skill-ultimate" class="skill-btn skill-ult" data-skill="ultimate" title="Helden-Ultimate (Taste Q)">
+            <span class="hotkey-tag">Q</span>
+            <img class="skill-art" src="assets/ui/skill_ult.png" alt="Ultimate" />
+            <span id="ult-icon" class="hidden">🤠</span>
+            <span id="ult-name" class="skill-label-bar">HOLD THE LINE!</span>
+            <div class="skill-cd-overlay hidden"></div>
+            <span class="skill-cd-text hidden"></span>
+          </button>
+
+          <!-- Global Skill 1: Militia Scouts -->
+          <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Ruft 2 (mit Werkstatt-Upgrade bis zu 5) temporäre Miliz-Kämpfer per Pickup. Lautlos (0 Lärm)!">
+            <span class="hotkey-tag">2</span>
+            <img class="skill-art" src="assets/ui/skill_scouts.png" alt="Späher" />
+            <span class="skill-label-bar">SPÄHER</span>
+            <div class="skill-cd-overlay hidden"></div>
+            <span class="skill-cd-text hidden"></span>
+          </button>
+
+          <!-- Global Skill 2: Napalm Strike -->
+          <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Massiver Flächen-Feuerschlag + brennender Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
+            <span class="hotkey-tag">3</span>
+            <img class="skill-art" src="assets/ui/skill_napalm.png" alt="Napalm" />
+            <span class="skill-label-bar">NAPALM</span>
+            <div class="skill-cd-overlay hidden"></div>
+            <span class="skill-cd-text hidden"></span>
+          </button>
+
+          <!-- Next Wave Call Button -->
+          <button id="btn-call-wave" class="skill-btn skill-wave-call" title="Nächste Welle sofort rufen (Taste W) – Bonus-Schrott & -30% Cooldowns!">
+            <span class="hotkey-tag">W</span>
+            <img class="skill-art" src="assets/ui/skill_wave.png" alt="Welle" />
+            <span id="call-wave-label" class="skill-label-bar">WELLE START</span>
+            <span id="call-wave-bonus" class="wave-bonus-pill">BEREIT</span>
+          </button>
+        </div>
+
+        <!-- Bottom Right: Context Inspector -->
+        <div id="inspector-panel" class="inspector-panel hidden">
+          <div class="inspector-header">
+            <span id="insp-title" class="insp-title">Objekt</span>
+            <span id="insp-badge" class="insp-badge">Stufe 1</span>
+          </div>
+          <div id="insp-stats" class="insp-stats"></div>
+          <div id="insp-desc" class="insp-desc"></div>
+        </div>
+      </footer>
+
+      <!-- Debug Toolbar (F1) -->
+      <div id="debug-bar" class="debug-bar hidden">
+        <span class="debug-title">🔧 DEV-TOOLS (F1)</span>
+        <button id="dbg-scrap">+500 Schrott</button>
+        <button id="dbg-xp">+150 Held XP</button>
+        <button id="dbg-noise">+45% Lärm</button>
+        <button id="dbg-heal">Zaun Heilen</button>
+        <button id="dbg-cd">Cooldowns Reset</button>
+        <button id="dbg-hitboxes">Hitboxen</button>
+      </div>
+
+      <!-- Mode Indicator -->
+      <div id="mode-indicator" class="mode-indicator hidden">
+        <span id="mode-indicator-text">Ziel wählen (Rechtsklick = Abbrechen)</span>
+      </div>
+
+      <!-- TITLE / CAMP COMMAND SCREEN -->
+      <div id="title-overlay" class="modal-overlay title-bg-overlay">
+        <div class="camp-shell">
+          <div class="camp-top-row">
+            <div class="camp-brand">
+              <h1 class="game-logo">DEADHOLD</h1>
+              <span class="title-eyebrow">ZOMBIE APOCALYPSE TOWER DEFENSE</span>
+            </div>
+            <div class="camp-meta-bar">
+              <div class="meta-chip">⭐ <strong id="title-stars">0</strong></div>
+              <button id="btn-open-workshop" class="camp-tool-btn">🔧 WERKSTATT</button>
+            </div>
+          </div>
+
+          <div class="camp-columns">
+            <!-- Left Column: 3 Illustrated Campaign Maps + 4-Tier Difficulty Strip -->
+            <section class="camp-panel">
+              <div class="camp-section-row">
+                <div class="camp-section-title">🗺️ EINSATZGEBIET</div>
+                <span class="camp-section-hint">3 Karten • 15 Türme</span>
+              </div>
+              <div id="campaign-map-list" class="campaign-map-list"></div>
+              <div class="camp-diff-wrap">
+                <div class="camp-section-title">⚖️ SCHWIERIGKEIT</div>
+                <div id="difficulty-grid" class="difficulty-grid"></div>
+              </div>
+            </section>
+
+            <!-- Right Column: 4 Playable Walking Dead Heroes -->
+            <section class="camp-panel">
+              <div class="camp-section-row">
+                <div class="camp-section-title">🤠 HELDEN-TRUPP</div>
+                <button id="btn-open-hero-skills" class="hero-skills-cta">⚡ HELDEN-UPGRADES</button>
+              </div>
+              <div id="hero-select-grid" class="hero-select-grid"></div>
+              <div id="hero-select-summary" class="hero-select-summary"></div>
+            </section>
+          </div>
+
+          <div class="camp-bottom-bar">
+            <div class="camp-hints">
+              <strong>Rechtsklick:</strong> Held bewegen • <strong>Linksklick:</strong> Bauen &amp; Plündern • <code>1</code> Held <code>Q</code> Ult <code>2</code>/<code>3</code> Skills <code>W</code> Welle <code>Space</code> Pause
+            </div>
+            <button id="btn-play-mission" class="primary-btn play-cta">▶ MISSION STARTEN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALEXANDRIA WORKSHOP (GLOBAL UPGRADES) MODAL -->
+      <div id="workshop-overlay" class="modal-overlay hidden">
+        <div class="workshop-card">
+          <div class="workshop-header">
+            <div>
+              <h2>🔧 ALEXANDRIA-WERKSTATT</h2>
+              <p class="workshop-sub">Jedes Upgrade stärkt genau EIN klares Attribut spürbar. Kostenlos jederzeit zurücksetzbar!</p>
+            </div>
+            <div class="workshop-stars-box">
+              <span>Verfügbare Sterne:</span>
+              <strong id="ws-stars-avail">0 ⭐</strong>
+            </div>
+          </div>
+
+          <div id="workshop-grid" class="workshop-grid"></div>
+
+          <div class="workshop-footer">
+            <button id="btn-ws-reset" class="danger-btn">↺ Alle Sterne zurücksetzen</button>
+            <div class="workshop-footer-right">
+              <button id="btn-ws-reset-save" class="ghost-btn">Spielstand löschen</button>
+              <button id="btn-ws-close" class="primary-btn">✓ Fertig &amp; Zurück</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO SKILL UPGRADES MODAL -->
+      <div id="hero-skills-overlay" class="modal-overlay hidden">
+        <div class="hero-skills-card">
+          <div class="hero-skills-header">
+            <div class="hero-skills-identity">
+              <img id="hs-portrait" class="hs-portrait" src="assets/portrait_rick.jpg" alt="Held" />
+              <div>
+                <h2 id="hs-name">RICK GRIMES – HELDEN-UPGRADES</h2>
+                <p id="hs-sub" class="workshop-sub">Stufe 1 • Jedes Helden-Level bringt +1 Skill-Punkt (jederzeit kostenlos neu verteilbar!)</p>
+              </div>
+            </div>
+            <div class="workshop-stars-box">
+              <span>Freie Skill-Punkte:</span>
+              <strong id="hs-pts-avail">1 ⚡</strong>
+            </div>
+          </div>
+
+          <div id="hero-skills-grid" class="hero-skills-grid"></div>
+
+          <div class="workshop-footer">
+            <button id="btn-hs-reset" class="danger-btn">↺ Punkte zurücksetzen</button>
+            <div class="workshop-footer-right">
+              <button id="btn-hs-close" class="primary-btn">✓ Fertig &amp; Zurück</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HELP MODAL -->
+      <div id="help-overlay" class="modal-overlay hidden">
+        <div class="help-card">
+          <h2>📖 ÜBERLEBENS-HANDBUCH</h2>
+          <div class="help-grid">
+            <div class="help-box">
+              <h3>🔊 Lärm- &amp; Ködermast-System</h3>
+              <p>Laute Türme (Geschütz, Minigun, .50-Cal, Napalm) füllen den <strong>Lärm-Pegel</strong>. Bei <strong>100 %</strong> stürmt eine Bonus-Herde (+50% Schrott &amp; XP). Der <strong>Lautsprecher-Ködermast (Fallen T4)</strong> absorbiert 48% Lärm angrenzender Türme!</p>
+            </div>
+            <div class="help-box">
+              <h3>🚗 Aktives Plündern (Scavenging)</h3>
+              <p>Klicke auf die glänzenden Wracks, um deinen Helden zum Plündern zu schicken. Bringt massiv Schrott + sofortige Boni (Heilung, Cooldown-Boost oder +25% Feuerrate).</p>
+            </div>
+            <div class="help-box">
+              <h3>☠️ Gegner-Konter &amp; Infektion</h3>
+              <p><strong>SWAT &amp; Panzer:</strong> Feuer/Chemie, Säure &amp; Tesla ignorieren Rüstung! <strong>Saviors</strong> schießen zurück, <strong>Flüsterer</strong> beschleunigen Herden. Gefallene Barrikaden fern von Rick verwandeln sich nach 3s.</p>
+            </div>
+            <div class="help-box">
+              <h3>⌨️ Windows-11 Steuerung</h3>
+              <ul>
+                <li><strong>Linksklick:</strong> Bauplatz (5 Basis-Türme), Turm, Gegner, Wrack</li>
+                <li><strong>Rechtsklick:</strong> Abbrechen ODER Held direkt bewegen</li>
+                <li><strong>1 / Q:</strong> Held wählen / Ultimate auslösen</li>
+                <li><strong>2 / 3:</strong> Späher-Trupp / Napalm-Schlag</li>
+                <li><strong>W / Leertaste / Tab:</strong> Welle rufen / Pause / 1x–2x Tempo</li>
+                <li><strong>F1:</strong> Entwickler-Leiste zum Testen &amp; Balancen</li>
+              </ul>
+            </div>
+          </div>
+          <div class="help-footer">
+            <button id="btn-help-close" class="primary-btn">Verstanden – Weiterkämpfen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY / DEFEAT MODAL -->
+      <div id="end-overlay" class="modal-overlay hidden">
+        <div class="end-card">
+          <div id="end-stars" class="end-stars">⭐⭐⭐</div>
+          <h2 id="end-title">BLOCKADE GEHALTEN!</h2>
+          <p id="end-subtitle">Die Herde wurde zurückgeschlagen.</p>
+          <div id="end-stats" class="end-stats-grid"></div>
+          <div class="end-actions">
+            <button id="btn-end-next" class="primary-btn hidden">▶ Nächste Karte</button>
+            <button id="btn-end-retry" class="secondary-btn">↻ Nochmal spielen</button>
+            <button id="btn-end-workshop" class="secondary-btn">🔧 Werkstatt</button>
+            <button id="btn-end-title" class="primary-btn">⛺ Zurück zum Lager</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-build modular scripts (runs natively via double-click file:// AND localhost!) -->
+  <script defer src="src/namespace.js"></script>
+  <script defer src="src/data/towers.js"></script>
+  <script defer src="src/data/enemies.js"></script>
+  <script defer src="src/data/heroes.js"></script>
+  <script defer src="src/data/upgrades.js"></script>
+  <script defer src="src/data/levels.js"></script>
+  <script defer src="src/engine/audio.js"></script>
+  <script defer src="src/engine/assets.js"></script>
+  <script defer src="src/engine/state.js"></script>
+  <script defer src="src/engine/simulation.js"></script>
+  <script defer src="src/engine/renderer.js"></script>
+  <script defer src="src/ui/ringMenu.js"></script>
+  <script defer src="src/ui/hud.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>

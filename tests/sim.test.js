@@ -1,0 +1,627 @@
+// Automated Headless Simulation & Integrity Test Suite for DEADHOLD (Node.js)
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const root = path.resolve(__dirname, "..");
+
+// Create clean sandboxed browser-like global window for the zero-build scripts
+const fakeStorage = {};
+const sandbox = {
+  console: console,
+  Math: Math,
+  Date: Date,
+  performance: { now: () => Date.now() },
+  localStorage: {
+    getItem: (k) => (k in fakeStorage ? fakeStorage[k] : null),
+    setItem: (k, v) => { fakeStorage[k] = String(v); },
+  },
+  setTimeout: setTimeout,
+  clearTimeout: clearTimeout,
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+
+const coreScripts = [
+  "src/namespace.js",
+  "src/data/towers.js",
+  "src/data/enemies.js",
+  "src/data/heroes.js",
+  "src/data/upgrades.js",
+  "src/data/levels.js",
+  "src/engine/audio.js",
+  "src/engine/assets.js",
+  "src/engine/state.js",
+  "src/engine/simulation.js",
+];
+
+for (const rel of coreScripts) {
+  const code = fs.readFileSync(path.join(root, rel), "utf8");
+  vm.runInContext(code, sandbox, { filename: rel });
+}
+
+const DH = sandbox.Deadhold;
+const Sim = DH.ENGINE.Sim;
+const State = DH.ENGINE.State;
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log("  [PASS]", name);
+    passed++;
+  } catch (err) {
+    console.error("  [FAIL]", name, "->", err.message);
+    process.exitCode = 1;
+  }
+}
+
+console.log("\n=== DEADHOLD Automated Engine Test Suite ===\n");
+
+test("1. Data integrity: 5 base towers, 25 total tower stages, 10 Tier-4 specializations", () => {
+  assert.strictEqual(DH.DATA.BASE_TOWER_ORDER.length, 5);
+  const all = Object.values(DH.DATA.TOWERS);
+  assert.strictEqual(all.length, 25);
+  const t4 = all.filter((t) => t.tier === 4);
+  assert.strictEqual(t4.length, 10);
+  for (const t of all) {
+    for (const nextId of t.upgradesTo || []) {
+      assert.ok(DH.DATA.TOWERS[nextId], "Missing upgrade target: " + nextId);
+    }
+  }
+});
+
+test("2. Data integrity: 3 campaign maps, 11 enemy types, all wave references valid", () => {
+  assert.strictEqual(DH.DATA.LEVEL_ORDER.length, 3);
+  assert.strictEqual(Object.keys(DH.DATA.ENEMIES).length, 11);
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const lvl = DH.DATA.LEVELS[lid];
+    assert.ok(lvl.buildPads.length >= 7, lid + " pads");
+    assert.ok(lvl.scavengeSpots.length === 3, lid + " scavenge spots");
+    for (const w of lvl.waves) {
+      for (const g of w.groups) {
+        assert.ok(DH.DATA.ENEMIES[g.type], "Unknown enemy " + g.type + " in " + lid);
+      }
+    }
+  }
+});
+
+test("3. All 4 Heroes spawn cleanly (incl. Daryl's companion Dog) and cast Ultimates", () => {
+  const save = State.defaultSave();
+  for (const hid of DH.DATA.HERO_ORDER) {
+    const st = State.createGameState("level_1", hid, "normal", save);
+    assert.strictEqual(st.hero.heroId, hid);
+    assert.ok(st.hero.hp >= 260);
+    if (hid === "daryl") {
+      const dog = st.soldiers.find((s) => s.isCompanionDog);
+      assert.ok(dog, "Daryl must spawn companion Dog");
+    }
+    Sim.startNextWave(st, false);
+    for (let i = 0; i < 60; i++) Sim.update(st, 0.05);
+    assert.strictEqual(Sim.castHeroUltimate(st), true, hid + " ultimate failed");
+    assert.ok(st.hero.ultimateCooldown > 0);
+  }
+});
+
+test("4. Scavenging before Wave 1 immediately triggers Wave 1, then completes with Scrap + Bonus + Hero XP", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st._saveRef = save;
+  const startScrap = st.scrap;
+  const spot = st.scavengeSpots[0]; // Police car
+  assert.strictEqual(st.waveIndex, 0);
+  assert.strictEqual(Sim.commandHeroScavenge(st, spot.id), true);
+  assert.strictEqual(st.waveIndex, 1, "Scavenging before Wave 1 must immediately trigger Wave 1");
+  for (let i = 0; i < 240; i++) Sim.update(st, 0.05); // 12 seconds simulated
+  assert.strictEqual(spot.looted, true, "Police car should be looted");
+  assert.ok(st.scrap > startScrap + 45, "Scrap reward missing");
+  assert.ok(st.hero.xp > 0 || st.hero.level > 1, "Hero XP not awarded");
+});
+
+test("5. Noise Meter triggers Bonus Horde at 100% and resets cleanly", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  Sim.startNextWave(st, false);
+  Sim.addNoise(st, 100, 500, 350);
+  assert.strictEqual(st.hordesTriggered, 1);
+  assert.ok(st.noise < 50, "Noise should reset after horde");
+  assert.ok(st.frenzyTimer > 0, "Frenzy should activate");
+  const bonusQueued = st.spawnQueue.filter((q) => q.isHordeBonus);
+  assert.ok(bonusQueued.length >= 4, "Bonus horde enemies should be queued");
+});
+
+test("6. Decoy Mast (T4B) absorbs ~48% of nearby artillery noise", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.scrap = 3000;
+  // Build Artillery on pad_2 (486, 365) and Decoy Mast on pad_4 (672, 355) -> dist = 186px (< 230px!)
+  const art = Sim.buildTower(st, "pad_2", "artillery_1");
+  const baseNoise = Sim.getEffectiveTowerStats(st, art).noise;
+  const tr = Sim.buildTower(st, "pad_4", "traps_1");
+  Sim.upgradeTower(st, tr.id, "traps_2");
+  Sim.upgradeTower(st, tr.id, "traps_3");
+  Sim.upgradeTower(st, tr.id, "decoy_mast");
+  const mutedStats = Sim.getEffectiveTowerStats(st, art);
+  assert.strictEqual(mutedStats.mutedByDecoy, true);
+  assert.ok(mutedStats.noise < baseNoise * 0.6, "Decoy Mast should cut artillery noise nearly in half");
+});
+
+test("7. Tesla Coil (T4A) fires Chain Lightning across multiple walkers", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.scrap = 3000;
+  const tr = Sim.buildTower(st, "pad_1", "traps_1");
+  Sim.upgradeTower(st, tr.id, "traps_2");
+  Sim.upgradeTower(st, tr.id, "traps_3");
+  Sim.upgradeTower(st, tr.id, "tesla_coil");
+  Sim.startNextWave(st, false);
+  let sawArc = false;
+  for (let i = 0; i < 300; i++) {
+    Sim.update(st, 0.05);
+    if (st.lightningArcs.length > 0) sawArc = true;
+  }
+  assert.strictEqual(sawArc, true, "Tesla coil should generate lightning arcs");
+  assert.ok(tr.kills > 0 || st.stats.kills > 0, "Tesla should damage/kill walkers");
+});
+
+test("8. Barricade Infection ('We Are All Infected') turns fallen soldier unless protected", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "daryl", "normal", save); // Daryl has no Rick aura
+  st.scrap = 500;
+  const bar = Sim.buildTower(st, "pad_1", "barricade_1");
+  Sim.startNextWave(st, false);
+  // Move a strong boss directly onto the first barricade soldier to force a fast kill
+  const sol = st.soldiers.find((s) => s.towerId === bar.id);
+  sol.hp = 1;
+  // Spawn a heavy enemy next to soldier and let melee run
+  st.enemies.push({
+    id: "en_test", typeId: "swat", def: DH.DATA.ENEMIES.swat,
+    pathIndex: 0, pathDist: 100, laneOffset: 0, x: sol.x + 8, y: sol.y, facing: -1,
+    hp: 250, maxHp: 250, armor: 0.65, alive: true, isHordeBonus: false,
+    engagedBy: sol.id, attackCooldown: 0.01, rangedCooldown: 0, summonTimer: 0,
+    burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+    stunTimer: 0, vulnTimer: 0, hitFlash: 0, animPhase: 0,
+  });
+  sol.engagedEnemyId = "en_test";
+  Sim.update(st, 0.05);
+  assert.strictEqual(st.corpses.length, 1, "Fallen unprotected barricade soldier should spawn turning corpse");
+  for (let i = 0; i < 65; i++) Sim.update(st, 0.05); // > 3.0s
+  const turned = st.enemies.find((e) => e.typeId === "turned");
+  assert.ok(turned, "Corpse should reanimate into a 'turned' walker after 3s");
+});
+
+test("9. Full Wave Combat Playthrough on Map 2 (Farm) & Map 3 (Prison) with zero NaN or crashes", () => {
+  const save = State.defaultSave();
+  for (const lid of ["level_2", "level_3"]) {
+    const st = State.createGameState(lid, "negan", "normal", save);
+    st.scrap = 2500;
+    // Build a balanced defense of all 5 tower types
+    Sim.buildTower(st, st.pads[0].id, "watchtower_1");
+    Sim.buildTower(st, st.pads[1].id, "barricade_1");
+    Sim.buildTower(st, st.pads[2].id, "chem_1");
+    Sim.buildTower(st, st.pads[3].id, "artillery_1");
+    Sim.buildTower(st, st.pads[4].id, "traps_1");
+    Sim.startNextWave(st, false);
+    Sim.startNextWave(st, false);
+    Sim.startNextWave(st, false);
+    for (let i = 0; i < 520; i++) {
+      Sim.update(st, 0.05);
+    }
+    assert.ok(!Number.isNaN(st.scrap) && !Number.isNaN(st.noise) && !Number.isNaN(st.hero.x));
+    assert.ok(st.stats.kills > 0, lid + " should record enemy kills");
+  }
+});
+
+test("10. All 88 illustrated WQHD map, Tier-1/2/3/4 tower & soldier, trap zone, hero stance, barrier, cover, damage/death & UI assets exist on disk", () => {
+  const manifest = DH.ENGINE.Assets.MANIFEST;
+  const keys = Object.keys(manifest);
+  assert.ok(keys.length >= 88, "Expected >= 88 assets in manifest, got " + keys.length);
+  for (const k of keys) {
+    const fp = path.join(root, manifest[k]);
+    assert.ok(fs.existsSync(fp), "Missing asset file: " + manifest[k]);
+  }
+});
+
+test("11. All 4 difficulty tiers (easy, normal, veteran, apocalypse) scale lives, scrap, HP & noise", () => {
+  const save = State.defaultSave();
+  const stEasy = State.createGameState("level_1", "rick", "easy", save);
+  const stNorm = State.createGameState("level_1", "rick", "normal", save);
+  const stVet = State.createGameState("level_1", "rick", "veteran", save);
+  const stApoc = State.createGameState("level_1", "rick", "apocalypse", save);
+  assert.strictEqual(stEasy.lives, 24);
+  assert.strictEqual(stNorm.lives, 18);
+  assert.strictEqual(stVet.lives, 12);
+  assert.strictEqual(stApoc.lives, 8);
+  assert.ok(stEasy.scrap > stNorm.scrap && stNorm.scrap > stApoc.scrap);
+  Sim.startNextWave(stEasy, false);
+  Sim.startNextWave(stApoc, false);
+  Sim.update(stEasy, 0.1);
+  Sim.update(stApoc, 0.1);
+  assert.ok(stApoc.enemies[0].maxHp > stEasy.enemies[0].maxHp * 1.6);
+});
+
+test("12. Tower construction animation completes in ~0.85s and turret rotates smoothly toward zombies", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  const wt = Sim.buildTower(st, "pad_1", "watchtower_1");
+  assert.ok(wt.buildTimer > 0.7, "Freshly built tower must start construction timer");
+  Sim.startNextWave(st, false);
+  for (let i = 0; i < 20; i++) Sim.update(st, 0.05); // 1.0s -> construction completes!
+  assert.strictEqual(wt.buildTimer, 0, "Tower should finish building after ~0.85s");
+  for (let j = 0; j < 80; j++) Sim.update(st, 0.05);
+  assert.ok(wt.visualAngle !== 0, "Tower turret should rotate toward approaching zombies");
+});
+
+test("13. Progressive zombie damage stages (75%/50%/25%) spawn flying limb gibs & 0% spawns death animation", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.scrap = 800;
+  Sim.buildTower(st, "pad_1", "watchtower_1");
+  Sim.startNextWave(st, false);
+  let sawStage1 = false, sawStage2 = false, sawStage3 = false, sawGib = false, sawDying = false;
+  for (let i = 0; i < 260; i++) {
+    Sim.update(st, 0.05);
+    for (const e of st.enemies) {
+      if (e.damageStage >= 1) sawStage1 = true;
+      if (e.damageStage >= 2) sawStage2 = true;
+      if (e.damageStage >= 3) sawStage3 = true;
+    }
+    if (st.gibs.length > 0) sawGib = true;
+    if (st.dyingEnemies.length > 0) sawDying = true;
+  }
+  assert.ok(sawStage1 && sawStage2 && sawStage3, "Enemies must visually progress through 75%, 50%, 25% damage stages");
+  assert.strictEqual(sawGib, true, "Limb/helmet gibs should fly off when damage thresholds are crossed");
+  assert.strictEqual(sawDying, true, "Killed zombies should play dying collapse animation");
+});
+
+test("14. Calmer noise economy: grace cooldown is 38s and horde resets noise to 12%", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  Sim.startNextWave(st, false);
+  Sim.addNoise(st, 100, 400, 300);
+  assert.strictEqual(st.hordesTriggered, 1);
+  assert.strictEqual(st.noise, 12);
+  assert.strictEqual(st.noiseGraceTimer, 38);
+});
+
+test("15. Hero melee engagement is completely rock-steady (zero left-right oscillation or facing flip jitter)", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  // Move Rick to an explicit spot first, let him arrive, then spawn a tanky zombie within melee range
+  Sim.commandHeroMove(st, 480, 340);
+  for (let i = 0; i < 60; i++) Sim.update(st, 0.05);
+  assert.strictEqual(st.hero.hasMoveOrder, false, "hasMoveOrder should clear on arrival");
+
+  st.enemies.push({
+    id: "en_melee_test", typeId: "swat", def: DH.DATA.ENEMIES.swat,
+    pathIndex: 0, pathDist: 200, laneOffset: 0, x: 525, y: 340, facing: -1,
+    hp: 600, maxHp: 600, armor: 0.4, alive: true, isHordeBonus: false,
+    engagedBy: null, attackCooldown: 0.4, rangedCooldown: 0, summonTimer: 0,
+    burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+    stunTimer: 0, vulnTimer: 0, hitFlash: 0, damageStage: 0, animPhase: 0,
+    attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+  });
+
+  // Let Rick engage and settle in melee for 0.6s, then record x & facing for 3.0s (60 frames!)
+  for (let i = 0; i < 12; i++) Sim.update(st, 0.05);
+  assert.strictEqual(st.hero.engagedEnemyId, "en_melee_test", "Rick should engage nearby zombie");
+
+  let facingFlips = 0;
+  let lastFacing = st.hero.facing;
+  let minX = st.hero.x, maxX = st.hero.x;
+  for (let f = 0; f < 60; f++) {
+    Sim.update(st, 0.05);
+    if (st.hero.facing !== lastFacing) { facingFlips++; lastFacing = st.hero.facing; }
+    if (st.hero.x < minX) minX = st.hero.x;
+    if (st.hero.x > maxX) maxX = st.hero.x;
+  }
+  assert.strictEqual(facingFlips, 0, "Hero facing should never flip-flop during melee (flipped " + facingFlips + "x)");
+  assert.ok(maxX - minX < 3, "Hero x position must stay rock-steady in melee (drift=" + (maxX - minX).toFixed(2) + "px)");
+});
+
+test("16. Single-Attribute Hero Skill Upgrades & Live Mid-Battle Sync: earned from Lv 2+, 4 focused skills per hero", () => {
+  const save = State.defaultSave();
+  for (const hid of DH.DATA.HERO_ORDER) {
+    assert.strictEqual(DH.DATA.HEROES[hid].skills.length, 4, hid + " should have 4 unique skills");
+    for (const sk of DH.DATA.HEROES[hid].skills) {
+      assert.ok(sk.statBadge && sk.statBadge.length > 3, hid + "." + sk.id + " must have bold single-stat statBadge");
+    }
+    assert.strictEqual(State.getHeroAvailableSkillPoints(save, hid), 0, hid + " starts with 0 skill points at Lv 1 (earned on level up!)");
+  }
+  save.heroProgress.negan = { level: 5, xp: 0 };
+  assert.strictEqual(State.getHeroAvailableSkillPoints(save, "negan"), 4);
+  save.heroSkills.negan = { neg_tank: 2, neg_armor: 1 };
+  assert.strictEqual(State.getHeroAvailableSkillPoints(save, "negan"), 1);
+
+  const stBase = State.createGameState("level_1", "negan", "normal", State.defaultSave());
+  const stUp = State.createGameState("level_1", "negan", "normal", save);
+  assert.ok(stUp.hero.maxHp >= stBase.hero.maxHp + 220, "neg_tank rank 2 must boost Negan HP by +220");
+  assert.ok(stUp.hero.armor >= stBase.hero.armor + 0.09, "neg_armor rank 1 must boost Negan armor by +10%");
+
+  // Live Mid-Battle Upgrade Sync test!
+  const beforeHp = stUp.hero.maxHp;
+  save.heroSkills.negan.neg_tank = 3;
+  State.syncHeroLiveStats(stUp, save);
+  assert.strictEqual(stUp.hero.maxHp, beforeHp + 110, "Mid-battle syncHeroLiveStats must immediately add +110 Max HP");
+});
+
+test("17. Reinforcement Pickup Truck drives in, deploys jumping scouts at ~0.45s, and exits cleanly", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
+  assert.strictEqual(st.reinforceDrops.length, 1, "Pickup drop animation must be active");
+  assert.strictEqual(st.soldiers.length, 0, "Scouts should wait for truck arrival");
+
+  for (let i = 0; i < 10; i++) Sim.update(st, 0.05); // 0.50s -> truck brakes & drops scouts!
+  const scouts = st.soldiers.filter((s) => s.isScout);
+  assert.strictEqual(scouts.length, 2, "Pickup should deploy 2 scouts on arrival");
+  assert.ok(scouts[0].jumpTimer > 0, "Deployed scouts should play flatbed vault animation");
+
+  for (let i = 0; i < 20; i++) Sim.update(st, 0.05); // +1.0s -> truck peels out off screen!
+  assert.strictEqual(st.reinforceDrops.length, 0, "Pickup truck should exit map cleanly");
+});
+
+test("18. Visually distinct Tier-1/2/3/4 sprites map uniquely for ALL 5 towers, Barricade soldiers & Trap ground zones", () => {
+  const A = DH.ENGINE.Assets;
+  const bases = ["watchtower", "barricade", "chem", "artillery", "traps"];
+  for (const b of bases) {
+    const k1 = A.towerSpriteKey(b + "_1");
+    const k2 = A.towerSpriteKey(b + "_2");
+    const k3 = A.towerSpriteKey(b + "_3");
+    assert.strictEqual(k1, "tower_" + b);
+    assert.strictEqual(k2, "tower_" + b + "_2");
+    assert.strictEqual(k3, "tower_" + b + "_3");
+    assert.notStrictEqual(k1, k2);
+    assert.notStrictEqual(k2, k3);
+  }
+  assert.strictEqual(A.towerSpriteKey("sniper_nest"), "tower_sniper");
+  // All 4 Barricade soldier armor tiers + veteran scout must map to distinct illustrated sprites!
+  assert.strictEqual(A.soldierSpriteKey({ style: "barricade_1" }), "ally_militia");
+  assert.strictEqual(A.soldierSpriteKey({ style: "barricade_2" }), "ally_militia_2");
+  assert.strictEqual(A.soldierSpriteKey({ style: "barricade_3" }), "ally_militia_3");
+  assert.strictEqual(A.soldierSpriteKey({ style: "riot_wall" }), "ally_riot");
+  assert.strictEqual(A.soldierSpriteKey({ style: "scav_squad" }), "ally_scav");
+  assert.strictEqual(A.soldierSpriteKey({ style: "scout_vet" }), "ally_scout_vet");
+  // All 3 Trap tiers drop distinct ground zone styles!
+  assert.strictEqual(DH.DATA.TOWERS.traps_1.leavesZone, "wire");
+  assert.strictEqual(DH.DATA.TOWERS.traps_2.leavesZone, "wire_2");
+  assert.strictEqual(DH.DATA.TOWERS.traps_3.leavesZone, "wire_3");
+});
+
+test("19. Ranged Heroes (Rick & Daryl) automatically switch to Melee Weapon Stance in close combat and back to Ranged", () => {
+  const save = State.defaultSave();
+  for (const hid of ["rick", "daryl"]) {
+    const st = State.createGameState("level_1", hid, "normal", save);
+    assert.strictEqual(st.hero.combatStance, "ranged", hid + " should start in ranged stance");
+    assert.ok(st.hero.cfg.meleeSprite && st.hero.cfg.meleeWeaponName, hid + " must define melee weapon & sprite");
+
+    st.enemies.push({
+      id: "en_stance_" + hid, typeId: "walker", def: DH.DATA.ENEMIES.walker,
+      pathIndex: 0, pathDist: 100, laneOffset: 0, x: st.hero.x + 28, y: st.hero.y, facing: -1,
+      hp: 80, maxHp: 80, armor: 0, alive: true, isHordeBonus: false,
+      engagedBy: null, attackCooldown: 0.8, rangedCooldown: 0, summonTimer: 0,
+      burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+      stunTimer: 0, vulnTimer: 0, hitFlash: 0, damageStage: 0, animPhase: 0,
+      attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+      knockVx: 0, knockVy: 0, knockZ: 0, knockVz: 0, airSpin: 0,
+    });
+    Sim.update(st, 0.05);
+    assert.strictEqual(st.hero.combatStance, "melee", hid + " must switch to melee weapon stance when engaged");
+
+    // Kill zombie and let meleeStanceHold expire -> switches cleanly back to ranged!
+    st.enemies[0].hp = 0; st.enemies[0].alive = false;
+    for (let i = 0; i < 30; i++) Sim.update(st, 0.05);
+    assert.strictEqual(st.hero.combatStance, "ranged", hid + " must switch back to ranged stance after melee");
+  }
+});
+
+test("20. Zombie death collapse rotates FORWARD matching lying-forward dead sprites (fallDir === facing)", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.scrap = 500;
+  Sim.buildTower(st, "pad_1", "watchtower_1");
+  Sim.startNextWave(st, false);
+  for (let i = 0; i < 200 && st.dyingEnemies.length === 0; i++) Sim.update(st, 0.05);
+  assert.ok(st.dyingEnemies.length > 0, "Should have at least one dying zombie");
+  const d = st.dyingEnemies[0];
+  assert.strictEqual(d.fallDir, d.facing >= 0 ? 1 : -1, "fallDir must match facing direction (forward fall)");
+});
+
+test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviving zombies airborne & sends killed zombies flying", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  // Spawn 1 weak walker (will be blast-killed & launched as flying ragdoll) + 1 tough swat (will survive & fly airborne!)
+  st.enemies.push(
+    {
+      id: "en_aoe_w", typeId: "walker", def: DH.DATA.ENEMIES.walker,
+      pathIndex: 0, pathDist: 100, laneOffset: 0, x: 525, y: 300, facing: 1,
+      hp: 40, maxHp: 80, armor: 0, alive: true, isHordeBonus: false,
+      engagedBy: null, attackCooldown: 1, rangedCooldown: 0, summonTimer: 0,
+      burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+      stunTimer: 0, vulnTimer: 0, hitFlash: 0, damageStage: 0, animPhase: 0,
+      attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+      knockVx: 0, knockVy: 0, knockZ: 0, knockVz: 0, airSpin: 0,
+    },
+    {
+      id: "en_aoe_s", typeId: "swat", def: DH.DATA.ENEMIES.swat,
+      pathIndex: 0, pathDist: 100, laneOffset: 0, x: 540, y: 310, facing: 1,
+      hp: 800, maxHp: 800, armor: 0.4, alive: true, isHordeBonus: false,
+      engagedBy: null, attackCooldown: 1, rangedCooldown: 0, summonTimer: 0,
+      burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+      stunTimer: 0, vulnTimer: 0, hitFlash: 0, damageStage: 0, animPhase: 0,
+      attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+      knockVx: 0, knockVy: 0, knockZ: 0, knockVz: 0, airSpin: 0,
+    }
+  );
+  assert.strictEqual(Sim.castGlobalNapalm(st, 500, 300), true);
+  assert.ok(st.shockwaves.length >= 2, "Napalm must emit expanding shockwave rings");
+  const ragdoll = st.dyingEnemies.find((d) => d.isBlastKill);
+  assert.ok(ragdoll && ragdoll.vz > 100 && Math.abs(ragdoll.vx) > 80, "Killed zombie must launch flying through the air!");
+  const surv = st.enemies.find((e) => e.id === "en_aoe_s");
+  assert.ok(surv && surv.knockVz > 80 && surv.knockZ > 0, "Surviving zombie must be launched airborne by shockwave!");
+  // Simulate flight + bounce (~1.3s covers max random arc height cleanly)
+  for (let i = 0; i < 26; i++) Sim.update(st, 0.05);
+  assert.strictEqual(ragdoll.bounced, true, "Flying ragdoll should bounce on impact");
+});
+
+test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks flank path progressively on Wave 3 across all 3 maps", () => {
+  const save = State.defaultSave();
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = State.createGameState(lid, "rick", "normal", save);
+    assert.strictEqual(st.laneBarriers.length, 1, lid + " must have a hidden side-path barrier");
+    const bar = st.laneBarriers[0];
+    assert.strictEqual(bar.status, "sealed", lid + " barrier must start sealed");
+    assert.ok(bar.breachDuration >= 15.5, lid + " breach duration must be >= 16s");
+    assert.ok((bar.coverPatches || []).length >= 4, lid + " must camouflage hidden path with cover patches");
+
+    Sim.startNextWave(st, false); // Wave 1
+    assert.strictEqual(bar.status, "sealed");
+    Sim.startNextWave(st, false); // Wave 2
+    assert.strictEqual(bar.status, "sealed");
+    Sim.startNextWave(st, false); // Wave 3 -> triggers 16s animated breach!
+    assert.strictEqual(bar.status, "breaching", lid + " barrier must begin breaching on Wave 3");
+    assert.ok(bar.breachers.length >= 3, lid + " breach must spawn animated breacher zombies");
+
+    // Simulate 9s -> STILL breaching with first camouflage patches peeled away!
+    for (let i = 0; i < 180; i++) Sim.update(st, 0.05);
+    assert.strictEqual(bar.status, "breaching", lid + " barrier must still hold at 9s to give player reaction time");
+    assert.ok(Object.keys(bar.clearedPatches).length >= 1, lid + " cover patches must peel away progressively");
+
+    // Simulate another 8s (total 17s > 16s) -> barrier collapses & reveals flank path!
+    for (let j = 0; j < 160; j++) Sim.update(st, 0.05);
+    assert.strictEqual(bar.status, "breached", lid + " barrier must collapse after 16s breachDuration");
+    assert.ok(bar.revealTimer > 0, lid + " should show glowing path reveal arrows after breach");
+  }
+});
+
+test("23. Campaign Map Unlock Progression: Map 1 unlocked -> Map 2 requires Map 1 clear -> Map 3 requires Map 2 clear", () => {
+  const save = State.defaultSave();
+  assert.strictEqual(State.isLevelUnlocked(save, "level_1"), true);
+  assert.strictEqual(State.isLevelUnlocked(save, "level_2"), false);
+  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), false);
+
+  save.levelStars.level_1 = 2;
+  assert.strictEqual(State.isLevelUnlocked(save, "level_2"), true);
+  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), false);
+
+  save.levelStars.level_2 = 1;
+  assert.strictEqual(State.isLevelUnlocked(save, "level_3"), true);
+});
+
+test("24. Tight Anti-AFK Balance: Doing nothing (0 towers) loses heavy fence lives in Waves 1-2, whereas building towers defends", () => {
+  const save = State.defaultSave();
+  // Case A: AFK (0 towers built, just Rick standing there) across Wave 1 & Wave 2!
+  const stAfk = State.createGameState("level_1", "rick", "normal", save);
+  const startLives = stAfk.lives;
+  Sim.startNextWave(stAfk, false);
+  for (let i = 0; i < 650; i++) Sim.update(stAfk, 0.05); // 32.5s Wave 1
+  if (stAfk.waveIndex === 1 && stAfk.screen === "playing") Sim.startNextWave(stAfk, false);
+  for (let j = 0; j < 700 && stAfk.screen === "playing"; j++) Sim.update(stAfk, 0.05);
+  assert.ok(stAfk.lives <= startLives - 8 || stAfk.outcome === "defeat",
+    "AFK player with 0 towers must leak heavily or lose (remaining lives: " + stAfk.lives + "/" + startLives + ")");
+
+  // Case B: Active player spends starting scrap on 2-3 towers on Wave 1 -> holds cleanly!
+  const stActive = State.createGameState("level_1", "rick", "normal", save);
+  Sim.buildTower(stActive, "pad_4", "watchtower_1");
+  Sim.buildTower(stActive, "pad_5", "barricade_1");
+  Sim.startNextWave(stActive, false);
+  for (let k = 0; k < 650; k++) {
+    Sim.update(stActive, 0.05);
+    if (stActive.scrap >= 75 && stActive.towers.length < 3) Sim.buildTower(stActive, "pad_1", "watchtower_1");
+  }
+  assert.ok(stActive.lives >= startLives - 3, "Active starter defense should hold Wave 1 cleanly (lives: " + stActive.lives + ")");
+});
+
+test("25. Hero K.O. & Comeback: Hero falls K.O. on-spot with timer, then revives right on the spot with full HP & shockwave", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.hero.x = 420; st.hero.y = 330; st.hero.homeX = 420; st.hero.homeY = 330; st.hero.hp = 1;
+  // Spawn a heavy enemy next to Rick to knock him out
+  st.enemies.push({
+    id: "en_ko_test", typeId: "swat", def: DH.DATA.ENEMIES.swat,
+    pathIndex: 0, pathDist: 100, laneOffset: 0, x: 432, y: 330, facing: -1,
+    hp: 400, maxHp: 400, armor: 0.65, alive: true, isHordeBonus: false,
+    engagedBy: st.hero.id, attackCooldown: 0.01, rangedCooldown: 0, summonTimer: 0,
+    burnTimer: 0, burnDps: 0, bleedTimer: 0, bleedDps: 0, slowTimer: 0, slowFactor: 1,
+    stunTimer: 0, vulnTimer: 0, hitFlash: 0, damageStage: 0, animPhase: 0,
+    attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+    knockVx: 0, knockVy: 0, knockZ: 0, knockVz: 0, airSpin: 0,
+  });
+  st.hero.engagedEnemyId = "en_ko_test";
+  Sim.update(st, 0.05);
+  assert.strictEqual(st.hero.alive, false, "Hero should be knocked out at 0 HP");
+  assert.ok(st.hero.respawnTimer >= 15, "Hero must enter K.O. recovery timer");
+  const koX = st.hero.x, koY = st.hero.y;
+
+  // Simulate full K.O. duration (~16.5s) -> hero revives ON THE SPOT with full HP!
+  for (let i = 0; i < 340; i++) Sim.update(st, 0.05);
+  assert.strictEqual(st.hero.alive, true, "Hero must automatically recover after K.O. timer");
+  assert.strictEqual(st.hero.hp, st.hero.maxHp, "Revived hero must have full HP");
+  assert.ok(Math.abs(st.hero.x - koX) < 2 && Math.abs(st.hero.y - koY) < 2, "Hero must stand back up right where they fell K.O.");
+});
+
+test("26. Streamlined Global Workshop Pillars: 6 single-attribute 3-rank pillars scale stars [2,3,4], tower damage, scouts & Napalm CD", () => {
+  assert.strictEqual(DH.DATA.UPGRADE_PILLARS.length, 6);
+  const save = State.defaultSave();
+  save.starsEarned = 18;
+  save.boughtUpgrades = { up_wt: 2, up_scouts: 2, up_napalm: 2 };
+  // Costs: each pillar [2,3,4] -> rank 2 = 5 stars each -> 15 spent, 3 avail
+  assert.strictEqual(State.getSpentStars(save), 15);
+  assert.strictEqual(State.getAvailableStars(save), 3);
+  const mods = State.computeModifiers(save);
+  assert.strictEqual(mods.watchtowerDamageMult, 1.30);
+  assert.strictEqual(mods.extraScoutCount, 2);
+  assert.strictEqual(mods.napalmCooldownReduction, 20);
+
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  assert.strictEqual(Sim.castGlobalNapalm(st, 500, 350), true);
+  assert.strictEqual(st.skillCooldowns.napalm, 34, "Rank 2 Napalm pillar should cut CD from 54s to 34s");
+  assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
+  for (let i = 0; i < 10; i++) Sim.update(st, 0.05);
+  const scouts = st.soldiers.filter((s) => s.isScout);
+  assert.strictEqual(scouts.length, 4, "Rank 2 Scouts pillar must deploy 4 scouts!");
+  assert.strictEqual(scouts[0].style, "scout_vet", "Rank 2+ Scouts pillar must upgrade scouts to Veteran Ranger style!");
+});
+
+test("27. Perfect Wave Milestone Bonus awards +20 Scrap when Wave 1 clears with 0 leaks", () => {
+  const save = State.defaultSave();
+  const st = State.createGameState("level_1", "rick", "normal", save);
+  st.scrap = 1500;
+  const t1 = Sim.buildTower(st, "pad_1", "watchtower_1"); Sim.upgradeTower(st, t1.id, "watchtower_2");
+  const t2 = Sim.buildTower(st, "pad_2", "watchtower_1"); Sim.upgradeTower(st, t2.id, "watchtower_2");
+  const t3 = Sim.buildTower(st, "pad_4", "watchtower_1"); Sim.upgradeTower(st, t3.id, "watchtower_2");
+  Sim.buildTower(st, "pad_5", "barricade_1");
+  Sim.startNextWave(st, false);
+  for (let i = 0; i < 1300 && !(st.waveTrackers[1] && st.waveTrackers[1].rewarded); i++) Sim.update(st, 0.05);
+  assert.strictEqual(st.waveTrackers[1].rewarded, true, "Wave 1 tracker must resolve once all Wave 1 zombies die");
+  assert.strictEqual(st.waveTrackers[1].leaks, 0, "Wave 1 must clear with 0 leaks");
+  assert.strictEqual(st.perfectWaveAwarded, true, "Perfect wave bonus must award +20 Scrap");
+});
+
+test("28. Campaign Map-to-Map Progression Curve: Map 1 (1.0x) < Map 2 (1.20x) < Map 3 (1.40x) enemy HP", () => {
+  const save = State.defaultSave();
+  const s1 = State.createGameState("level_1", "rick", "normal", save);
+  const s2 = State.createGameState("level_2", "rick", "normal", save);
+  const s3 = State.createGameState("level_3", "rick", "normal", save);
+  Sim.startNextWave(s1, false); Sim.update(s1, 0.1);
+  Sim.startNextWave(s2, false); Sim.update(s2, 0.1);
+  Sim.startNextWave(s3, false); Sim.update(s3, 0.1);
+  const hp1 = s1.enemies[0].maxHp;
+  const hp2 = s2.enemies[0].maxHp;
+  const hp3 = s3.enemies[0].maxHp;
+  assert.ok(hp1 < hp2 && hp2 < hp3, "Campaign map scaling must escalate cleanly: " + hp1 + " < " + hp2 + " < " + hp3);
+});
+
+test("29. Balanced Running Speeds & Endgame Tier-3/Tier-4 Pricing: Runners <= 62 px/s and Tier 3/4 reserved for late waves", () => {
+  assert.ok(DH.DATA.ENEMIES.runner.speed <= 62 && DH.DATA.ENEMIES.runner.speed > DH.DATA.ENEMIES.walker.speed,
+    "Runner should be brisker than walker but readable (<= 62 px/s)");
+  assert.ok(DH.DATA.ENEMIES.crawler.speed <= 55, "Crawler speed should stay readable");
+  for (const t of Object.values(DH.DATA.TOWERS)) {
+    if (t.tier === 3) assert.ok(t.cost >= 240, t.id + " Tier 3 must be late-wave priced (>= 240)");
+    if (t.tier === 4) assert.ok(t.cost >= 380, t.id + " Tier 4 must be endgame priced (>= 380)");
+  }
+  assert.ok(DH.DATA.heroXpForLevel(1) >= 440, "Hero XP curve must prevent instant over-leveling in Round 1");
+});
+
+console.log("\nPassed " + passed + " tests.\n");

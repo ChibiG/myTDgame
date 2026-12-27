@@ -1,0 +1,217 @@
+// Image Asset Preloader (3 Maps + 56 Transparent PNG Sprites incl. Tier-3 Upgrades, Pickup, Damage/Death + 4 UI Icons)
+(function (DH) {
+  const images = {};
+  let ready = false;
+
+  const MANIFEST = {
+    // 3 Hand-Painted Battle Maps
+    map_highway: "assets/maps/map_highway.jpg",
+    map_farm: "assets/maps/map_farm.jpg",
+    map_prison: "assets/maps/map_prison.jpg",
+
+    // 15 Towers + 5 Tier-2 Fortified Upgrades + 5 Heavy Tier-3 Upgrades + Concrete Pad
+    tower_watchtower: "assets/sprites/tower_watchtower.png",
+    tower_watchtower_2: "assets/sprites/tower_watchtower_2.png",
+    tower_watchtower_3: "assets/sprites/tower_watchtower_3.png",
+    tower_crossbow: "assets/sprites/tower_crossbow.png",
+    tower_sniper: "assets/sprites/tower_sniper.png",
+    tower_barricade: "assets/sprites/tower_barricade.png",
+    tower_barricade_2: "assets/sprites/tower_barricade_2.png",
+    tower_barricade_3: "assets/sprites/tower_barricade_3.png",
+    tower_riot: "assets/sprites/tower_riot.png",
+    tower_scav: "assets/sprites/tower_scav.png",
+    tower_chem: "assets/sprites/tower_chem.png",
+    tower_chem_2: "assets/sprites/tower_chem_2.png",
+    tower_chem_3: "assets/sprites/tower_chem_3.png",
+    tower_flamethrower: "assets/sprites/tower_flamethrower.png",
+    tower_acid: "assets/sprites/tower_acid.png",
+    tower_artillery: "assets/sprites/tower_artillery.png",
+    tower_artillery_2: "assets/sprites/tower_artillery_2.png",
+    tower_artillery_3: "assets/sprites/tower_artillery_3.png",
+    tower_minigun: "assets/sprites/tower_minigun.png",
+    tower_mortar: "assets/sprites/tower_mortar.png",
+    tower_traps: "assets/sprites/tower_traps.png",
+    tower_traps_2: "assets/sprites/tower_traps_2.png",
+    tower_traps_3: "assets/sprites/tower_traps_3.png",
+    tower_tesla: "assets/sprites/tower_tesla.png",
+    tower_decoy: "assets/sprites/tower_decoy.png",
+    build_pad: "assets/sprites/build_pad.png",
+
+    // 4 Heroes (+ Melee/Ranged Weapon Stances!) + 4 Allies + Reinforcement Pickup + Props
+    hero_rick: "assets/sprites/hero_rick.png",
+    hero_rick_melee: "assets/sprites/hero_rick_melee.png",
+    hero_daryl: "assets/sprites/hero_daryl.png",
+    hero_daryl_melee: "assets/sprites/hero_daryl_melee.png",
+    hero_michonne: "assets/sprites/hero_michonne.png",
+    hero_negan: "assets/sprites/hero_negan.png",
+    hero_negan_ranged: "assets/sprites/hero_negan_ranged.png",
+    ally_militia: "assets/sprites/ally_militia.png",
+    ally_militia_2: "assets/sprites/ally_militia_2.png",
+    ally_militia_3: "assets/sprites/ally_militia_3.png",
+    ally_scout_vet: "assets/sprites/ally_scout_vet.png",
+    ally_riot: "assets/sprites/ally_riot.png",
+    ally_scav: "assets/sprites/ally_scav.png",
+    ally_dog: "assets/sprites/ally_dog.png",
+    ally_pickup: "assets/sprites/ally_pickup.png",
+    prop_toolbox: "assets/sprites/prop_toolbox.png",
+    prop_satchel: "assets/sprites/prop_satchel.png",
+    prop_firstaid: "assets/sprites/prop_firstaid.png",
+    zone_wire: "assets/sprites/zone_wire.png",
+    zone_wire_2: "assets/sprites/zone_wire_2.png",
+    zone_wire_elec: "assets/sprites/zone_wire_elec.png",
+    zone_nails: "assets/sprites/zone_nails.png",
+
+    // Side-Path Lane Barriers (Intact, Cracked, Rubble) + Hidden-Path Camouflage Covers
+    barrier_highway: "assets/sprites/barrier_highway.png",
+    barrier_farm: "assets/sprites/barrier_farm.png",
+    barrier_prison: "assets/sprites/barrier_prison.png",
+    barrier_cracked: "assets/sprites/barrier_cracked.png",
+    barrier_rubble: "assets/sprites/barrier_rubble.png",
+    cover_forest: "assets/sprites/cover_forest.png",
+    cover_farm: "assets/sprites/cover_farm.png",
+    cover_prison: "assets/sprites/cover_prison.png",
+    cover_bramble: "assets/sprites/cover_bramble.png",
+
+    // Core Enemies + 3 Progressive Damage Stages + Death Poses
+    enemy_walker: "assets/sprites/enemy_walker.png",
+    enemy_walker_d1: "assets/sprites/enemy_walker_d1.png",
+    enemy_walker_d2: "assets/sprites/enemy_walker_d2.png",
+    enemy_walker_d3: "assets/sprites/enemy_walker_d3.png",
+    enemy_walker_dead: "assets/sprites/enemy_walker_dead.png",
+
+    enemy_runner: "assets/sprites/enemy_runner.png",
+    enemy_runner_d1: "assets/sprites/enemy_runner_d1.png",
+    enemy_runner_d2: "assets/sprites/enemy_runner_d2.png",
+    enemy_runner_d3: "assets/sprites/enemy_runner_d3.png",
+    enemy_runner_dead: "assets/sprites/enemy_runner_dead.png",
+
+    enemy_swat: "assets/sprites/enemy_swat.png",
+    enemy_swat_d1: "assets/sprites/enemy_swat_d1.png",
+    enemy_swat_d2: "assets/sprites/enemy_swat_d2.png",
+    enemy_swat_d3: "assets/sprites/enemy_swat_d3.png",
+    enemy_swat_dead: "assets/sprites/enemy_swat_dead.png",
+
+    enemy_bloater: "assets/sprites/enemy_bloater.png",
+    enemy_raider: "assets/sprites/enemy_raider.png",
+    enemy_whisperer: "assets/sprites/enemy_whisperer.png",
+    boss_juggernaut: "assets/sprites/boss_juggernaut.png",
+    boss_alpha: "assets/sprites/boss_alpha.png",
+    boss_tank: "assets/sprites/boss_tank.png",
+
+    // 3 Scavenge Wrecks
+    wreck_police: "assets/sprites/wreck_police.png",
+    wreck_ambulance: "assets/sprites/wreck_ambulance.png",
+    wreck_military: "assets/sprites/wreck_military.png",
+
+    // 4 Glossy UI Skill Icons
+    skill_scouts: "assets/ui/skill_scouts.png",
+    skill_napalm: "assets/ui/skill_napalm.png",
+    skill_wave: "assets/ui/skill_wave.png",
+    skill_ult: "assets/ui/skill_ult.png",
+  };
+
+  function preload() {
+    if (typeof Image === "undefined") return;
+    Object.keys(MANIFEST).forEach(function (key) {
+      const img = new Image();
+      img.src = MANIFEST[key];
+      images[key] = img;
+    });
+    ready = true;
+  }
+
+  function get(key) {
+    const img = images[key];
+    if (img && img.complete && img.naturalWidth > 0) return img;
+    return null;
+  }
+
+  function towerSpriteKey(defId) {
+    if (!defId) return "tower_watchtower";
+    if (defId === "crossbow_nest") return "tower_crossbow";
+    if (defId === "sniper_nest") return "tower_sniper";
+    if (defId === "riot_wall") return "tower_riot";
+    if (defId === "scav_squad") return "tower_scav";
+    if (defId === "flamethrower") return "tower_flamethrower";
+    if (defId === "acid_lab") return "tower_acid";
+    if (defId === "minigun_nest") return "tower_minigun";
+    if (defId === "pipe_mortar") return "tower_mortar";
+    if (defId === "tesla_coil") return "tower_tesla";
+    if (defId === "decoy_mast") return "tower_decoy";
+    if (defId === "watchtower_2") return "tower_watchtower_2";
+    if (defId === "barricade_2") return "tower_barricade_2";
+    if (defId === "chem_2") return "tower_chem_2";
+    if (defId === "artillery_2") return "tower_artillery_2";
+    if (defId === "traps_2") return "tower_traps_2";
+    if (defId === "watchtower_3") return "tower_watchtower_3";
+    if (defId === "barricade_3") return "tower_barricade_3";
+    if (defId === "chem_3") return "tower_chem_3";
+    if (defId === "artillery_3") return "tower_artillery_3";
+    if (defId === "traps_3") return "tower_traps_3";
+    if (defId.indexOf("watchtower") === 0) return "tower_watchtower";
+    if (defId.indexOf("barricade") === 0) return "tower_barricade";
+    if (defId.indexOf("chem") === 0) return "tower_chem";
+    if (defId.indexOf("artillery") === 0) return "tower_artillery";
+    if (defId.indexOf("traps") === 0) return "tower_traps";
+    return "tower_watchtower";
+  }
+
+  function towerSpritePath(defId) {
+    return MANIFEST[towerSpriteKey(defId)] || MANIFEST.tower_watchtower;
+  }
+
+  function enemyDamageFamily(typeId) {
+    if (typeId === "walker" || typeId === "turned" || typeId === "crawler") return "enemy_walker";
+    if (typeId === "runner") return "enemy_runner";
+    if (typeId === "swat") return "enemy_swat";
+    return null;
+  }
+
+  function enemySpriteKey(typeId, damageStage) {
+    const fam = enemyDamageFamily(typeId);
+    if (fam && damageStage >= 1 && damageStage <= 3) {
+      return fam + "_d" + damageStage;
+    }
+    switch (typeId) {
+      case "runner": return "enemy_runner";
+      case "swat": return "enemy_swat";
+      case "bloater": return "enemy_bloater";
+      case "raider": return "enemy_raider";
+      case "whisperer": return "enemy_whisperer";
+      case "juggernaut": return "boss_juggernaut";
+      case "barn_alpha": return "boss_alpha";
+      case "governor_tank": return "boss_tank";
+      default: return "enemy_walker";
+    }
+  }
+
+  function enemyDeadSpriteKey(typeId) {
+    const fam = enemyDamageFamily(typeId);
+    if (fam) return fam + "_dead";
+    return enemySpriteKey(typeId, 0);
+  }
+
+  function soldierSpriteKey(soldier) {
+    if (!soldier) return "ally_militia";
+    if (soldier.isCompanionDog) return "ally_dog";
+    if (soldier.style === "riot_wall") return "ally_riot";
+    if (soldier.style === "scav_squad") return "ally_scav";
+    if (soldier.style === "barricade_3") return "ally_militia_3";
+    if (soldier.style === "barricade_2") return "ally_militia_2";
+    if (soldier.style === "scout_vet") return "ally_scout_vet";
+    return "ally_militia";
+  }
+
+  DH.ENGINE.Assets = {
+    MANIFEST: MANIFEST,
+    preload: preload,
+    get: get,
+    towerSpriteKey: towerSpriteKey,
+    towerSpritePath: towerSpritePath,
+    soldierSpriteKey: soldierSpriteKey,
+    enemySpriteKey: enemySpriteKey,
+    enemyDeadSpriteKey: enemyDeadSpriteKey,
+    hasDedicatedDeadSprite: function (typeId) { return !!enemyDamageFamily(typeId); },
+    isReady: function () { return ready; },
+  };
+})(window.Deadhold);
