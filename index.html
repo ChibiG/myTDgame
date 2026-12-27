@@ -48,7 +48,7 @@
 
         <!-- Center: Signature Noise Meter + Active Buffs + Boss Bar -->
         <div class="hud-center-stack">
-          <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Laute Waffen füllen den Balken. Bei 100% stürmt eine Bonus-Herde (+50% Schrott)! Ködermast (T4) absorbiert 48% Lärm.">
+          <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Laute Waffen füllen den Balken. Bei 100% stürmt eine Bonus-Herde (+25% Schrott)! Ködermast (T4) absorbiert 52% Lärm.">
             <div class="noise-header">
               <span class="noise-title">🔊 LÄRM-PEGEL</span>
               <span id="noise-status" class="noise-status">LEISE</span>
@@ -83,7 +83,7 @@
           <button id="btn-music" class="ctrl-btn active" title="Ambient-Musik an/aus">🎵</button>
           <button id="btn-mute" class="ctrl-btn" title="Alle Sounds an/aus (M)">🔊</button>
           <button id="btn-help" class="ctrl-btn" title="Überlebens-Handbuch (H)">?</button>
-          <button id="btn-menu" class="ctrl-btn" title="Zurück zum Lager">⛺</button>
+          <button id="btn-menu" class="ctrl-btn" title="Zurück zum Lager (der Kampf wird gespeichert)">⛺</button>
         </div>
       </header>
 
@@ -94,7 +94,7 @@
           <div id="hero-card" class="hero-card" title="Held auswählen (Taste 1). Rechtsklick bewegt den Helden direkt!">
             <button id="btn-hud-hero-up" class="hud-hero-up-btn hidden" title="Helden-Upgrade verfügbar! Im Kampf sofort aufwerten">⚡ +1</button>
             <div class="hero-avatar">
-              <img id="hero-portrait-img" src="assets/portrait_rick.jpg" alt="Held" />
+              <img id="hero-portrait-img" src="assets/portrait_rick.webp" alt="Held" />
               <span id="hero-lvl-badge" class="lvl-badge">1</span>
               <span class="hotkey-tag">1</span>
             </div>
@@ -117,7 +117,7 @@
           <!-- Dynamic Hero Ultimate (Q) -->
           <button id="btn-skill-ultimate" class="skill-btn skill-ult" data-skill="ultimate" title="Helden-Ultimate (Taste Q)">
             <span class="hotkey-tag">Q</span>
-            <img class="skill-art" src="assets/ui/skill_ult.png" alt="Ultimate" />
+            <img class="skill-art" src="assets/ui/skill_ult.webp" alt="Ultimate" />
             <span id="ult-icon" class="hidden">🤠</span>
             <span id="ult-name" class="skill-label-bar">HOLD THE LINE!</span>
             <div class="skill-cd-overlay hidden"></div>
@@ -127,7 +127,7 @@
           <!-- Global Skill 1: Militia Scouts -->
           <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Ruft 2 (mit Werkstatt-Upgrade bis zu 5) temporäre Miliz-Kämpfer per Pickup. Lautlos (0 Lärm)!">
             <span class="hotkey-tag">2</span>
-            <img class="skill-art" src="assets/ui/skill_scouts.png" alt="Späher" />
+            <img class="skill-art" src="assets/ui/skill_scouts.webp" alt="Späher" />
             <span class="skill-label-bar">SPÄHER</span>
             <div class="skill-cd-overlay hidden"></div>
             <span class="skill-cd-text hidden"></span>
@@ -136,7 +136,7 @@
           <!-- Global Skill 2: Napalm Strike -->
           <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Massiver Flächen-Feuerschlag + brennender Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
             <span class="hotkey-tag">3</span>
-            <img class="skill-art" src="assets/ui/skill_napalm.png" alt="Napalm" />
+            <img class="skill-art" src="assets/ui/skill_napalm.webp" alt="Napalm" />
             <span class="skill-label-bar">NAPALM</span>
             <div class="skill-cd-overlay hidden"></div>
             <span class="skill-cd-text hidden"></span>
@@ -145,7 +145,7 @@
           <!-- Next Wave Call Button -->
           <button id="btn-call-wave" class="skill-btn skill-wave-call" title="Nächste Welle sofort rufen (Taste W) – Bonus-Schrott & -30% Cooldowns!">
             <span class="hotkey-tag">W</span>
-            <img class="skill-art" src="assets/ui/skill_wave.png" alt="Welle" />
+            <img class="skill-art" src="assets/ui/skill_wave.webp" alt="Welle" />
             <span id="call-wave-label" class="skill-label-bar">WELLE START</span>
             <span id="call-wave-bonus" class="wave-bonus-pill">BEREIT</span>
           </button>
@@ -188,6 +188,7 @@
             </div>
             <div class="camp-meta-bar">
               <div class="meta-chip">⭐ <strong id="title-stars">0</strong></div>
+              <button id="btn-open-saves" class="camp-tool-btn">💾 SPIELSTAND</button>
               <button id="btn-open-workshop" class="camp-tool-btn">🔧 WERKSTATT</button>
             </div>
           </div>
@@ -221,7 +222,10 @@
             <div class="camp-hints">
               <strong>Rechtsklick:</strong> Held bewegen • <strong>Linksklick:</strong> Bauen &amp; Plündern • <code>1</code> Held <code>Q</code> Ult <code>2</code>/<code>3</code> Skills <code>W</code> Welle <code>Space</code> Pause
             </div>
-            <button id="btn-play-mission" class="primary-btn play-cta">▶ MISSION STARTEN</button>
+            <div class="camp-actions">
+              <button id="btn-resume-mission" class="primary-btn play-cta hidden">⏵ FORTSETZEN</button>
+              <button id="btn-play-mission" class="primary-btn play-cta">▶ MISSION STARTEN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -257,7 +261,7 @@
         <div class="hero-skills-card">
           <div class="hero-skills-header">
             <div class="hero-skills-identity">
-              <img id="hs-portrait" class="hs-portrait" src="assets/portrait_rick.jpg" alt="Held" />
+              <img id="hs-portrait" class="hs-portrait" src="assets/portrait_rick.webp" alt="Held" />
               <div>
                 <h2 id="hs-name">RICK GRIMES – HELDEN-UPGRADES</h2>
                 <p id="hs-sub" class="workshop-sub">Stufe 1 • Jedes Helden-Level bringt +1 Skill-Punkt (jederzeit kostenlos neu verteilbar!)</p>
@@ -280,6 +284,21 @@
         </div>
       </div>
 
+      <!-- SAVE GAME MODAL -->
+      <div id="saves-overlay" class="modal-overlay hidden">
+        <div class="help-card saves-card">
+          <h2>💾 SPIELSTAND</h2>
+          <p>Das Spiel speichert automatisch in diesem Browser, auch mitten im Kampf. Mit einer Sicherungsdatei nimmst du den Stand in einen anderen Browser oder auf einen anderen PC mit.</p>
+          <div class="saves-actions">
+            <button id="btn-save-export" class="secondary-btn">⬇ Sicherung herunterladen</button>
+            <button id="btn-save-import" class="secondary-btn">⬆ Sicherung laden</button>
+            <input id="save-import-file" type="file" accept=".json,application/json" hidden />
+          </div>
+          <p id="saves-status" class="saves-status" role="status"></p>
+          <div class="help-footer"><button id="btn-saves-close" class="primary-btn">Zurück zum Lager</button></div>
+        </div>
+      </div>
+
       <!-- HELP MODAL -->
       <div id="help-overlay" class="modal-overlay hidden">
         <div class="help-card">
@@ -287,11 +306,11 @@
           <div class="help-grid">
             <div class="help-box">
               <h3>🔊 Lärm- &amp; Ködermast-System</h3>
-              <p>Laute Türme (Geschütz, Minigun, .50-Cal, Napalm) füllen den <strong>Lärm-Pegel</strong>. Bei <strong>100 %</strong> stürmt eine Bonus-Herde (+50% Schrott &amp; XP). Der <strong>Lautsprecher-Ködermast (Fallen T4)</strong> absorbiert 48% Lärm angrenzender Türme!</p>
+              <p>Laute Türme (Geschütz, Minigun, .50-Cal, Napalm) füllen den <strong>Lärm-Pegel</strong>. Bei <strong>100 %</strong> stürmt eine Bonus-Herde (+25% Schrott &amp; XP). Der <strong>Lautsprecher-Ködermast (Fallen T4)</strong> absorbiert 52% Lärm angrenzender Türme!</p>
             </div>
             <div class="help-box">
               <h3>🚗 Aktives Plündern (Scavenging)</h3>
-              <p>Klicke auf die glänzenden Wracks, um deinen Helden zum Plündern zu schicken. Bringt massiv Schrott + sofortige Boni (Heilung, Cooldown-Boost oder +25% Feuerrate).</p>
+              <p>Klicke auf die glänzenden Wracks, um deinen Helden zum Plündern zu schicken. Vor Welle 1 löst erst seine Ankunft am Wrack den Alarm aus. Bringt massiv Schrott + sofortige Boni (Heilung, Cooldown-Boost oder +25% Feuerrate).</p>
             </div>
             <div class="help-box">
               <h3>☠️ Gegner-Konter &amp; Infektion</h3>
@@ -343,7 +362,24 @@
   <script defer src="src/engine/audio.js"></script>
   <script defer src="src/engine/assets.js"></script>
   <script defer src="src/engine/state.js"></script>
+  <script defer src="src/engine/mission.js"></script>
+  <script defer src="src/engine/sim/effects.js"></script>
+  <script defer src="src/engine/sim/combat.js"></script>
+  <script defer src="src/engine/sim/noise.js"></script>
+  <script defer src="src/engine/sim/barriers.js"></script>
+  <script defer src="src/engine/sim/waves.js"></script>
+  <script defer src="src/engine/sim/towers.js"></script>
+  <script defer src="src/engine/sim/projectiles.js"></script>
+  <script defer src="src/engine/sim/heroes.js"></script>
+  <script defer src="src/engine/sim/scavenge.js"></script>
+  <script defer src="src/engine/sim/skills.js"></script>
+  <script defer src="src/engine/sim/soldiers.js"></script>
+  <script defer src="src/engine/sim/enemies.js"></script>
   <script defer src="src/engine/simulation.js"></script>
+  <script defer src="src/engine/draw/shared.js"></script>
+  <script defer src="src/engine/draw/world.js"></script>
+  <script defer src="src/engine/draw/units.js"></script>
+  <script defer src="src/engine/draw/effects.js"></script>
   <script defer src="src/engine/renderer.js"></script>
   <script defer src="src/ui/ringMenu.js"></script>
   <script defer src="src/ui/hud.js"></script>

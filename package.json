@@ -2,12 +2,12 @@
   "name": "deadhold-td",
   "version": "1.0.0",
   "description": "Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking Dead* – komplett lokal auf Windows 11 spielbar.",
-  "main": "index.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tests/sim.test.js",
+    "start": "node scripts/serve.js"
   },
   "keywords": [],
   "author": "",
@@ -15,5 +15,6 @@
   "type": "commonjs",
   "devDependencies": {
     "sharp": "^0.35.6"
-  }
+  },
+  "private": true
 }

@@ -579,6 +579,8 @@
     },
     isMuted: function () { return muted; },
     isMusicMuted: function () { return musicMuted; },
+    /** Applies stored settings before the audio context exists. */
+    setMuted: function (sound, music) { muted = !!sound; musicMuted = !!music; },
     toggleMute: function () {
       muted = !muted;
       if (masterGain && ctx) masterGain.gain.setTargetAtTime(muted ? 0 : 0.94, ctx.currentTime, 0.03);

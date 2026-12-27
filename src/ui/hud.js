@@ -20,7 +20,8 @@
       "inspector-panel", "insp-title", "insp-badge", "insp-stats", "insp-desc",
       "debug-bar", "mode-indicator", "mode-indicator-text", "alert-banner",
       "title-overlay", "title-stars", "campaign-map-list", "difficulty-grid", "hero-select-grid", "hero-select-summary",
-      "btn-play-mission", "btn-open-workshop", "btn-open-hero-skills",
+      "btn-play-mission", "btn-resume-mission", "btn-open-saves", "saves-overlay", "saves-status",
+      "btn-save-export", "btn-save-import", "save-import-file", "btn-saves-close", "btn-open-workshop", "btn-open-hero-skills",
       "workshop-overlay", "ws-stars-avail", "workshop-grid",
       "btn-ws-reset", "btn-ws-reset-save", "btn-ws-close",
       "hero-skills-overlay", "hs-portrait", "hs-name", "hs-sub", "hs-pts-avail", "hero-skills-grid",
@@ -53,8 +54,22 @@
       const s = callbacks.getSave();
       let lid = s.selectedLevel || "level_1";
       if (!DH.ENGINE.State.isLevelUnlocked(s, lid)) lid = "level_1";
+      if (DH.ENGINE.Mission.load() && !window.confirm("Es gibt eine angefangene Mission. Neu starten und sie verwerfen?")) return;
       callbacks.startGame(lid, s.selectedHero || "rick", s.selectedDifficulty || "normal");
     });
+    els["btn-resume-mission"].addEventListener("click", function () {
+      DH.ENGINE.Audio.unlock();
+      DH.ENGINE.Audio.play("click");
+      callbacks.resumeMission();
+    });
+    els["btn-open-saves"].addEventListener("click", function () {
+      els["saves-status"].textContent = "";
+      els["saves-overlay"].classList.remove("hidden");
+    });
+    els["btn-saves-close"].addEventListener("click", function () { els["saves-overlay"].classList.add("hidden"); });
+    els["btn-save-export"].addEventListener("click", exportSave);
+    els["btn-save-import"].addEventListener("click", function () { els["save-import-file"].click(); });
+    els["save-import-file"].addEventListener("change", importSave);
     els["btn-open-workshop"].addEventListener("click", function () {
       DH.ENGINE.Audio.unlock();
       DH.ENGINE.Audio.play("click");
@@ -74,7 +89,7 @@
         DH.ENGINE.Audio.play("click");
         heroSkillsOpenedFromBattle = true;
         activeHeroSkillsId = callbacks.getActiveHeroId ? callbacks.getActiveHeroId() : null;
-        callbacks.setPaused(true);
+        pauseForOverlay();
         openHeroSkills(callbacks.getSave(), activeHeroSkillsId);
       });
     }
@@ -119,22 +134,19 @@
     if (els["btn-music"]) {
       els["btn-music"].addEventListener("click", function () {
         DH.ENGINE.Audio.unlock();
-        const mm = DH.ENGINE.Audio.toggleMusic();
-        els["btn-music"].classList.toggle("active", !mm);
-        els["btn-music"].textContent = mm ? "🔇🎵" : "🎵";
+        DH.ENGINE.Audio.toggleMusic();
+        callbacks.audioChanged();
       });
     }
     els["btn-mute"].addEventListener("click", function () {
-      const m = DH.ENGINE.Audio.toggleMute();
-      els["btn-mute"].textContent = m ? "🔇" : "🔊";
+      DH.ENGINE.Audio.toggleMute();
+      callbacks.audioChanged();
     });
     els["btn-help"].addEventListener("click", function () {
-      callbacks.setPaused(true);
-      els["help-overlay"].classList.remove("hidden");
+      toggleHelp();
     });
     els["btn-help-close"].addEventListener("click", function () {
-      els["help-overlay"].classList.add("hidden");
-      callbacks.setPaused(false);
+      toggleHelp();
     });
     els["btn-menu"].addEventListener("click", function () { callbacks.returnToTitle(); });
 
@@ -177,7 +189,67 @@
     refreshCampScreen(save);
   }
 
+  let pausedBeforeOverlay = false;
+
+  function pauseForOverlay() {
+    pausedBeforeOverlay = callbacks.isPaused();
+    callbacks.setPaused(true);
+  }
+
+  // A battle that was already paused stays paused
+  function resumeAfterOverlay() { callbacks.setPaused(pausedBeforeOverlay); }
+
+  function isVisible(id) { return !!els[id] && !els[id].classList.contains("hidden"); }
+
+  function toggleHelp() {
+    const opening = !isVisible("help-overlay");
+    els["help-overlay"].classList.toggle("hidden", !opening);
+    if (opening) pauseForOverlay();
+    else resumeAfterOverlay();
+  }
+
+  function syncAudioButtons() {
+    const mm = DH.ENGINE.Audio.isMusicMuted();
+    els["btn-music"].classList.toggle("active", !mm);
+    els["btn-music"].textContent = mm ? "🔇🎵" : "🎵";
+    els["btn-mute"].textContent = DH.ENGINE.Audio.isMuted() ? "🔇" : "🔊";
+  }
+
+  function exportSave() {
+    const data = { game: "deadhold", save: callbacks.getSave(), mission: DH.ENGINE.Mission.load() };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "deadhold-spielstand-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    els["saves-status"].textContent = "✓ Sicherung liegt in deinem Download-Ordner.";
+  }
+
+  function importSave() {
+    const file = els["save-import-file"].files[0];
+    els["save-import-file"].value = "";
+    if (!file) return;
+    file.text().then(function (text) {
+      const data = JSON.parse(text);
+      if (!data || data.game !== "deadhold") throw new Error("Kein Deadhold-Spielstand");
+      const save = DH.ENGINE.State.normalizeSave(data.save);
+      if (!window.confirm("Aktuellen Spielstand durch die Sicherung ersetzen?")) return;
+      callbacks.importSave(save, data.mission);
+      refreshCampScreen(callbacks.getSave());
+      els["saves-status"].textContent = "✓ Spielstand geladen.";
+    }).catch(function () {
+      els["saves-status"].textContent = "✗ Diese Datei ist kein gültiger Deadhold-Spielstand.";
+    });
+  }
+
   function refreshCampScreen(save) {
+    const mission = DH.ENGINE.Mission.load();
+    els["btn-resume-mission"].classList.toggle("hidden", !mission);
+    if (mission) {
+      els["btn-resume-mission"].textContent = "⏵ FORTSETZEN: " +
+        DH.DATA.LEVELS[mission.levelId].name.split("–")[0].trim().toUpperCase() + ", WELLE " + mission.state.waveIndex;
+    }
     const availStars = DH.ENGINE.State.getAvailableStars(save);
     els["title-stars"].textContent = save.starsEarned + " Sterne (" + availStars + " frei)";
 
@@ -187,7 +259,7 @@
       save.selectedLevel = selLid;
     }
     const selLvl = DH.DATA.LEVELS[selLid] || DH.DATA.LEVELS.level_1;
-    const bgPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[selLvl.mapImage]) || "assets/maps/map_highway.jpg";
+    const bgPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[selLvl.mapImage]) || "assets/maps/map_highway.webp";
     if (els["title-overlay"]) {
       els["title-overlay"].style.backgroundImage =
         'radial-gradient(ellipse at center, rgba(16, 13, 10, 0.42) 0%, rgba(8, 7, 5, 0.88) 100%), url("' + bgPath + '")';
@@ -208,7 +280,7 @@
       const apoc = !!(save.apocCompleted && save.apocCompleted[lid]);
       const best = (save.bestWaves && save.bestWaves[lid]) || 0;
       const selected = unlocked && selLid === lid;
-      const thumbPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[lvl.mapImage]) || "assets/maps/map_highway.jpg";
+      const thumbPath = (DH.ENGINE.Assets && DH.ENGINE.Assets.MANIFEST[lvl.mapImage]) || "assets/maps/map_highway.webp";
 
       const card = document.createElement("button");
       card.className = "map-card" + (selected ? " selected" : "") + (unlocked ? "" : " locked");
@@ -243,8 +315,8 @@
     const diffShort = {
       easy: { label: "Leicht", stat: "24🛡️ -22% HP" },
       normal: { label: "Normal", stat: "18🛡️ Knackig" },
-      veteran: { label: "Veteran", stat: "12🛡️ +1⭐" },
-      apocalypse: { label: "Apokalypse", stat: "8🛡️ +2⭐" },
+      veteran: { label: "Veteran", stat: "12🛡️ +2⭐" },
+      apocalypse: { label: "Apokalypse", stat: "8🛡️ +5⭐" },
     };
     DH.DATA.DIFFICULTY_ORDER.forEach(function (did) {
       const d = DH.DATA.DIFFICULTIES[did];
@@ -306,8 +378,8 @@
 
     const derived = DH.ENGINE.State.computeHeroDerivedStats(curHero, curLvlNum, curSk, mods);
     const statHp = derived.maxHp;
-    const meleeMult = 1 + (curSk.rick_blade || 0) * 0.30 + (curSk.mich_blade || 0) * 0.28 + (curSk.neg_bat || 0) * 0.30;
-    const rangedMult = 1 + (curSk.rick_gun || 0) * 0.25 + (curSk.daryl_bow || 0) * 0.25;
+    const meleeMult = 1 + DH.DATA.heroSkillBonus(curHero, curSk, "meleeDamage");
+    const rangedMult = 1 + DH.DATA.heroSkillBonus(curHero, curSk, "rangedDamage");
     const statMelee = Math.round((curHero.meleeDamage + (curLvlNum - 1) * curHero.meleeDmgPerLevel) * meleeMult);
     const statRanged = curHero.hasRanged ? Math.round((curHero.rangedDamage + (curLvlNum - 1) * curHero.rangedDmgPerLevel) * rangedMult) : null;
     const statArmor = Math.round(derived.armor * 100);
@@ -410,7 +482,7 @@
     heroSkillsOpenedFromBattle = false;
     activeHeroSkillsId = null;
     if (wasBattle) {
-      callbacks.setPaused(false);
+      resumeAfterOverlay();
     } else {
       refreshCampScreen(callbacks.getSave());
     }
@@ -624,7 +696,7 @@
       }
     }
 
-    const ultMax = Math.max(10, (h.cfg.ultimateCooldown - ((h.skills && h.skills.mich_ult) || 0) * 6) * state.mods.heroUltCdMult);
+    const ultMax = Math.max(10, (h.cfg.ultimateCooldown - DH.DATA.heroSkillBonus(h.cfg, h.skills, "ultimateCooldown")) * state.mods.heroUltCdMult);
     const napalmMax = Math.max(18, (DH.DATA.GLOBAL_SKILLS.napalm.cooldown - (state.mods.napalmCooldownReduction || 0)) * state.mods.napalmCooldownMult);
     updateSkillButton(els["btn-skill-ultimate"], h.alive ? h.ultimateCooldown : h.respawnTimer, ultMax, false);
     updateSkillButton(els["btn-skill-scouts"], state.skillCooldowns.scouts, DH.DATA.GLOBAL_SKILLS.scouts.cooldown, state.mode === "skill_scouts");
@@ -693,8 +765,8 @@
       const h = state.hero;
       const cfg = h.cfg;
       const sk = h.skills || {};
-      const meleeMult = 1 + (sk.rick_blade || 0) * 0.30 + (sk.mich_blade || 0) * 0.28 + (sk.neg_bat || 0) * 0.30;
-      const rangedMult = 1 + (sk.rick_gun || 0) * 0.25 + (sk.daryl_bow || 0) * 0.25;
+      const meleeMult = 1 + DH.DATA.heroSkillBonus(cfg, sk, "meleeDamage");
+      const rangedMult = 1 + DH.DATA.heroSkillBonus(cfg, sk, "rangedDamage");
       const meleeLbl = cfg.meleeWeaponName ? cfg.meleeWeaponName.split("-").pop() : "Nahkampf";
       const rangedLbl = cfg.rangedWeaponName || "Fernkampf";
       const stanceBadge = h.combatStance === "melee" ? "🔪 " + meleeLbl : "🎯 " + rangedLbl;
@@ -729,6 +801,7 @@
   }
 
   function showEndScreen(state) {
+    DH.ENGINE.Mission.clear();
     const save = callbacks.getSave();
     const lid = state.levelId;
     const won = state.outcome === "victory";
@@ -750,11 +823,11 @@
       }
       if ((state.difficulty === "veteran" || state.difficulty === "apocalypse") && !save.hardCompleted[lid]) {
         save.hardCompleted[lid] = true;
-        newStarsAdded += 1;
+        newStarsAdded += DH.DATA.DIFFICULTIES.veteran.bonusStars;
       }
       if (state.difficulty === "apocalypse" && !save.apocCompleted[lid]) {
         save.apocCompleted[lid] = true;
-        newStarsAdded += 1;
+        newStarsAdded += DH.DATA.DIFFICULTIES.apocalypse.bonusStars;
       }
       save.starsEarned += newStarsAdded;
     } else if (state.waveIndex >= 5 && save.starsEarned === 0) {
@@ -808,6 +881,10 @@
     closeHeroSkills: closeHeroSkills,
     sync: sync,
     toggleDebugBar: toggleDebugBar,
+    toggleHelp: toggleHelp,
+    isHelpOpen: function () { return isVisible("help-overlay"); },
+    isHeroSkillsOpen: function () { return isVisible("hero-skills-overlay"); },
+    syncAudioButtons: syncAudioButtons,
   };
   DH.UI.showAlert = showAlert;
   DH.UI.showEndScreen = showEndScreen;

@@ -121,10 +121,15 @@ window.Deadhold = window.Deadhold || {
     return best;
   };
 
-  U.nextId = (function () {
-    let id = 1;
-    return function () {
-      return id++;
-    };
-  })();
+  let lastId = 0;
+
+  U.nextId = function () {
+    lastId += 1;
+    return lastId;
+  };
+
+  /** Makes sure new ids never collide with ids from a restored mission. */
+  U.reserveIds = function (upTo) {
+    lastId = Math.max(lastId, Number(upTo) || 0);
+  };
 })(window.Deadhold);

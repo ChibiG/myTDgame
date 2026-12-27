@@ -301,7 +301,7 @@ html, body {
   background-repeat: no-repeat;
   background-image:
     radial-gradient(ellipse at center, rgba(16, 13, 10, 0.42) 0%, rgba(8, 7, 5, 0.88) 100%),
-    url("assets/maps/map_highway.jpg");
+    url("assets/maps/map_highway.webp");
   transition: background-image 0.25s ease;
 }
 
@@ -839,6 +839,10 @@ html, body {
 .workshop-footer-right { display: flex; gap: 10px; }
 
 .help-card { width: min(760px, 94%); padding: 22px 26px; }
+.saves-card { width: min(560px, 94%); font-size: 14px; line-height: 1.5; }
+.saves-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.saves-status { min-height: 1.5em; margin: 6px 0; color: #ffd054; }
+.camp-actions { display: flex; gap: 10px; flex-shrink: 0; }
 .help-card h2 { margin: 0 0 14px; color: #f6e3b4; }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
 .help-box { padding: 12px; background: rgba(0, 0, 0, 0.28); border: 1px solid #3c473a; border-radius: 9px; }

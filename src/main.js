@@ -27,19 +27,50 @@
     };
   }
 
-  function startGame(levelId, heroId, difficulty) {
-    save = DH.ENGINE.State.loadSave();
-    state = DH.ENGINE.State.createGameState(levelId || "level_1", heroId || "rick", difficulty || "normal", save);
+  const AUTOSAVE_SECONDS = 5;
+  let autosaveTimer = 0;
+  let saveWarningShown = false;
+
+  function saveMission() {
+    if (!state || state.screen !== "playing") return;
+    const stored = DH.ENGINE.Mission.store(state, save);
+    if (!stored && state.waveIndex > 0 && !saveWarningShown) {
+      saveWarningShown = true;
+      DH.UI.showAlert("⚠️ Der Browser erlaubt kein Speichern. Der Fortschritt geht beim Schließen verloren!", "horde", 6);
+    }
+  }
+
+  function enterBattle(newState) {
+    state = newState;
     state._saveRef = save;
-    DH.ENGINE.Renderer.invalidateCache();
+    autosaveTimer = 0;
     DH.UI.RingMenu.close(state);
     DH.UI.HUD.showGameplayHUD(state);
     DH.UI.HUD.sync(state);
+  }
+
+  function resumeMission() {
+    save = DH.ENGINE.State.loadSave();
+    const restored = DH.ENGINE.Mission.restore(DH.ENGINE.Mission.load(), save);
+    if (!restored) {
+      DH.ENGINE.Mission.clear();
+      DH.UI.HUD.showTitle(save);
+      return;
+    }
+    enterBattle(restored);
+    DH.UI.showAlert("⏸ Mission geladen. Leertaste drücken zum Weiterkämpfen!", "info", 5);
+  }
+
+  function startGame(levelId, heroId, difficulty) {
+    save = DH.ENGINE.State.loadSave();
+    DH.ENGINE.Mission.clear();
+    enterBattle(DH.ENGINE.State.createGameState(levelId || "level_1", heroId || "rick", difficulty || "normal", save));
     DH.UI.showAlert(state.level.name + " – Baue Türme & drücke W für Welle 1!", "info", 3.6);
   }
 
   function returnToTitle() {
     if (state) {
+      saveMission();
       DH.UI.RingMenu.close(state);
       state.screen = "title";
       state.paused = true;
@@ -173,13 +204,21 @@
     if (!state || state.screen !== "playing") return;
     const key = ev.key.toLowerCase();
 
+    // Open windows get the keyboard first, so nothing happens unseen behind them
+    if (DH.UI.HUD.isHelpOpen()) {
+      if (key === "h" || key === "escape") DH.UI.HUD.toggleHelp();
+      if (ev.code === "Space" || key === "tab") ev.preventDefault();
+      return;
+    }
+    if (DH.UI.HUD.isHeroSkillsOpen()) {
+      if (key === "escape") DH.UI.HUD.closeHeroSkills();
+      if (ev.code === "Space") ev.preventDefault();
+      return;
+    }
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return; // leave browser shortcuts such as Ctrl+W alone
+
     if (ev.key === "F1") { ev.preventDefault(); DH.UI.HUD.toggleDebugBar(); return; }
     if (key === "escape") {
-      const hsModal = document.getElementById("hero-skills-overlay");
-      if (hsModal && !hsModal.classList.contains("hidden")) {
-        DH.UI.HUD.closeHeroSkills();
-        return;
-      }
       state.mode = null; state.modeTowerId = null; DH.UI.RingMenu.close(state); state.selection = null; return;
     }
     if (ev.code === "Space") { ev.preventDefault(); state.paused = !state.paused; return; }
@@ -205,17 +244,18 @@
         DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
       }
     } else if (key === "m") {
-      const m = DH.ENGINE.Audio.toggleMute();
-      const btn = document.getElementById("btn-mute");
-      if (btn) btn.textContent = m ? "🔇" : "🔊";
+      DH.ENGINE.Audio.toggleMute();
+      audioChanged();
     } else if (key === "h") {
-      const help = document.getElementById("help-overlay");
-      if (help) {
-        const opening = help.classList.contains("hidden");
-        help.classList.toggle("hidden");
-        state.paused = opening;
-      }
+      DH.UI.HUD.toggleHelp();
     }
+  }
+
+  function audioChanged() {
+    save.muted = DH.ENGINE.Audio.isMuted();
+    save.musicMuted = DH.ENGINE.Audio.isMusicMuted();
+    DH.ENGINE.State.writeSave(save);
+    DH.UI.HUD.syncAudioButtons();
   }
 
   function frame(ts) {
@@ -226,6 +266,11 @@
       DH.ENGINE.Sim.update(state, dt);
       DH.ENGINE.Renderer.render(ctx, state);
       DH.UI.HUD.sync(state);
+      autosaveTimer += dt;
+      if (autosaveTimer >= AUTOSAVE_SECONDS) {
+        autosaveTimer = 0;
+        saveMission();
+      }
       if (DH.ENGINE.Audio.updateAmbient) DH.ENGINE.Audio.updateAmbient(state);
     }
     window.requestAnimationFrame(frame);
@@ -238,6 +283,7 @@
     window.addEventListener("resize", resizeCanvas);
     DH.ENGINE.Assets.preload();
     save = DH.ENGINE.State.loadSave();
+    DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
 
     state = DH.ENGINE.State.createGameState(save.selectedLevel || "level_1", save.selectedHero || "rick", "normal", save);
     state.screen = "title";
@@ -251,12 +297,22 @@
           startGame(state ? state.levelId : "level_1", state ? state.heroId : "rick", state ? state.difficulty : "normal");
         },
         returnToTitle: returnToTitle,
+        resumeMission: resumeMission,
+        audioChanged: audioChanged,
+        isPaused: function () { return !!(state && state.paused); },
+        importSave: function (imported, mission) {
+          save = imported;
+          DH.ENGINE.State.writeSave(save);
+          DH.ENGINE.Mission.importSnapshot(mission);
+          DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
+          DH.UI.HUD.syncAudioButtons();
+        },
         getSave: function () { return save; },
         getActiveHeroId: function () { return state ? state.heroId : (save && save.selectedHero) || "rick"; },
         onHeroSkillsChanged: function () {
           if (state && state.screen === "playing") DH.ENGINE.State.syncHeroLiveStats(state, save);
         },
-        resetSave: function () { save = DH.ENGINE.State.resetSave(); },
+        resetSave: function () { DH.ENGINE.Mission.clear(); save = DH.ENGINE.State.resetSave(); audioChanged(); },
         toggleSpeed: function () { if (state) state.speed = state.speed === 1 ? 2 : 1; },
         togglePause: function () { if (state) state.paused = !state.paused; },
         setPaused: function (val) { if (state) state.paused = !!val; },
@@ -294,6 +350,10 @@
       },
       save
     );
+
+    DH.UI.HUD.syncAudioButtons();
+    window.addEventListener("pagehide", saveMission);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) saveMission(); });
 
     canvas.addEventListener("click", function (ev) { const pt = canvasCoords(ev); handleLeftClick(pt.x, pt.y); });
     canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); const pt = canvasCoords(ev); handleRightClick(pt.x, pt.y); });
