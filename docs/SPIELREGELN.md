@@ -20,7 +20,7 @@ Jede Staffel bekommt 3 Karten. Sie sind in der Reihenfolge der Serie durchnummer
 
 | Teil | Staffeln | Karten | Endgegner |
 |---|---|---|---|
-| **Hauptspiel** | 1–4 | 12 | Gareth in Terminus |
+| **Hauptspiel** | 1–4 | 12 | Der Weichensteller in Endstation |
 | DLC 1 | 5–6 | 6 | Negans Vorhut |
 | DLC 2 | 7–8 | 6 | Negan |
 | DLC 3 | 9–10 | 6 | Beta |
@@ -72,21 +72,18 @@ Im Vorbild gibt es im ersten Level nur Stufe 1, im zweiten Stufe 2 und erst im v
 | 11–12 | alles frei, keine neuen Türme |
 
 - Die Grenze gilt pro Karte. Auch wer Karte 1 später noch einmal spielt, baut dort nur Stufe 1.
-- **Übergang, solange es nur drei Karten gibt:** Highway 85 bis Stufe 2, Hershels Farm bis Stufe 3, Gefängnishof bis Stufe 4. Im Code ist das der Wert `maxTowerTier` am Level.
 
 ### Helden
 
 - Ein Held pro Level, Stufe 1 bis 10.
 - Ein Held erreicht Stufe 10 frühestens gegen Ende von Staffel 4.
 - Freischaltung: Rick ab Karte 1, Daryl ab Karte 3, Michonne ab Karte 7, Negan nach dem Sieg über das Hauptspiel.
-- **Übergang:** Bis alle 12 Karten da sind, bleiben alle vier Helden von Anfang an spielbar.
 
 ### Werkstatt und Sterne
 
 - Das Hauptspiel bringt höchstens 36 Sterne, 3 pro Karte.
 - Der volle Ausbau der Werkstatt kostet 36 Sterne. Er ist also die Belohnung für 3 Sterne auf jeder Karte.
 - Veteran und Apokalypse geben im fertigen Hauptspiel Medaillen statt zusätzlicher Sterne. So macht der schwere Modus nicht stärker.
-- **Übergang:** Drei Karten bringen mit den Bonus-Sternen für Veteran und Apokalypse höchstens 24. Der volle Ausbau geht also erst mit weiteren Leveln.
 
 ## 5. Machtgrenzen
 
@@ -126,7 +123,13 @@ Diese Grenzen gelten auf „Normal“. „Schwerer Gegner“ meint den SWAT-Bei�
 
 ## 6. Levelplan Hauptspiel
 
-Fett markiert sind die drei Karten, die es schon gibt.
+Alle 12 Karten sind in [PR 4](https://github.com/ChibiG/myTDgame/pull/4) gebaut. Fett markiert sind die drei ursprünglichen Karten. Die neu gebauten Orte und Figuren haben im Spiel eigene Namen. Welches Ereignis der Serie Pate steht, zeigt diese Liste:
+
+- **Karte 3:** das CDC
+- **Karte 5:** Randalls Bande mit Dave und Tony
+- **Karte 8 und 9:** Woodbury, Merle und der Governor zu Fuß
+- **Karte 10:** der Supermarkt Big Spot
+- **Karte 12:** Terminus und Gareth
 
 ### Staffel 1: Atlanta
 
@@ -134,39 +137,33 @@ Fett markiert sind die drei Karten, die es schon gibt.
 |---|---|---|---|---|---|
 | 1 | Atlanta, Innenstadt: Rick sitzt in der Falle | Der Panzer kann einmal feuern | Miniboss: Panzer-Soldat | Wachturm, Barrikade, Späher | Beißer, Krabbler |
 | 2 | Lager am Steinbruch: Überfall auf die Zelte | Nacht, wenig Sicht außerhalb des Lagers | Miniboss: Lager-Koloss | Turmstufe 2, Schrott-Geschütz | Läufer |
-| 3 | Seuchenzentrum CDC: die Selbstzerstörung | Countdown in der letzten Welle | **Boss: Juggernaut** | Chemie-Posten, Daryl | SWAT-Beißer |
+| 3 | Seuchenzentrum: die Selbstzerstörung | Countdown in der letzten Welle | **Boss: Juggernaut** | Chemie-Posten, Daryl | SWAT-Beißer |
 
 ### Staffel 2: Hershels Farm
 
 | Nr. | Karte und Ereignis | Besonderheit | Boss oder Miniboss | Neu für den Spieler | Neue Gegner |
 |---|---|---|---|---|---|
 | 4 | **Highway 85**: die Herde auf der Autobahn | Bei wenig Lärm zieht ein Teil der Herde vorbei | Miniboss: Trucker | Turmstufe 3, Fallen-Station | Aufgeblähter |
-| 5 | Kleinstadt mit Bar: Randalls Bande | Schützen gehen in Deckung | Miniboss: Dave und Tony | Napalm | Plünderer |
+| 5 | Kleinstadt, Rosies Bar: bewaffnete Plünderer | Schützen gehen in Deckung | Miniboss: Rolf und Kalle Voss | Napalm | Plünderer |
 | 6 | **Hershels Farm**: die Scheune und der Untergang der Farm | Das Scheunentor geht mitten im Level auf | Miniboss: Brunnen-Beißer, **Boss: Scheunen-Alpha** | Armbrust-Nest, .50-Cal | keine |
 
-### Staffel 3: Gefängnis und Woodbury
+### Staffel 3: Gefängnis und Eichenwall
 
 | Nr. | Karte und Ereignis | Besonderheit | Boss oder Miniboss | Neu für den Spieler | Neue Gegner |
 |---|---|---|---|---|---|
 | 7 | Zellenblock: das Gefängnis erobern | Zellentüren öffnen neue Wege | Miniboss: Riot-Wärter | Riot-Schildwall, Plünderer-Trupp, Michonne | Häftling |
-| 8 | Woodbury: Kampf in der Arena | Arena in der Mitte, Angriffe von mehreren Seiten | Miniboss: Arena-Beißer | Flammenwerfer, Säure-Labor | Woodbury-Schütze |
-| 9 | Woodbury greift an | Sirenen locken Beißer an | Miniboss: Merle, **Boss: der Governor zu Fuß** | Generator-Schocker, Ködermast | keine |
+| 8 | Eichenwall: Kampf in der Arena | Arena in der Mitte, Angriffe von mehreren Seiten | Miniboss: Arena-Beißer | Flammenwerfer, Säure-Labor | Wall-Schütze |
+| 9 | Sturm auf das Außenfeld: Eichenwall greift an | Sirenen locken Beißer an | Miniboss: Die Klinge, **Boss: Oberst Harrow** | Generator-Schocker, Ködermast | keine |
 
 ### Staffel 4: Der Fall des Gefängnisses
 
 | Nr. | Karte und Ereignis | Besonderheit | Boss oder Miniboss | Neu für den Spieler | Neue Gegner |
 |---|---|---|---|---|---|
-| 10 | Supermarkt Big Spot: das Dach bricht ein | Beißer fallen durch das Dach | Miniboss: Dachstürzer | Minigun-Nest, Rohrbomben-Mörser | keine |
-| 11 | **Gefängnishof**: der letzte Angriff des Governors | Der Panzer reißt den Zaun ein | **Boss: der Governor im Panzer** | nichts | Grippe-Beißer |
-| 12 | Terminus: die Falle | Lautsprecher und Scharfschützen auf den Dächern | **Boss: Gareth** | nichts, danach Negan als Held | Terminus-Jäger |
+| 10 | Supermarkt Mega-Kauf: das Dach bricht ein | Beißer fallen durch das Dach | Miniboss: Dachstürzer | Minigun-Nest, Rohrbomben-Mörser | keine |
+| 11 | **Gefängnishof**: der letzte Angriff des Governors | Der Panzer reißt den Zaun ein | Miniboss: Riot-Wärter, **Boss: der Governor im Panzer** | nichts | Grippe-Beißer |
+| 12 | Endstation, Güterbahnhof: die Falle | Lautsprecher und Scharfschützen auf den Dächern | **Boss: Der Weichensteller** | nichts, danach Negan als Held | Gleisjäger |
 
 Beide Spezialisierungen einer Turmart zählen als **eine** Neuerung, weil der Spieler zwischen ihnen wählt.
-
-**Damit die vorhandenen Karten in den Plan passen:**
-- Der Juggernaut wandert von Highway 85 ins Seuchenzentrum. Highway 85 bekommt dafür den Trucker als Miniboss.
-- „Savior-Plünderer“ heißen im Hauptspiel nur „Plünderer“. Die Saviors kommen ab Staffel 6.
-- Flüsterer verschwinden von Farm und Gefängnishof. Sie kommen erst ab Staffel 9.
-- Die „Alexandria-Werkstatt“ heißt im Hauptspiel nur „Werkstatt“.
 
 ## 7. DLCs
 
@@ -226,7 +223,7 @@ Neu: Türme aus Hauptspiel und DLCs frei mischen. Kein neuer Held, großes Final
 ## 8. Reihenfolge beim Bauen
 
 1. Regeln und Balance auf den drei vorhandenen Karten zum Laufen bringen.
-2. Die neun neuen Karten für Staffel 1 bis 4 bauen.
+2. Die neun neuen Karten für Staffel 1 bis 4 bauen (PR 4).
 3. Jede Staffel nach dem Bau spielen und nachbessern.
 4. Hauptspiel als Ganzes durchspielen und nachbessern.
 5. Erst dann DLC 1.
