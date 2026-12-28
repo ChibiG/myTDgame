@@ -99,6 +99,13 @@
       U.dist(x, y, bp.x, bp.y) <= 34;
   }
 
+  // An open bag: the only sign that something can be searched
+  const LOOT_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><g stroke="#17100a" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M9 13C3 20 3 32 9 34h18c6-2 6-14 0-21z" fill="#b98a4a"/><path d="M7 9c3-3 19-3 22 0l-3 6H10z" fill="#8a6030"/>' +
+    '<ellipse cx="18" cy="9" rx="9" ry="3" fill="#2c1f12"/><path d="M13 9l2-6 4 2 3-3 2 7z" fill="#cfd3d1"/>' +
+    '<circle cx="18" cy="24" r="4.6" fill="#ffd447"/></g></svg>') + '") 18 16, pointer';
+
   let beaconTooltip = false;
 
   function updateBeaconTooltip(over) {
@@ -120,6 +127,16 @@
     if (!DH.ENGINE.Sim.commandHeroUse(state, x, y)) return false;
     DH.UI.RingMenu.close(state);
     state.selection = { type: "hero", id: state.hero.id };
+    return true;
+  }
+
+  /** Wrecks and hideouts: a click sends the hero there to search. */
+  function searchAt(x, y) {
+    const spot = DH.ENGINE.Sim.lootSpotAt(state, x, y);
+    if (!spot) return false;
+    DH.UI.RingMenu.close(state);
+    state.selection = { type: "hero", id: state.hero.id };
+    DH.ENGINE.Sim.commandHeroScavenge(state, spot.id);
     return true;
   }
 
@@ -149,15 +166,7 @@
       return;
     }
 
-    for (let s = 0; s < state.scavengeSpots.length; s++) {
-      const spot = state.scavengeSpots[s];
-      if (!spot.looted && U.dist(x, y, spot.x, spot.y) <= 36) {
-        DH.UI.RingMenu.close(state);
-        state.selection = { type: "hero", id: state.hero.id };
-        DH.ENGINE.Sim.commandHeroScavenge(state, spot.id);
-        return;
-      }
-    }
+    if (searchAt(x, y)) return;
 
     if (useMapObject(x, y)) return;
 
@@ -213,14 +222,7 @@
     if (state.mode) { state.mode = null; state.modeTowerId = null; return; }
     if (DH.UI.RingMenu.isOpen()) { DH.UI.RingMenu.close(state); return; }
 
-    for (let s = 0; s < state.scavengeSpots.length; s++) {
-      const spot = state.scavengeSpots[s];
-      if (!spot.looted && U.dist(x, y, spot.x, spot.y) <= 36) {
-        state.selection = { type: "hero", id: state.hero.id };
-        DH.ENGINE.Sim.commandHeroScavenge(state, spot.id);
-        return;
-      }
-    }
+    if (searchAt(x, y)) return;
     if (useMapObject(x, y)) return;
     state.selection = { type: "hero", id: state.hero.id };
     DH.ENGINE.Sim.commandHeroMove(state, x, y);
@@ -245,10 +247,10 @@
     if (!overInteractive) {
       overInteractive =
         state.towers.some(function (t) { return U.dist(x, y, t.x, t.y - 6) <= 32; }) ||
-        state.scavengeSpots.some(function (s) { return !s.looted && U.dist(x, y, s.x, s.y) <= 36; }) ||
         !!DH.ENGINE.Sim.usableAt(state, x, y);
     }
-    canvas.style.cursor = state.mode ? "crosshair" : overInteractive ? "pointer" : "default";
+    const overLoot = !hoverPad && !overBeacon && DH.ENGINE.Sim.lootSpotAt(state, x, y);
+    canvas.style.cursor = state.mode ? "crosshair" : overLoot ? LOOT_CURSOR : overInteractive ? "pointer" : "default";
   }
 
   function handleKeyDown(ev) {

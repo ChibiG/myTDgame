@@ -50,7 +50,7 @@ Jede Staffel bekommt 3 Karten. Sie sind in der Reihenfolge der Serie durchnummer
 - **Minibosse:** Jede Karte ohne großen Boss hat einen Miniboss. Er hat etwa ein Drittel des Lebens eines Bosses und genau eine besondere Fähigkeit.
 - **Besonderheit:** Jede Karte hat ein eigenes Ereignis aus der Serie, das den Kampf verändert.
 - **Schrott:** reicht nie für alle Bauplätze auf Höchststufe. Der Spieler muss sich entscheiden.
-- **Plündern:** ist ein Risiko mit Belohnung und nie nötig, um zu gewinnen. Vor Welle 1 startet der Alarm erst, wenn der Held am Wrack steht.
+- **Plündern:** ist ein Risiko mit Belohnung und nie nötig, um zu gewinnen. Vor Welle 1 startet der Alarm erst, wenn der Held am Wrack steht. Nichts auf der Karte ist markiert, nur der Mauszeiger wird zum Beutel. Jede Karte hat drei Vorräte, zwei unauffällige Verstecke (manchmal leer) und ein Auto, das nur Lärm macht (in Innenräumen ein anderer Gegenstand).
 - **Lärm:** Laute Türme füllen den Lärmpegel. Ab 50 % laufen alle Gegner 8 % schneller, ab 80 % 15 %, bei 100 % kommt eine Zusatzherde. Leise Türme machen dafür weniger Schaden.
 
 ## 4. Fortschritt

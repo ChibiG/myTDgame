@@ -1,7 +1,20 @@
-// Looting wrecks
+// Searching wrecks and hideouts
 (function (DH) {
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
+
+  const ALARM_SECONDS = 4;
+
+  /** The unsearched spot under the pointer. Nothing on the map marks it. */
+  function lootSpotAt(state, x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    state.scavengeSpots.forEach(function (s) {
+      const d = U.dist(x, y, s.x, s.y);
+      if (!s.looted && d <= (s.reach || 36) && d < bestDist) { best = s; bestDist = d; }
+    });
+    return best;
+  }
 
   function commandHeroScavenge(state, spotId) {
     const h = state.hero;
@@ -36,8 +49,63 @@
   function completeScavenge(state, spot) {
     spot.looted = true;
     state.stats.scavenged += 1;
+    if (spot.type === "trap") springTrap(state, spot);
+    else if (spot.type === "hideout") searchHideout(state, spot);
+    else lootSupplies(state, spot);
+  }
+
+  /** Nothing inside, but everybody has heard it. */
+  function springTrap(state, spot) {
+    spot.alarm = ALARM_SECONDS;
+    P.addNoise(state, DH.DATA.TRAP_NOISE, spot.x, spot.y);
+    state.screenShake = Math.max(state.screenShake, 3);
+    P.addFloatingText(state, spot.x, spot.y - 30, "NICHTS ALS LÄRM!", "#ff8a66", 14);
+    P.heroSay(state, "Leer – und jetzt weiß jeder, dass ich hier bin!");
+    if (DH.UI.showAlert) DH.UI.showAlert("🔊 " + spot.name + ": keine Beute, nur Lärm!", "horde", 3.5);
+  }
+
+  function pickFind() {
+    let roll = Math.random();
+    return DH.DATA.HIDEOUT_FINDS.find(function (f) { roll -= f.chance; return roll < 0; }) || DH.DATA.HIDEOUT_FINDS[0];
+  }
+
+  function scrapFor(state, amount) {
     const h = state.hero;
-    const scrapReward = Math.round(spot.scrapReward * state.mods.scavengeRewardMult * (h.cfg.scavengeScrapMult || 1) * (1 + P.heroBonus(h, "loot")));
+    return Math.round(amount * state.mods.scavengeRewardMult * (h.cfg.scavengeScrapMult || 1) * (1 + P.heroBonus(h, "loot")));
+  }
+
+  function searchHideout(state, spot) {
+    const find = pickFind();
+    if (!find.scrap) {
+      P.addFloatingText(state, spot.x, spot.y - 26, "NICHTS GEFUNDEN", "#cfc5b2", 13);
+      P.heroSay(state, "Nichts. Zeit verschwendet.");
+      return;
+    }
+    const scrap = scrapFor(state, find.scrap);
+    state.scrap += scrap;
+    state.stats.scrapEarned += scrap;
+    P.grantHeroXp(state, 10, state._saveRef);
+    P.addParticles(state, spot.x, spot.y - 8, 12, "#ffd447", 45, 120, 2.5, 5, 0.7);
+    P.addFloatingText(state, spot.x, spot.y - 26, "+" + scrap + "⚙️", "#ffe066", 14);
+    P.heroSay(state, "Sieh an.");
+    DH.ENGINE.Audio.play("scavenge");
+    if (DH.UI.showAlert) DH.UI.showAlert("🎒 " + spot.name + ": " + find.text + ", +" + scrap + " Schrott", "info", 3);
+  }
+
+  function updateScavengeSpots(state, step) {
+    state.scavengeSpots.forEach(function (s) {
+      if (!(s.alarm > 0)) return;
+      const before = Math.ceil(s.alarm * 2);
+      s.alarm = Math.max(0, s.alarm - step);
+      if (Math.ceil(s.alarm * 2) === before) return;
+      state.noiseRipples.push({ x: s.x, y: s.y, radius: 14, maxRadius: 120, life: 0.7, maxLife: 0.7, color: "rgba(255, 92, 62, 0.62)" });
+      DH.ENGINE.Audio.play(s.clatters ? "clatter" : "car_alarm");
+    });
+  }
+
+  function lootSupplies(state, spot) {
+    const h = state.hero;
+    const scrapReward = scrapFor(state, spot.scrapReward);
     state.scrap += scrapReward;
     state.stats.scrapEarned += scrapReward;
     P.grantHeroXp(state, 25, state._saveRef);
@@ -72,5 +140,7 @@
     commandHeroScavenge: commandHeroScavenge,
     beginScavenge: beginScavenge,
     completeScavenge: completeScavenge,
+    lootSpotAt: lootSpotAt,
+    updateScavengeSpots: updateScavengeSpots,
   });
 })(window.Deadhold);

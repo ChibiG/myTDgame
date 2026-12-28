@@ -25,7 +25,6 @@
   function drawEventGround(ctx, state) {
     const sp = state.level.special;
     if (!sp) return;
-    if (sp.tank && !state.events.tankUsed) pulseRing(ctx, sp.tank.x, sp.tank.y + 4, 52, "#ffd447", state.time);
     (sp.sirens || []).forEach(function (s, i) {
       if (state.events.sirens[i]) pulseRing(ctx, s.x, s.y, 34, "#ff5238", state.time);
     });
@@ -64,7 +63,7 @@
     if (!sp) return;
     const bob = Math.sin(state.time * 3.2) * 2.5;
 
-    if (sp.tank && !state.events.tankUsed) label(ctx, DH.ENGINE.Sim.heroInTank(state, sp.tank) ? "WARTET AUF 3 GEGNER" : "PANZER · 1 SCHUSS", sp.tank.x, sp.tank.y - 52 + bob, "#ffe07d", 10);
+    if (sp.tank && !state.events.tankUsed && DH.ENGINE.Sim.heroInTank(state, sp.tank)) label(ctx, "WARTET AUF 3 GEGNER", sp.tank.x, sp.tank.y - 52 + bob, "#ffe07d", 10);
     if (sp.lights) {
       state.towers.forEach(function (t) {
         if (DH.ENGINE.Sim.isInDark(state, t.x, t.y)) label(ctx, "🌙", t.x + 28, t.y + 24, "#cfe0ff", 12);

@@ -80,7 +80,7 @@ test("2. Data integrity: 12 campaign maps, 27 enemy types, all wave references v
   for (const lid of DH.DATA.LEVEL_ORDER) {
     const lvl = DH.DATA.LEVELS[lid];
     assert.ok(lvl.buildPads.length >= 7, lid + " pads");
-    assert.ok(lvl.scavengeSpots.length === 3, lid + " scavenge spots");
+    assert.ok(lvl.scavengeSpots.length === 6, lid + " scavenge spots");
     for (const w of lvl.waves) {
       for (const g of w.groups) {
         assert.ok(DH.DATA.ENEMIES[g.type], "Unknown enemy " + g.type + " in " + lid);
@@ -1139,6 +1139,41 @@ test("62. A battle stored by the previous version in the middle of a breach goes
   run(loaded, 14);
   assert.strictEqual(loaded.laneBarriers[0].status, "breached");
   assert.ok(loaded.enemies.every((e) => Number.isFinite(e.x) && Number.isFinite(e.pathDist)));
+});
+
+test("63. Every map has three supplies, two hideouts and one trap, and all of them can be reached with the mouse", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = newBattle(lid);
+    const count = (type) => st.scavengeSpots.filter((s) => s.type === type).length;
+    assert.strictEqual(count("trap"), 1, lid);
+    assert.strictEqual(count("hideout"), 2, lid);
+    assert.strictEqual(new Set(st.scavengeSpots.map((s) => s.id)).size, 6, lid + ": ids must be unique");
+    for (const s of st.scavengeSpots) {
+      assert.strictEqual(Sim.lootSpotAt(st, s.x, s.y), s, lid + ": " + s.name + " is hidden behind another spot");
+      assert.ok(!(s.x > 1005 && s.y > 590) && !(s.x < 485 && s.y > 635), lid + ": " + s.name + " lies under the panels");
+    }
+    assert.ok(DH.DATA.LIFE[lid], lid + " has no life in the background");
+  }
+});
+
+test("64. The trap gives nothing but noise, a hideout gives scrap or nothing", () => {
+  const search = (type) => {
+    const st = newBattle("atlanta");
+    st.waveIndex = 1;
+    const spot = st.scavengeSpots.find((s) => s.type === type);
+    const before = st.scrap;
+    DH.ENGINE.SimParts.completeScavenge(st, spot);
+    assert.strictEqual(spot.looted, true);
+    assert.strictEqual(Sim.lootSpotAt(st, spot.x, spot.y), null);
+    return { gain: st.scrap - before, noise: st.noise };
+  };
+  const trap = search("trap");
+  assert.strictEqual(trap.gain, 0);
+  assert.ok(trap.noise >= 25, "the trap must be loud");
+  const gains = Array.from({ length: 200 }, () => search("hideout"));
+  assert.ok(gains.some((g) => g.gain === 0) && gains.some((g) => g.gain > 0));
+  assert.ok(gains.every((g) => g.noise === 0));
+  assert.ok(Math.abs(DH.DATA.HIDEOUT_FINDS.reduce((sum, f) => sum + f.chance, 0) - 1) < 1e-9);
 });
 
 console.log("\nPassed " + passed + " tests.\n");

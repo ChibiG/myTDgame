@@ -407,7 +407,7 @@
     });
 
     const scavengeSpots = lvl.scavengeSpots.map(function (s) {
-      return Object.assign({}, s, { looted: false, pulse: Math.random() * Math.PI * 2 });
+      return Object.assign({}, s, { looted: false, alarm: 0 });
     });
 
     const laneBarriers = (lvl.laneBarriers || []).map(function (b) {
