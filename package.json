@@ -7,7 +7,8 @@
   },
   "scripts": {
     "test": "node tests/sim.test.js",
-    "start": "node scripts/serve.js"
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build_release.js"
   },
   "keywords": [],
   "author": "",
