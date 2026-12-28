@@ -1,0 +1,42 @@
+name: Release
+
+# Every change of the game on main becomes a new release with a ready-to-play Deadhold.html
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - styles.css
+      - src/**
+      - assets/**
+      - scripts/build_release.js
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: v1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run build -- "$VERSION"
+      - run: >
+          gh release create "$VERSION" dist/Deadhold.html
+          --target "$GITHUB_SHA"
+          --title "Deadhold $VERSION"
+          --notes-file .github/release-notes.md
+          --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

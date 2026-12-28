@@ -3,8 +3,9 @@
 Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking Dead* – komplett lokal auf Windows 11 spielbar.
 
 ## Starten auf Windows 11
-- **Am einfachsten:** Doppelklick auf **`Start_Deadhold.bat`** oder direkt auf **`index.html`** (läuft komplett offline in Chrome/Edge ohne Server!).
-- Du brauchst keine Installation und kein Internet. Lass alle Dateien im selben Ordner.
+- **Am einfachsten:** [Deadhold.html herunterladen](https://github.com/ChibiG/myTDgame/releases/latest/download/Deadhold.html) und doppelklicken. Alle Versionen stehen unter [Releases](https://github.com/ChibiG/myTDgame/releases).
+- **Aus dem Quellcode:** Doppelklick auf **`Start_Deadhold.bat`** oder direkt auf **`index.html`** (läuft komplett offline in Chrome/Edge ohne Server!).
+- Du brauchst keine Installation und kein Internet. Beim Quellcode müssen alle Dateien im selben Ordner bleiben.
 
 ## Speichern
 - Das Spiel speichert automatisch im Browser: Sterne, Upgrades, Helden-Level, Toneinstellungen und den laufenden Kampf (alle 5 Sekunden und beim Schließen).
@@ -14,6 +15,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 ## Entwicklung
 - **Grundregeln und Levelplan:** [docs/SPIELREGELN.md](docs/SPIELREGELN.md)
 - **Tests:** `npm test` (braucht nur Node.js)
+- **Release:** Jede Änderung am Spiel, die auf `main` landet, wird automatisch zu einem neuen Release. `npm run build` baut dieselbe Datei lokal nach `dist/Deadhold.html`.
 - **Lokaler Server (optional):** `npm start`
 - **Aufbau:** Spielwerte in `src/data`, Regeln in `src/engine/sim`, Zeichnen in `src/engine/draw`, Oberfläche in `src/ui`. Neue Dateien müssen in `index.html` eingetragen werden; die Tests laden dieselbe Liste.
 
