@@ -46,12 +46,15 @@ Jede Staffel bekommt 3 Karten. Sie sind in der Reihenfolge der Serie durchnummer
 - **Leben:** 18 auf „Normal“. Normale Gegner kosten 1 Leben, schwere 2, Bosse 6 bis 10.
 - **Sterne:** 3 Sterne ab 85 % der Leben, 2 ab 45 %, sonst 1.
 - **Wellen:** 7–9 in Staffel 1, 10 in Staffel 2, 11–12 in Staffel 3 und 12–14 in Staffel 4.
-- **Bosse:** Jede Staffel endet mit einem großen Boss. Der Governor kommt zusätzlich im Panzer auf Karte 11.
-- **Minibosse:** Jede Karte ohne großen Boss hat einen Miniboss. Er hat etwa ein Drittel des Lebens eines Bosses und genau eine besondere Fähigkeit.
+- **Bosse:** Jede Staffel endet mit einem großen Boss. Alle paar Sekunden holt er sichtbar aus und legt Türme in der Nähe für 2,5 bis 3 Sekunden lahm. Unter der Hälfte seines Lebens wird er schneller. Der Governor kommt zusätzlich im Panzer auf Karte 11.
+- **Minibosse:** Jede Karte ohne großen Boss hat einen Miniboss. Er hat etwa ein Drittel des Lebens eines Bosses, höchstens eine besondere Fähigkeit und legt keine Türme lahm.
 - **Besonderheit:** Jede Karte hat ein eigenes Ereignis aus der Serie, das den Kampf verändert.
 - **Schrott:** reicht nie für alle Bauplätze auf Höchststufe. Der Spieler muss sich entscheiden.
-- **Plündern:** ist ein Risiko mit Belohnung und nie nötig, um zu gewinnen. Vor Welle 1 startet der Alarm erst, wenn der Held am Wrack steht. Nichts auf der Karte ist markiert, nur der Mauszeiger wird zum Beutel. Jede Karte hat drei Vorräte, zwei unauffällige Verstecke (manchmal leer) und ein Auto, das nur Lärm macht (in Innenräumen ein anderer Gegenstand).
+- **Plündern:** ist ein Risiko mit Belohnung und nie nötig, um zu gewinnen. Vor Welle 1 startet der Alarm erst, wenn der Held am Wrack steht. Nichts auf der Karte ist markiert, nur der Mauszeiger wird zum Beutel. Jede Karte hat drei Vorräte, zwei unauffällige Verstecke (manchmal leer) und ein Auto, das nur Lärm macht (in Innenräumen ein anderer Gegenstand). Jede Suche ist laut: Vorräte +30, Verstecke +20, die Lärm-Falle +45. Wer innerhalb von 40 Sekunden weitersucht, macht jedes Mal 60 % des Grundwerts mehr Lärm. Drei schnelle Funde nacheinander rufen meist eine Zusatzherde.
 - **Lärm:** Laute Türme füllen den Lärmpegel. Ab 50 % laufen alle Gegner 8 % schneller, ab 80 % 15 %, bei 100 % kommt eine Zusatzherde. Leise Türme machen dafür weniger Schaden.
+- **Reichweite:** Stufe 1 deckt nur das nächste Straßenstück ab (130 bis 148). Jede Stufe gibt etwa 18 bis 24 dazu.
+- **Verstärkung:** Die Späher kommen abwechselnd per Pickup, Motorrad, Pferd oder Hubschrauber. Alle brauchen gleich lang.
+- **Start:** Der Knopf „Kampf starten“ unten startet Welle 1 und ruft später die nächste Welle früher. Der Totenkopf auf der Straße macht dasselbe.
 
 ## 4. Fortschritt
 
@@ -111,7 +114,7 @@ Diese Grenzen gelten auf „Normal“. „Schwerer Gegner“ meint den SWAT-Bei�
 | Michonne | −55 % | −88 % |
 | Negan | −67 % | −86 % |
 
-- Napalm allein nimmt einem SWAT-Beißer 45 % und dem Juggernaut 5 % seines Lebens. Vorher starb der SWAT-Beißer nach 3,3 Sekunden.
+- Napalm allein nimmt einem SWAT-Beißer 45 % und dem Juggernaut etwa 3 % seines Lebens (seit Bosse mehr Leben haben). Vorher starb der SWAT-Beißer nach 3,3 Sekunden.
 - Ein Späher-Trupp nimmt einem SWAT-Beißer in 22 Sekunden etwa 62 bis 74 %.
 - Werkstatt und Heldentalente geben höchstens +30 % Schaden.
 - Auf Stufe 10 mit allen Talenten töten Michonne und Negan einen SWAT-Beißer auch ohne Ultimate. Ein Ultimate kostet den Juggernaut dort 5 bis 8 % zusätzlich.

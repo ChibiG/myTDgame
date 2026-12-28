@@ -183,6 +183,19 @@ html, body {
 .skill-cd-overlay { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: rgba(8, 10, 9, 0.78); pointer-events: none; z-index: 4; }
 .skill-cd-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px #000; pointer-events: none; z-index: 5; }
 
+/* Start of the battle and of the next wave */
+.start-wave-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 auto; padding: 7px 20px;
+  border-radius: 12px; border: 2px solid #f7ca63; cursor: pointer; pointer-events: auto; white-space: nowrap;
+  background: linear-gradient(180deg, #b8761f 0%, #7c4310 100%); color: #fff9ec; box-shadow: 0 5px 18px rgba(0, 0, 0, 0.6);
+}
+.start-wave-btn strong { font-size: 15px; font-weight: 900; letter-spacing: 0.04em; }
+.start-wave-btn span { font-size: 10.5px; font-weight: 700; color: #ffe9bf; }
+.start-wave-btn:hover { filter: brightness(1.14); }
+.start-wave-btn.first { padding: 8px 28px; border-color: #ff9d7a; background: linear-gradient(180deg, #d8432b 0%, #8a1c12 100%); animation: startPulse 0.9s infinite alternate; }
+.start-wave-btn.first strong { font-size: 19px; }
+@keyframes startPulse { from { box-shadow: 0 0 8px rgba(255, 110, 70, 0.5); } to { box-shadow: 0 0 26px rgba(255, 140, 90, 0.95); } }
+
 /* Inspector */
 .inspector-panel {
   width: 286px; padding: 9px 12px; background: var(--panel-bg);

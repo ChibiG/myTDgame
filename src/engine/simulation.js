@@ -47,6 +47,7 @@
     update: update,
     startNextWave: P.startNextWave,
     earlyWaveBonus: P.earlyWaveBonus,
+    canCallWave: P.canCallWave,
     killScrap: P.killScrap,
     buildTower: P.buildTower,
     upgradeTower: P.upgradeTower,

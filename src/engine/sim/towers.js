@@ -256,6 +256,8 @@
         continue;
       }
 
+      if (t.stunTimer > 0) { t.stunTimer = Math.max(0, t.stunTimer - step); continue; } // hit by a boss
+
       const eff = getEffectiveTowerStats(state, t);
       if (eff.def.isBarricade) continue;
 

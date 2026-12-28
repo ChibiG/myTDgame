@@ -55,7 +55,7 @@
       drawList.push({ y: tower.y + 12, draw: function () { P.drawTower(ctx, tower, state); } });
     });
     (state.reinforceDrops || []).forEach(function (drop) {
-      drawList.push({ y: drop.y + 10, draw: function () { P.drawReinforceDrop(ctx, drop, state); } });
+      drawList.push({ y: DH.DATA.ENTRANCES[drop.kind].flies ? 9999 : drop.y + 24, draw: function () { P.drawReinforceDrop(ctx, drop, state); } });
     });
     state.laneBarriers.forEach(function (bar) { P.addCoverToDrawList(ctx, drawList, bar); });
     state.soldiers.forEach(function (sol) {

@@ -78,7 +78,7 @@
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Mission.clear();
     enterBattle(DH.ENGINE.State.createGameState(levelId || DH.DATA.LEVEL_ORDER[0], heroId || "rick", difficulty || "normal", save));
-    DH.UI.showAlert(state.level.name + " – Klicke auf den Totenkopf für Welle 1! " + state.level.specialText, "info", 9);
+    DH.UI.showAlert(state.level.name + ": Baue Türme und klicke unten auf „Kampf starten“. " + state.level.specialText, "info", 9);
   }
 
   function returnToTitle() {
@@ -95,8 +95,16 @@
   /** The skull on the road starts the next wave. */
   function isOverBeacon(x, y) {
     const bp = state.level.beaconPos;
-    return state.waveIndex < state.totalWaves && (state.waveIndex === 0 || state.waveIntermissionTimer > 0) &&
-      U.dist(x, y, bp.x, bp.y) <= 34;
+    return DH.ENGINE.Sim.canCallWave(state) && U.dist(x, y, bp.x, bp.y) <= 34;
+  }
+
+  /** From the start button and from the skull. */
+  function callWave() {
+    if (!state || state.screen !== "playing" || !DH.ENGINE.Sim.canCallWave(state)) return;
+    DH.ENGINE.Audio.unlock();
+    state.paused = false;
+    DH.UI.RingMenu.close(state);
+    DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
   }
 
   // An open bag: the only sign that something can be searched
@@ -161,8 +169,7 @@
     }
 
     if (isOverBeacon(x, y)) {
-      DH.UI.RingMenu.hideTooltip();
-      DH.ENGINE.Sim.startNextWave(state, state.waveIndex > 0);
+      callWave();
       return;
     }
 
@@ -350,6 +357,7 @@
         },
         returnToTitle: returnToTitle,
         resumeMission: resumeMission,
+        startWave: callWave,
         audioChanged: audioChanged,
         isPaused: function () { return !!(state && state.paused); },
         importSave: function (imported, mission) {

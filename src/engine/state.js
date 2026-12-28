@@ -450,6 +450,9 @@
       noise: 0,
       noiseGraceTimer: 0,
       noiseWarned: 0, // loudest stage that was already explained in this battle
+      lootStreak: 0, // searches in quick succession, each one louder
+      lootTimer: 0, // seconds until the streak is forgotten
+      noiseLinger: 0, // seconds until the noise fades again
       hordesTriggered: 0,
       frenzyTimer: 0,
       ammoBuffTimer: 0,

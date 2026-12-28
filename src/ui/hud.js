@@ -9,6 +9,7 @@
   function cacheElements() {
     const ids = [
       "top-hud", "bottom-hud", "hud-lives", "hud-scrap", "hud-wave", "hud-wave-prog", "hud-diff-badge",
+      "btn-start-wave", "start-wave-title", "start-wave-sub",
       "noise-panel", "noise-status", "noise-value", "noise-bar-fill",
       "ammo-buff-pill", "ammo-buff-timer",
       "boss-bar-panel", "boss-name", "boss-hp-text", "boss-fill",
@@ -185,6 +186,7 @@
 
     els["dbg-scrap"].addEventListener("click", function () { callbacks.debugAction("scrap"); });
     els["dbg-xp"].addEventListener("click", function () { callbacks.debugAction("xp"); });
+    els["btn-start-wave"].addEventListener("click", function () { callbacks.startWave(); });
     els["dbg-noise"].addEventListener("click", function () { callbacks.debugAction("noise"); });
     els["dbg-heal"].addEventListener("click", function () { callbacks.debugAction("heal"); });
     els["dbg-cd"].addEventListener("click", function () { callbacks.debugAction("cd"); });
@@ -658,8 +660,21 @@
       els["mode-indicator"].classList.add("hidden");
     }
 
+    syncStartButton(state);
     syncInspector(state);
     DH.UI.RingMenu.refreshAffordability(state);
+  }
+
+  /** Before the first wave the button starts the battle, between two waves it calls the next one early. */
+  function syncStartButton(state) {
+    const btn = els["btn-start-wave"];
+    const first = state.waveIndex === 0;
+    btn.classList.toggle("hidden", !DH.ENGINE.Sim.canCallWave(state));
+    btn.classList.toggle("first", first);
+    els["start-wave-title"].textContent = first ? "▶ KAMPF STARTEN" : "▶ WELLE " + (state.waveIndex + 1) + " JETZT RUFEN";
+    els["start-wave-sub"].textContent = first
+      ? "Baue zuerst Türme, dann geht es los"
+      : "+" + DH.ENGINE.Sim.earlyWaveBonus(state) + " Schrott · kommt sonst in " + Math.ceil(state.waveIntermissionTimer) + " s";
   }
 
   function syncInspector(state) {
@@ -673,18 +688,19 @@
       const def = eff.def;
       panel.classList.remove("hidden");
       els["insp-title"].textContent = def.icon + " " + def.name;
-      els["insp-badge"].textContent = def.tier === 4 ? "★ SPEZIAL" : "Stufe " + def.tier;
+      els["insp-badge"].textContent = def.tier === 4 ? "Stufe 4" : "Stufe " + def.tier;
       const statsHtml = def.isBarricade
         ? statRow("Soldaten HP", Math.round(def.soldierHp * state.mods.barricadeHpMult)) +
           statRow("Schaden", def.soldierDamage) +
           statRow("Rüstung", Math.round((def.soldierArmor || 0) * 100) + "%") +
           statRow("Lärm", "0 (Lautlos)")
         : statRow("Schaden", eff.damage + (def.damageType === "chem" ? " (Spezial)" : "")) +
-          statRow("Feuerrate", (1 / eff.fireRate).toFixed(1) + "/s") +
-          statRow("Reichweite", eff.range + (eff.inRickAura ? " ★" : "")) +
+          statRow("Feuerrate", (1 / eff.fireRate).toFixed(1) + "/s" + (eff.inRickAura ? " ⚡" : "")) +
+          statRow("Reichweite", eff.range) +
           statRow("Lärm/Schuss", eff.noise.toFixed(1) + (eff.mutedByDecoy ? " 🔇" : ""));
       els["insp-stats"].innerHTML = statsHtml + statRow("Kills", tower.kills);
-      els["insp-desc"].textContent = def.desc;
+      els["insp-desc"].textContent = tower.stunTimer > 0 ? "Ein Boss hat den Turm kurz lahmgelegt."
+        : eff.inRickAura && !def.isBarricade ? "⚡ Schießt schneller, weil " + state.hero.name + " in der Nähe steht. " + def.desc : def.desc;
     } else if (state.selection.type === "hero") {
       const h = state.hero;
       const cfg = h.cfg;

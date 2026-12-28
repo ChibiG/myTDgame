@@ -1,4 +1,4 @@
-// Global skills: scout pickup and napalm strike
+// Global skills: scouts and napalm strike
 (function (DH) {
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
@@ -18,83 +18,93 @@
     const sy = U.dist(x, y, nearest.x, nearest.y) < 95 ? nearest.y : y;
 
     state.skillCooldowns.scouts = cfg.cooldown;
-    // Fast, juicy Armored Survivor Pickup Truck drive-by drop-off!
+    const kinds = Object.keys(DH.DATA.ENTRANCES).filter(function (k) { return k !== state.lastEntrance; });
+    const kindId = U.pick(kinds); // never the same twice in a row
+    const kind = DH.DATA.ENTRANCES[kindId];
+    state.lastEntrance = kindId;
     state.reinforceDrops.push({
       id: "drop_" + U.nextId(),
-      x: U.WIDTH + 90,
+      kind: kindId,
+      x: U.WIDTH + START_OUTSIDE,
       y: sy,
-      startX: U.WIDTH + 90,
-      stopX: U.clamp(sx + 42, 95, U.WIDTH - 70),
+      stopX: U.clamp(sx + kind.stopX, 95, U.WIDTH - 70),
       dropX: sx,
       dropY: sy,
-      phase: "arrive", // "arrive" (0.42s) -> "pause" (0.20s) -> "leave" (0.48s)
+      phase: "arrive", // "arrive" -> "pause" -> "leave"
       timer: 0,
       dropped: false,
       count: count,
       maxHp: maxHp,
       cfg: cfg,
     });
-    P.addFloatingText(state, sx, sy - 34, "🚚 VERSTÄRKUNG KOMMT!", "#c2f799", 13);
-    DH.ENGINE.Audio.play("truck");
+    P.addFloatingText(state, sx, sy - 34, kind.icon + " VERSTÄRKUNG KOMMT!", "#c2f799", 13);
+    DH.ENGINE.Audio.play(kind.sound);
     return true;
+  }
+
+  const START_OUTSIDE = 110; // the entrance begins this far outside the map
+  const LEAVE_SECONDS = 0.95;
+
+  function deployScouts(state, dr, kind) {
+    dr.dropped = true;
+    state.screenShake = Math.max(state.screenShake, 3);
+    for (let j = 0; j < dr.count; j++) {
+      const ang = (Math.PI * 2 * j) / dr.count;
+      const hx = dr.dropX + Math.cos(ang) * 18;
+      const hy = dr.dropY + Math.sin(ang) * 13;
+      const unit = kind.units[j % kind.units.length];
+      state.soldiers.push({
+        id: "sct_" + U.nextId(), towerId: null, isScout: true, isCompanionDog: false,
+        x: kind.flies ? hx : dr.x + unit.x - 16, y: kind.flies ? hy : dr.y + unit.y,
+        homeX: hx, homeY: hy,
+        hp: dr.maxHp, maxHp: dr.maxHp, damage: dr.cfg.damage, attackRate: dr.cfg.attackRate,
+        armor: dr.cfg.armor, dodge: 0.12, immuneInfection: true, bonusScrapOnKill: 0,
+        style: state.mods.scoutHpMult >= 1.19 ? "scout_vet" : "scout", alive: true, respawnTimer: 0, respawnTime: 0, lifeTimer: dr.cfg.duration,
+        attackCooldown: 0.15, engagedEnemyId: null, engageSide: 1, facingLockTimer: 0,
+        outOfCombatTimer: 0, facing: -1, animPhase: Math.random() * 40,
+        slashTimer: 0, attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
+        jumpTimer: 0.28,
+      });
+    }
+    P.addParticles(state, dr.dropX, dr.dropY + 4, 18, "#cbb893", 30, 115, 3, 6, 0.5);
+    P.addFloatingText(state, dr.dropX, dr.dropY - 28, "SPÄHER-TRUPP!", "#b5f28c", 13);
+    DH.ENGINE.Audio.play("build");
+  }
+
+  /** Dust behind wheels and hooves, or a ring of it under the rotor. */
+  function raiseDust(state, dr, kind, step) {
+    if (Math.random() > step * 45) return;
+    if (kind.flies) {
+      const a = U.rand(0, Math.PI * 2);
+      P.addParticles(state, dr.x + Math.cos(a) * 60, dr.y + 8 + Math.sin(a) * 18, 1, "#b8a88a", 25, 70, 3, 7, 0.4);
+      return;
+    }
+    const unit = U.pick(kind.units);
+    P.addParticles(state, dr.x + unit.x + (dr.phase === "leave" ? -30 : 34), dr.y + unit.y + 8, 2, "#b8a88a", 15, 50, 3, 7, 0.45);
   }
 
   function updateReinforceDrops(state, step) {
     for (let i = state.reinforceDrops.length - 1; i >= 0; i--) {
       const dr = state.reinforceDrops[i];
+      const kind = DH.DATA.ENTRANCES[dr.kind];
       dr.timer += step;
-
       if (dr.phase === "arrive") {
-        const dur = 0.42;
-        const t = U.clamp(dr.timer / dur, 0, 1);
-        const ease = 1 - Math.pow(1 - t, 3); // Fast skid deceleration!
-        dr.x = U.lerp(dr.startX, dr.stopX, ease);
-        if (Math.random() < step * 28) {
-          P.addParticles(state, dr.x + 28, dr.y + 10, 1, "#b8a88a", 15, 45, 3, 6, 0.35);
-        }
-        if (t >= 1) {
-          dr.phase = "pause";
-          dr.timer = 0;
-          dr.dropped = true;
-          state.screenShake = Math.max(state.screenShake, 2.5);
-          // Scouts vault out of the pickup flatbed!
-          for (let j = 0; j < dr.count; j++) {
-            const ang = (Math.PI * 2 * j) / dr.count;
-            const hx = dr.dropX + Math.cos(ang) * 18;
-            const hy = dr.dropY + Math.sin(ang) * 13;
-            state.soldiers.push({
-              id: "sct_" + U.nextId(), towerId: null, isScout: true, isCompanionDog: false,
-              x: dr.x - 16, y: dr.y,
-              homeX: hx, homeY: hy,
-              hp: dr.maxHp, maxHp: dr.maxHp, damage: dr.cfg.damage, attackRate: dr.cfg.attackRate,
-              armor: dr.cfg.armor, dodge: 0.12, immuneInfection: true, bonusScrapOnKill: 0,
-              style: state.mods.scoutHpMult >= 1.19 ? "scout_vet" : "scout", alive: true, respawnTimer: 0, respawnTime: 0, lifeTimer: dr.cfg.duration,
-              attackCooldown: 0.15, engagedEnemyId: null, engageSide: 1, facingLockTimer: 0,
-              outOfCombatTimer: 0, facing: -1, animPhase: Math.random() * 40,
-              slashTimer: 0, attackAnimTimer: 0, hitAnimTimer: 0, hitDir: 1, isMoving: false,
-              jumpTimer: 0.28,
-            });
-          }
-          P.addParticles(state, dr.dropX, dr.dropY + 4, 16, "#cbb893", 30, 105, 3, 6, 0.45);
-          P.addFloatingText(state, dr.dropX, dr.dropY - 28, "SPÄHER-TRUPP!", "#b5f28c", 13);
-          DH.ENGINE.Audio.play("build");
-        }
+        const t = U.clamp(dr.timer / kind.arrive, 0, 1);
+        dr.x = U.lerp(U.WIDTH + START_OUTSIDE, dr.stopX, 1 - Math.pow(1 - t, 2.4));
+        raiseDust(state, dr, kind, step);
+        if (t >= 1) { dr.phase = "pause"; dr.timer = 0; }
       } else if (dr.phase === "pause") {
-        if (dr.timer >= 0.22) {
+        if (kind.flies) raiseDust(state, dr, kind, step);
+        if (dr.timer >= kind.hold) {
+          deployScouts(state, dr, kind);
           dr.phase = "leave";
           dr.timer = 0;
         }
-      } else if (dr.phase === "leave") {
-        const dur = 0.48;
-        const t = U.clamp(dr.timer / dur, 0, 1);
-        const ease = t * t; // Quick reverse / peel-out back to Sanctuary!
-        dr.x = U.lerp(dr.stopX, U.WIDTH + 110, ease);
-        if (Math.random() < step * 24) {
-          P.addParticles(state, dr.x - 24, dr.y + 8, 1, "#8c877d", 15, 45, 3, 6, 0.4);
-        }
-        if (t >= 1) {
-          state.reinforceDrops.splice(i, 1);
-        }
+      } else {
+        const t = U.clamp(dr.timer / LEAVE_SECONDS, 0, 1);
+        dr.x = U.lerp(dr.stopX, U.WIDTH + START_OUTSIDE + 20, t * t * t);
+        raiseDust(state, dr, kind, step);
+        if (t >= 1) state.reinforceDrops.splice(i, 1);
       }
     }
   }

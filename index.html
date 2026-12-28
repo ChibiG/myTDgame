@@ -124,7 +124,7 @@
           </button>
 
           <!-- Global Skill 1: Militia Scouts -->
-          <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Ruft 2 Miliz-Kämpfer auf Zeit per Pickup. Lautlos (0 Lärm)!">
+          <button id="btn-skill-scouts" class="skill-btn skill-scouts" data-skill="scouts" title="Späher-Trupp (Taste 2): Zwei Späher kommen für kurze Zeit zu Hilfe, per Pickup, Motorrad, Pferd oder Hubschrauber. Kein Lärm!">
             <span class="hotkey-tag">2</span>
             <img class="skill-art" src="assets/ui/skill_scouts.webp" alt="Späher" />
             <span class="skill-label-bar">SPÄHER</span>
@@ -141,6 +141,12 @@
             <span class="skill-cd-text hidden"></span>
           </button>
         </div>
+
+        <!-- Starts the battle, later calls the next wave early (same as the skull on the road) -->
+        <button id="btn-start-wave" class="start-wave-btn hidden">
+          <strong id="start-wave-title">▶ KAMPF STARTEN</strong>
+          <span id="start-wave-sub"></span>
+        </button>
 
         <!-- Bottom Right: Context Inspector -->
         <div id="inspector-panel" class="inspector-panel hidden">
@@ -318,11 +324,11 @@
             </div>
             <div class="help-box">
               <h3>🚗 Aktives Plündern (Scavenging)</h3>
-              <p>Nichts ist markiert: Wird der Mauszeiger zum <strong>Beutel</strong>, kann dein Held dort suchen. Vor Welle 1 löst erst seine Ankunft den Alarm aus. Vorräte bringen Schrott und einen Bonus (Heilung, kürzere Abklingzeiten oder +25% Feuerrate). In Verstecken ist manchmal nichts, und auf jeder Karte macht ein Fund <strong>nur Lärm</strong>.</p>
+              <p>Nichts ist markiert: Wird der Mauszeiger zum <strong>Beutel</strong>, kann dein Held dort suchen. Vor Welle 1 löst erst seine Ankunft den Alarm aus. Vorräte bringen Schrott und einen Bonus (Heilung, kürzere Abklingzeiten oder +25% Feuerrate). In Verstecken ist manchmal nichts, und auf jeder Karte macht ein Fund nur Lärm. <strong>Jede Suche ist laut</strong>, und wer kurz danach weitersucht, macht noch mehr Lärm.</p>
             </div>
             <div class="help-box">
               <h3>☠️ Gegner-Konter &amp; Infektion</h3>
-              <p><strong>SWAT &amp; Panzer:</strong> Feuer/Chemie, Säure &amp; Tesla ignorieren Rüstung! <strong>Menschen</strong> schießen zurück, <strong>Grippe-Beißer</strong> stecken an. Minibosse und Bosse sind gegen Kopfschuss und Betäubung fast immun. Gefallene Barrikaden fern von Rick verwandeln sich nach 3s.</p>
+              <p><strong>SWAT &amp; Panzer:</strong> Feuer/Chemie, Säure &amp; Tesla ignorieren Rüstung! <strong>Menschen</strong> schießen zurück, <strong>Grippe-Beißer</strong> stecken an. Minibosse und Bosse sind gegen Kopfschuss und Betäubung fast immun. <strong>Bosse</strong> legen nahe Türme kurz lahm und werden verwundet schneller. Gefallene Barrikaden fern von Rick verwandeln sich nach 3s.</p>
             </div>
             <div class="help-box">
               <h3>⌨️ Windows-11 Steuerung</h3>
@@ -332,7 +338,7 @@
                 <li><strong>1 / Q:</strong> Held wählen / Ultimate auslösen</li>
                 <li><strong>2 / 3:</strong> Späher-Trupp / Napalm-Schlag</li>
                 <li><strong>Leertaste / Tab:</strong> Pause / 1x–2x Tempo</li>
-                <li><strong>Totenkopf auf der Karte:</strong> Welle starten oder früher rufen</li>
+                <li><strong>„Kampf starten“ oder Totenkopf:</strong> Welle starten oder früher rufen</li>
                 <li><strong>M / 🔊:</strong> Ton aus / Lautstärke in 10-%-Schritten</li>
                 <li><strong>F1:</strong> Entwickler-Leiste zum Testen &amp; Balancen</li>
               </ul>
@@ -368,6 +374,7 @@
   <script defer src="src/data/enemies.js"></script>
   <script defer src="src/data/heroes.js"></script>
   <script defer src="src/data/upgrades.js"></script>
+  <script defer src="src/data/entrances.js"></script>
   <script defer src="src/data/waves.js"></script>
   <script defer src="src/data/levels.js"></script>
   <script defer src="src/data/campaign.js"></script>
@@ -393,11 +400,13 @@
   <script defer src="src/engine/sim/scavenge.js"></script>
   <script defer src="src/engine/sim/skills.js"></script>
   <script defer src="src/engine/sim/soldiers.js"></script>
+  <script defer src="src/engine/sim/bosses.js"></script>
   <script defer src="src/engine/sim/enemies.js"></script>
   <script defer src="src/engine/simulation.js"></script>
   <script defer src="src/engine/draw/shared.js"></script>
   <script defer src="src/engine/draw/walk.js"></script>
   <script defer src="src/engine/draw/world.js"></script>
+  <script defer src="src/engine/draw/entrances.js"></script>
   <script defer src="src/engine/draw/life.js"></script>
   <script defer src="src/engine/draw/covers.js"></script>
   <script defer src="src/engine/draw/events.js"></script>
