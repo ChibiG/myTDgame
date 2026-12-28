@@ -492,7 +492,9 @@ test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks the flank pat
     const bar = st.laneBarriers[0];
     assert.strictEqual(bar.status, "sealed", lid + " barrier must start sealed");
     assert.ok(bar.breachDuration >= 15.5, lid + " breach duration must be >= 16s");
-    assert.ok((bar.coverPatches || []).length >= 4, lid + " must camouflage hidden path with cover patches");
+    assert.ok(bar.cover.props.length >= 3, lid + " must hide the path behind a few objects");
+    assert.strictEqual(new Set(bar.cover.props.map((p) => p.def.image)).size, bar.cover.props.length, lid + " must not repeat an object");
+    assert.ok(bar.cover.end > 100, lid + " hidden path must be measured");
 
     Sim.startNextWave(st, false); // Wave 1
     assert.strictEqual(bar.status, "sealed");
@@ -502,15 +504,23 @@ test("22. Hidden Side-Path Camouflage & 16s Barrier Breach unlocks the flank pat
     assert.strictEqual(bar.status, "breaching", lid + " barrier must begin breaching on Wave 3");
     assert.ok(bar.breachers.length >= (bar.breacherType === "governor_tank" ? 1 : 3), lid + " breach must spawn animated breacher zombies");
 
-    // Simulate 9s -> STILL breaching with first camouflage patches peeled away!
-    for (let i = 0; i < 180; i++) Sim.update(st, 0.05);
+    // Simulate 9s -> STILL breaching, the first objects are down
+    let partly = false;
+    for (let i = 0; i < 180; i++) {
+      Sim.update(st, 0.05);
+      const down = bar.cover.props.filter((p) => p.fall > 0).length;
+      partly = partly || (down > 0 && down < bar.cover.props.length);
+    }
     assert.strictEqual(bar.status, "breaching", lid + " barrier must still hold at 9s to give player reaction time");
-    assert.ok(Object.keys(bar.clearedPatches).length >= 1, lid + " cover patches must peel away progressively");
+    if (bar.breacherType !== "governor_tank") assert.ok(partly, lid + " objects must fall one after the other");
 
     // Simulate another 8s (total 17s > 16s) -> barrier collapses & reveals flank path!
     for (let j = 0; j < 160; j++) Sim.update(st, 0.05);
     assert.strictEqual(bar.status, "breached", lid + " barrier must collapse after 16s breachDuration");
-    assert.ok(bar.revealTimer > 0, lid + " should show glowing path reveal arrows after breach");
+    assert.ok(bar.revealTimer > 0, lid + " should show arrows after the breach");
+    for (let k = 0; k < 120; k++) Sim.update(st, 0.05);
+    assert.ok(bar.cover.props.every((p) => p.fall >= 1), lid + " all objects must be gone after the breach");
+    assert.strictEqual(bar.breachers.length, 0);
   }
 });
 
@@ -1040,6 +1050,95 @@ test("56. Minibosses cannot be killed or stopped by one lucky hit", () => {
   DH.ENGINE.SimParts.applySlow(mini, 0.9, 5);
   assert.strictEqual(mini.stunTimer, 0.5);
   assert.strictEqual(mini.slowFactor, 0.75);
+});
+
+test("57. Every map has cover for its hidden path, its own background sounds and wrecks clear of the pads", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const lvl = DH.DATA.LEVELS[lid];
+    assert.ok(DH.ENGINE.Ambience.SCENES[lvl.ambience], lid + " has no background sounds");
+    for (const b of lvl.laneBarriers || []) {
+      assert.ok(DH.DATA.COVERS[b.id], b.id + " has no cover");
+      for (const prop of DH.DATA.COVERS[b.id].props) {
+        const hidden = lvl.buildPads.filter((p) => Math.abs(p.x - prop.x) < 45 && p.y > prop.y - prop.h && p.y < prop.y + 25);
+        assert.strictEqual(hidden.length, 0, prop.image + " hides a pad");
+      }
+    }
+    for (const s of lvl.scavengeSpots) {
+      for (const p of lvl.buildPads) assert.ok(Math.hypot(p.x - s.x, p.y - s.y) > 66, lid + ": " + s.name + " stands on " + p.id);
+    }
+  }
+});
+
+test("58. A click on the tank sends the hero there and it fires at the next group", () => {
+  const st = newBattle("atlanta");
+  const tank = st.level.special.tank;
+  assert.strictEqual(Sim.commandHeroUse(st, tank.x + 200, tank.y), false);
+  assert.strictEqual(Sim.commandHeroUse(st, tank.x + 30, tank.y - 20), true);
+  st.enemies = [];
+  run(st, 12);
+  assert.ok(DH.ENGINE.SimParts.heroInTank(st, tank), "hero must reach the tank");
+  assert.strictEqual(st.events.tankUsed, false);
+  for (let i = 0; i < 4; i++) spawn(st, "walker");
+  run(st, 0.1);
+  assert.strictEqual(st.events.tankUsed, true);
+  assert.strictEqual(Sim.usableAt(st, tank.x, tank.y), null);
+});
+
+test("59. Noise makes the dead faster from 50 % and 80 % on", () => {
+  const way = (noise) => {
+    const st = newBattle("atlanta");
+    parkHero(st);
+    const e = spawn(st, "walker");
+    const from = e.pathDist;
+    for (let i = 0; i < 40; i++) { st.noise = noise; Sim.update(st, 0.05); }
+    return e.pathDist - from;
+  };
+  const quiet = way(20);
+  assert.ok(Math.abs(way(60) / quiet - 1.08) < 0.01);
+  assert.ok(Math.abs(way(90) / quiet - 1.15) < 0.01);
+});
+
+test("60. Volume: older saves keep their choice, broken values are repaired", () => {
+  const old = JSON.parse(JSON.stringify(State.defaultSave()));
+  delete old.volume;
+  old.musicMuted = true;
+  assert.deepStrictEqual({ ...State.normalizeSave(old).volume }, { master: 10, sfx: 10, music: 0, ambient: 10 });
+  const s = State.normalizeSave(Object.assign(State.defaultSave(), { volume: { master: 3, sfx: 99, music: "x" } }));
+  assert.deepStrictEqual({ ...s.volume }, { master: 3, sfx: 10, music: 0, ambient: 10 });
+});
+
+test("61. The workshop shows the values the towers really have", () => {
+  for (const pillar of DH.DATA.UPGRADE_PILLARS) {
+    for (let rank = 0; rank <= pillar.maxRank; rank++) {
+      const save = State.defaultSave();
+      save.boughtUpgrades[pillar.id] = rank;
+      for (const ex of pillar.examples) {
+        if (!ex.towerId) continue;
+        const st = newBattle("atlanta", "rick", save);
+        const tower = Sim.buildTower(st, st.pads[0].id, "watchtower_1");
+        tower.defId = ex.towerId;
+        const def = DH.DATA.TOWERS[ex.towerId];
+        const real = def.isBarricade ? Math.round(def.soldierHp * st.mods.barricadeHpMult) : Sim.getEffectiveTowerStats(st, tower).damage;
+        assert.strictEqual(ex.value(rank), real, ex.towerId + " rank " + rank);
+      }
+    }
+  }
+});
+
+test("62. A battle stored by the previous version in the middle of a breach goes on", () => {
+  const save = State.defaultSave();
+  const st = newBattle("quarry", "rick", save);
+  for (let w = 0; w < 3; w++) Sim.startNextWave(st, false);
+  run(st, 4);
+  const old = JSON.parse(JSON.stringify(DH.ENGINE.Mission.snapshot(st)));
+  delete old.state.noiseWarned;
+  old.barriers[0].clearedPatches = { 0: true };
+  old.barriers[0].breachers = [1, 2, 3, 4].map((i) => ({ typeId: "walker", x: 20 * i, y: 500, targetX: 90, targetY: 500, arrived: false, facing: 1, animPhase: 0, lungeTimer: 0 }));
+  const loaded = DH.ENGINE.Mission.restore(old, save);
+  loaded.paused = false;
+  run(loaded, 14);
+  assert.strictEqual(loaded.laneBarriers[0].status, "breached");
+  assert.ok(loaded.enemies.every((e) => Number.isFinite(e.x) && Number.isFinite(e.pathDist)));
 });
 
 console.log("\nPassed " + passed + " tests.\n");

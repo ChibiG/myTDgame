@@ -267,7 +267,7 @@
 
   function drawScavengeSpot(ctx, spot, state) {
     const Assets = DH.ENGINE.Assets;
-    const key = spot.type === "police" ? "wreck_police" : spot.type === "ambulance" ? "wreck_ambulance" : "wreck_military";
+    const key = spot.sprite ? spot.sprite : spot.type === "police" ? "wreck_police" : spot.type === "ambulance" ? "wreck_ambulance" : "wreck_military";
     const img = Assets && Assets.get(key);
     const h = state && state.hero;
     const isScavenging = !spot.looted && h && h.alive && h.scavengeTargetId === spot.id;
@@ -376,82 +376,6 @@
     ctx.restore();
   }
 
-  const GROUND_BY_THEME = { highway: "92, 106, 56", farm: "150, 128, 66", prison: "116, 114, 102" };
-
-  function drawHiddenPathGroundMask(ctx, state) {
-    (state.laneBarriers || []).forEach(function (b) {
-      if (b.status === "breached") return;
-      const patches = b.coverPatches || [];
-      const cleared = b.clearedPatches || {};
-      // Softly paint matching terrain ground under each intact cover patch so the muddy trail beneath stays hidden!
-      const ground = state.level.coverGround || GROUND_BY_THEME[state.level.theme] || GROUND_BY_THEME.highway;
-      const themeCol = "rgba(" + ground + ", 0.88)";
-      const edgeCol = "rgba(" + ground + ", 0)";
-      patches.forEach(function (pt, idx) {
-        if (cleared[idx]) return;
-        ctx.save();
-        const r = (pt.h || 110) * 0.72;
-        const g = ctx.createRadialGradient(pt.x, pt.y - 6, r * 0.25, pt.x, pt.y - 6, r);
-        g.addColorStop(0, themeCol);
-        g.addColorStop(1, edgeCol);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(pt.x, pt.y - 6, r * 1.15, r * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-    });
-  }
-
-  function drawCoverPatch(ctx, pt, bar, state) {
-    const Assets = DH.ENGINE.Assets;
-    const img = Assets && Assets.get(pt.sprite || "cover_forest");
-    if (!img) return;
-    const shaking = bar.status === "breaching" && bar.shakeTimer > 0;
-    const jx = shaking ? Math.sin(state.time * 48 + pt.x) * 2.5 : 0;
-    const rot = shaking ? Math.sin(state.time * 36 + pt.y) * 0.03 : 0;
-    ctx.save();
-    ctx.translate(pt.x, pt.y);
-    ctx.fillStyle = "rgba(18, 16, 10, 0.34)";
-    ctx.beginPath(); ctx.ellipse(0, 10, (pt.h || 110) * 0.52, (pt.h || 110) * 0.24, 0, 0, Math.PI * 2); ctx.fill();
-    P.drawSpriteAnchored(ctx, img, jx, 26, pt.h || 112, false, rot, 1, 1);
-    ctx.restore();
-  }
-
-  function drawBreachedRubbleAndArrows(ctx, state) {
-    const Assets = DH.ENGINE.Assets;
-    const rubbleImg = Assets && Assets.get("barrier_rubble");
-    (state.laneBarriers || []).forEach(function (b) {
-      if (b.status !== "breached") return;
-      if (rubbleImg) {
-        P.drawSpriteAnchored(ctx, rubbleImg, b.x, b.y + 18, 44, false, 0, 1, 1);
-      }
-      // Animated glowing directional chevrons revealing the newly opened flank lane!
-      if (b.revealTimer > 0) {
-        const pathData = state.paths[b.pathIndex];
-        if (!pathData) return;
-        const alpha = U.clamp(b.revealTimer / 1.5, 0, 1) * (0.55 + 0.35 * Math.sin(state.time * 7));
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        const maxRevealDist = Math.min(pathData.totalLength, 580);
-        const offset = (state.time * 95) % 44;
-        for (let d = 30 + offset; d < maxRevealDist; d += 44) {
-          const pt = U.samplePath(pathData, d, 0);
-          const ang = Math.atan2(pt.dy, pt.dx);
-          ctx.save();
-          ctx.translate(pt.x, pt.y);
-          ctx.rotate(ang);
-          ctx.strokeStyle = "#1a1109"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(5, 0); ctx.lineTo(-7, 7); ctx.stroke();
-          ctx.strokeStyle = "#ff7838"; ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(5, 0); ctx.lineTo(-7, 7); ctx.stroke();
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-    });
-  }
-
   function drawBreacherZombie(ctx, br) {
     const Assets = DH.ENGINE.Assets;
     const key = Assets.enemySpriteKey(br.typeId || "walker", 0);
@@ -463,7 +387,7 @@
     ctx.translate(br.x, br.y);
     ctx.fillStyle = "rgba(16, 12, 8, 0.44)";
     ctx.beginPath(); ctx.ellipse(lx * 0.4, 4, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
-    P.drawFigure(ctx, key, br.arrived || br.typeId === "governor_tank" ? null : br.typeId === "swat" ? "stomp" : "shamble", br.animPhase,
+    P.drawFigure(ctx, key, br.typeId === "governor_tank" ? null : br.typeId === "swat" ? "stomp" : "shamble", br.animPhase,
       lx, 5, (DH.DATA.ENEMIES[br.typeId] || {}).spriteH || 44, br.facing < 0, tilt, 1, 1);
     if (br.lungeTimer > 0.06) {
       ctx.strokeStyle = "#ff523d"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
@@ -474,50 +398,6 @@
         ctx.stroke();
       }
     }
-    ctx.restore();
-  }
-
-  function drawLaneBarrier(ctx, b, state) {
-    const Assets = DH.ENGINE.Assets;
-    const key = b.status === "breaching" && b.hpPct < 0.45 ? "barrier_cracked" : (b.sprite || "barrier_highway");
-    const img = Assets && Assets.get(key);
-    const shaking = b.shakeTimer > 0;
-    const jx = shaking ? Math.sin(state.time * 58) * 3.5 : 0;
-    const jy = shaking ? Math.cos(state.time * 46) * 1.8 : 0;
-    const rot = shaking ? Math.sin(state.time * 42) * 0.045 : 0;
-
-    ctx.save();
-    ctx.translate(b.x, b.y);
-
-    // Contact shadow
-    ctx.fillStyle = "rgba(16, 11, 7, 0.48)";
-    ctx.beginPath(); ctx.ellipse(0, 12, 46, 20, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Pulsing red danger halo while zombies are actively breaking through!
-    if (b.status === "breaching") {
-      const pulse = 0.5 + 0.5 * Math.sin(state.time * 9);
-      ctx.strokeStyle = "rgba(255, 72, 48, " + (0.55 + pulse * 0.45).toFixed(2) + ")";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.ellipse(0, 8, 48 + pulse * 8, 25 + pulse * 4, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-
-    if (img) {
-      if (shaking) ctx.filter = "brightness(1.22)";
-      P.drawSpriteAnchored(ctx, img, jx, 22 + jy, 78, false, rot, 1, 1);
-      ctx.filter = "none";
-    }
-
-    if (b.status === "breaching") {
-      const rem = Math.max(1, Math.ceil(b.breachDuration - b.breachTimer));
-      const bob = Math.sin(state.time * 12) * 2.5;
-      P.drawMiniHpBar(ctx, 0, -54, 68, 7.5, b.hpPct, "#ff5c38");
-      ctx.fillStyle = "rgba(155, 22, 16, 0.94)";
-      ctx.strokeStyle = "#ffd447"; ctx.lineWidth = 2;
-      P.roundRect(ctx, -64, -78 + bob, 128, 19, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fff5d6"; ctx.font = "900 10px Segoe UI, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("⚠️ NEUER WEG IN " + rem + "s!", 0, -65 + bob);
-    }
-
     ctx.restore();
   }
 
@@ -580,11 +460,7 @@
     drawCorpses: drawCorpses,
     drawScavengeSpot: drawScavengeSpot,
     drawReinforceDrop: drawReinforceDrop,
-    drawHiddenPathGroundMask: drawHiddenPathGroundMask,
-    drawCoverPatch: drawCoverPatch,
-    drawBreachedRubbleAndArrows: drawBreachedRubbleAndArrows,
     drawBreacherZombie: drawBreacherZombie,
-    drawLaneBarrier: drawLaneBarrier,
     drawWaveCallBeacon: drawWaveCallBeacon,
     drawDebugOverlay: drawDebugOverlay,
   });

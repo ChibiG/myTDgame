@@ -11,6 +11,7 @@
       place: 4, // place on the world map (src/data/world.js)
       maxTowerTier: 3, // towers cannot be upgraded further on this map
       theme: "highway",
+      ambience: "meadow",
       mapImage: "map_highway",
       sanctuaryLabel: "ZUFLUCHT",
       sanctuaryY: 350,
@@ -64,11 +65,11 @@
 
       scavengeSpots: [
         {
-          id: "scav_police", name: "Polizeiwagen #47", type: "police", x: 180, y: 412,
+          id: "scav_police", name: "Polizeiwagen #47", type: "police", x: 168, y: 384,
           scrapReward: 55, bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!",
         },
         {
-          id: "scav_ambulance", name: "Krankenwagen", type: "ambulance", x: 1020, y: 192,
+          id: "scav_ambulance", name: "Krankenwagen", type: "ambulance", x: 1055, y: 228,
           scrapReward: 50, bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!",
         },
         {
@@ -84,7 +85,6 @@
           id: "bar_highway_1",
           pathIndex: 1,
           name: "Versteckter Waldweg",
-          sprite: "barrier_highway",
           x: 152,
           y: 576,
           unlockWave: 3,
@@ -92,12 +92,6 @@
           breacherCount: 4,
           breacherType: "walker",
           debrisColor: "#6d8c46",
-          coverPatches: [
-            { sprite: "cover_forest", x: 52, y: 632, h: 118, threshold: 0.78 },
-            { sprite: "cover_bramble", x: 148, y: 586, h: 114, threshold: 0.52 },
-            { sprite: "cover_forest", x: 254, y: 578, h: 116, threshold: 0.28 },
-            { sprite: "cover_bramble", x: 356, y: 598, h: 106, threshold: 0.08 },
-          ],
         },
       ],
 
@@ -125,6 +119,7 @@
       place: 6,
       maxTowerTier: 4,
       theme: "farm",
+      ambience: "autumn",
       mapImage: "map_farm",
       sanctuaryLabel: "SCHEUNE",
       sanctuaryY: 405,
@@ -184,7 +179,7 @@
           scrapReward: 55, bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!",
         },
         {
-          id: "f_scav_truck", name: "Sheriff-Wagen", type: "police", x: 145, y: 295,
+          id: "f_scav_truck", name: "Sheriff-Wagen", type: "police", x: 200, y: 288,
           scrapReward: 65, bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!",
         },
       ],
@@ -196,7 +191,6 @@
           id: "bar_farm_1",
           pathIndex: 1,
           name: "Versteckter Süd-Feldweg",
-          sprite: "barrier_farm",
           x: 162,
           y: 538,
           unlockWave: 3,
@@ -204,12 +198,6 @@
           breacherCount: 4,
           breacherType: "walker",
           debrisColor: "#c8a052",
-          coverPatches: [
-            { sprite: "cover_farm", x: 64, y: 552, h: 118, threshold: 0.78 },
-            { sprite: "cover_farm", x: 166, y: 540, h: 114, threshold: 0.50 },
-            { sprite: "cover_bramble", x: 264, y: 492, h: 108, threshold: 0.24 },
-            { sprite: "cover_farm", x: 344, y: 444, h: 98, threshold: 0.08 },
-          ],
         },
       ],
 
@@ -236,6 +224,7 @@
       place: 11,
       maxTowerTier: 4,
       theme: "prison",
+      ambience: "yard",
       mapImage: "map_prison",
       sanctuaryLabel: "ZELLENBLOCK C",
       sanctuaryY: 345,
@@ -303,7 +292,6 @@
           id: "bar_prison_1",
           pathIndex: 1,
           name: "Verschütteter Süd-Hof",
-          sprite: "barrier_prison",
           x: 136,
           y: 506,
           unlockWave: 3,
@@ -311,12 +299,6 @@
           breacherCount: 1,
           breacherType: "governor_tank",
           debrisColor: "#93a3b0",
-          coverPatches: [
-            { sprite: "cover_prison", x: 52, y: 548, h: 118, threshold: 0.76 },
-            { sprite: "cover_prison", x: 146, y: 510, h: 116, threshold: 0.48 },
-            { sprite: "cover_prison", x: 248, y: 486, h: 112, threshold: 0.22 },
-            { sprite: "cover_prison", x: 344, y: 482, h: 100, threshold: 0.08 },
-          ],
         },
       ],
 

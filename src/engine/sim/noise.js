@@ -3,6 +3,34 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
 
+  // How much faster the dead walk once the camp is loud, and how fast it gets quiet again
+  const STAGES = [
+    { from: 80, speed: 1.15, text: "🔊 SEHR LAUT! Alle Gegner laufen 15 % schneller. Bei 100 % kommt eine Zusatz-Herde!" },
+    { from: 50, speed: 1.08, text: "🔊 Der Lärm lockt sie an: Alle Gegner laufen 8 % schneller." },
+  ];
+  const DECAY_PER_SECOND = 5;
+
+  function noiseStage(noise) {
+    return STAGES.find(function (s) { return noise >= s.from; }) || null;
+  }
+
+  function noiseSpeedMult(state) {
+    const stage = noiseStage(state.noise);
+    return stage ? stage.speed : 1;
+  }
+
+  function updateNoise(state, step) {
+    if (state.noiseGraceTimer > 0) state.noiseGraceTimer = Math.max(0, state.noiseGraceTimer - step);
+    const stage = noiseStage(state.noise);
+    // Each stage is explained once per battle, after that the meter is enough
+    if (stage && stage.from > state.noiseWarned) {
+      state.noiseWarned = stage.from;
+      DH.ENGINE.Audio.play("groan");
+      if (DH.UI.showAlert) DH.UI.showAlert(stage.text, "horde", 4);
+    }
+    state.noise = Math.max(0, state.noise - DECAY_PER_SECOND * step);
+  }
+
   /**
    * Adds raw noise. Difficulty scaling and Decoy Mast absorption are applied here and only here.
    * Tuned so Noise builds gradually and bonus hordes trigger sparingly!
@@ -77,6 +105,8 @@
 
   Object.assign(P, {
     addNoise: addNoise,
+    updateNoise: updateNoise,
+    noiseSpeedMult: noiseSpeedMult,
     getDecoyAbsorption: getDecoyAbsorption,
   });
 })(window.Deadhold);

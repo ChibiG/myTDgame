@@ -17,14 +17,13 @@
 
     if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 28);
     if (state.hordeFlash > 0) state.hordeFlash = Math.max(0, state.hordeFlash - dt * 1.4);
-    if (state.noiseGraceTimer > 0) state.noiseGraceTimer = Math.max(0, state.noiseGraceTimer - step);
     if (state.frenzyTimer > 0) state.frenzyTimer = Math.max(0, state.frenzyTimer - step);
     if (state.ammoBuffTimer > 0) state.ammoBuffTimer = Math.max(0, state.ammoBuffTimer - step);
     if (state.neganTributeTimer > 0) state.neganTributeTimer = Math.max(0, state.neganTributeTimer - step);
     if (state.skillCooldowns.scouts > 0) state.skillCooldowns.scouts = Math.max(0, state.skillCooldowns.scouts - step);
     if (state.skillCooldowns.napalm > 0) state.skillCooldowns.napalm = Math.max(0, state.skillCooldowns.napalm - step);
 
-    if (state.noise > 0) state.noise = Math.max(0, state.noise - 6.2 * step);
+    P.updateNoise(state, step);
 
     state.scavengeSpots.forEach(function (s) {
       if (!s.looted) s.pulse += step * 3.2;
@@ -57,6 +56,9 @@
     isTowerUnlocked: P.isTowerUnlocked,
     isSkillUnlocked: P.isSkillUnlocked,
     isInDark: P.isInDark,
+    usableAt: P.usableAt,
+    heroInTank: P.heroInTank,
+    commandHeroUse: P.commandHeroUse,
     sellTower: P.sellTower,
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,
@@ -68,6 +70,7 @@
     isInRickAura: P.isInHeroLeaderAura,
     isInHeroLeaderAura: P.isInHeroLeaderAura,
     addNoise: P.addNoise,
+    noiseSpeedMult: P.noiseSpeedMult,
     grantHeroXp: P.grantHeroXp,
   };
 })(window.Deadhold);

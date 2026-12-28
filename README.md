@@ -51,11 +51,11 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
   - **Daryl Dixon** (Lautlose Armbrust, treuer Hund *Dog* als Blocker, *Spreng-Bolzen!*)
   - **Michonne** (Katana-Flächenhiebe, hohes Tempo & Ausweichen, *Klingensturm!*)
   - **Negan** (*Lucille*, Rüstungsbruch & Homerun-Rückstoß, *Lucille Smash!*)
-- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
+- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*: ab 50 % und 80 % laufen alle Gegner schneller, bei 100 % kommt eine Zusatz-Herde), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
 
 ## Steuerung (Windows 11)
 - **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen
 - **Rechtsklick:** Aktiven Zielmodus abbrechen **oder** Held direkt dorthin bewegen
 - **`1`** Held • **`Q`** Helden-Ultimate • **`2`** Späher-Trupp • **`3`** Napalm-Schlag
 - **Totenkopf auf der Karte:** Welle starten oder früher rufen (Früh-Bonus & -30% Cooldown!)
-- **`Leertaste`** Pause • **`Tab`** 1x/2x Tempo • **`M`** Ton • **`H`** Handbuch • **`F1`** Dev-Tools
+- **`Leertaste`** Pause • **`Tab`** 1x/2x Tempo • **`M`** Ton aus, 🔊 öffnet die Lautstärke (10-%-Schritte) • **`H`** Handbuch • **`F1`** Dev-Tools

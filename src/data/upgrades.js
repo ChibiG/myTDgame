@@ -1,65 +1,52 @@
 // Streamlined Single-Attribute Global Camp Upgrades ("Werkstatt") — 1 Bold Noticeable Stat per Pillar!
 (function (DH) {
+  const PER_RANK = 0.10;
+
+  function percent(r) { return "+" + Math.round(r * PER_RANK * 100) + " %"; }
+
+  /** One line of the comparison: a tower with the value it really has at this upgrade level. */
+  function tower(id, field) {
+    const def = DH.DATA.TOWERS[id];
+    return { label: def.name, towerId: id, value: function (r) { return Math.round(def[field] * (1 + r * PER_RANK)); } };
+  }
+
   DH.DATA.UPGRADE_PILLARS = [
     {
-      id: "up_wt",
-      name: "Wachturm-Kaliber",
-      icon: "🎯",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "+10% Schaden / Stufe",
-      desc: "Alle Wachtürme, Armbrüste & .50-Cal Sniper verursachen pro Stufe +10% mehr Schaden.",
-      formatTotal: function (r) { return "+" + r * 10 + "% Wachturm-Schaden"; },
+      id: "up_wt", name: "Wachturm-Kaliber", icon: "🎯", maxRank: 3, costs: [1, 2, 3],
+      desc: "Mehr Schaden pro Schuss für Wachtürme, Armbrüste und Scharfschützen.",
+      total: percent,
+      examples: [tower("watchtower_1", "damage"), tower("crossbow_nest", "damage"), tower("sniper_nest", "damage")],
     },
     {
-      id: "up_bar",
-      name: "Barrikaden-Stahl",
-      icon: "🛡️",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "+10% Soldaten-Leben / Stufe",
-      desc: "Alle Barrikaden-Kämpfer erhalten pro Stufe +10% mehr Leben (Stufe 2+ verhindert zudem Infektion).",
-      formatTotal: function (r) { return "+" + r * 10 + "% Soldaten-Leben"; },
+      id: "up_bar", name: "Barrikaden-Stahl", icon: "🛡️", maxRank: 3, costs: [1, 2, 3],
+      desc: "Mehr Leben für jeden Kämpfer an den Barrikaden.",
+      total: percent,
+      examples: [tower("barricade_1", "soldierHp"), tower("barricade_2", "soldierHp"), tower("barricade_3", "soldierHp")],
+      extras: { 2: "Gefallene Kämpfer verwandeln sich nicht mehr." },
     },
     {
-      id: "up_chem",
-      name: "Brand- & Gift-Mix",
-      icon: "🔥",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "+10% Chemie/Fallen / Stufe",
-      desc: "Erhöht den Schaden aller Molotows, Flammenwerfer, Säure-, Fallen- & Tesla-Türme pro Stufe um +10%.",
-      formatTotal: function (r) { return "+" + r * 10 + "% Chemie/Fallen-Schaden"; },
+      id: "up_chem", name: "Brand- & Gift-Mix", icon: "🔥", maxRank: 3, costs: [1, 2, 3],
+      desc: "Mehr Schaden für Feuer, Säure, Fallen und Strom, auch über Zeit.",
+      total: percent,
+      examples: [tower("chem_1", "damage"), tower("flamethrower", "damage"), tower("tesla_coil", "damage")],
     },
     {
-      id: "up_art",
-      name: "Sprengkraft",
-      icon: "💥",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "+10% Explosionen / Stufe",
-      desc: "Alle Schrott-Geschütze, Miniguns & Rohrmörser teilen pro Stufe +10% härter aus.",
-      formatTotal: function (r) { return "+" + r * 10 + "% Geschütz-Schaden"; },
+      id: "up_art", name: "Sprengkraft", icon: "💥", maxRank: 3, costs: [1, 2, 3],
+      desc: "Mehr Schaden pro Treffer für Geschütze, Miniguns und Rohrmörser.",
+      total: percent,
+      examples: [tower("artillery_1", "damage"), tower("minigun_nest", "damage"), tower("pipe_mortar", "damage")],
     },
     {
-      id: "up_scouts",
-      name: "Späher-Ausbildung",
-      icon: "🪓",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "+10% Späher-Leben / Stufe",
-      desc: "Die Späher aus dem Verstärkungs-Pickup halten pro Stufe +10% mehr aus.",
-      formatTotal: function (r) { return "+" + r * 10 + "% Späher-Leben"; },
+      id: "up_scouts", name: "Späher-Ausbildung", icon: "🪓", maxRank: 3, costs: [1, 2, 3],
+      desc: "Mehr Leben für die beiden Späher, die du mit Taste 2 rufst.",
+      total: percent,
+      examples: [{ label: "Leben je Späher", value: function (r) { return Math.round(DH.DATA.GLOBAL_SKILLS.scouts.hp * (1 + r * PER_RANK)); } }],
     },
     {
-      id: "up_napalm",
-      name: "Napalm-Bereitschaft",
-      icon: "✈️",
-      maxRank: 3,
-      costs: [1, 2, 3],
-      statBadge: "-5s Abklingzeit / Stufe",
-      desc: "Verkürzt die Abklingzeit des Napalm-Luftschlags pro Stufe um 5 Sekunden.",
-      formatTotal: function (r) { return (DH.DATA.GLOBAL_SKILLS.napalm.cooldown - r * 5) + "s Napalm-Abklingzeit"; },
+      id: "up_napalm", name: "Napalm-Bereitschaft", icon: "✈️", maxRank: 3, costs: [1, 2, 3],
+      desc: "Der Napalm-Schlag (Taste 3) ist schneller wieder bereit.",
+      total: function (r) { return "−" + r * 5 + " s"; },
+      examples: [{ label: "Wieder bereit nach", value: function (r) { return DH.DATA.GLOBAL_SKILLS.napalm.cooldown - r * 5 + " s"; } }],
     },
   ];
 

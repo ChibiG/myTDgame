@@ -71,16 +71,8 @@
     zone_wire_elec: "assets/sprites/zone_wire_elec.webp",
     zone_nails: "assets/sprites/zone_nails.webp",
 
-    // Side-Path Lane Barriers (Intact, Cracked, Rubble) + Hidden-Path Camouflage Covers
-    barrier_highway: "assets/sprites/barrier_highway.webp",
-    barrier_farm: "assets/sprites/barrier_farm.webp",
-    barrier_prison: "assets/sprites/barrier_prison.webp",
-    barrier_cracked: "assets/sprites/barrier_cracked.webp",
+    // Rubble as cover for shooters
     barrier_rubble: "assets/sprites/barrier_rubble.webp",
-    cover_forest: "assets/sprites/cover_forest.webp",
-    cover_farm: "assets/sprites/cover_farm.webp",
-    cover_prison: "assets/sprites/cover_prison.webp",
-    cover_bramble: "assets/sprites/cover_bramble.webp",
 
     // Core Enemies + 3 Progressive Damage Stages + Death Poses
     enemy_walker: "assets/sprites/enemy_walker.webp",
@@ -134,7 +126,9 @@
     boss_colonel: "assets/sprites/boss_colonel.webp",
     boss_switchman: "assets/sprites/boss_switchman.webp",
 
-    // 3 Scavenge Wrecks
+    // Loot: vehicles outside, cabinets inside
+    wreck_locker: "assets/sprites/wreck_locker.webp",
+    wreck_medcab: "assets/sprites/wreck_medcab.webp",
     wreck_police: "assets/sprites/wreck_police.webp",
     wreck_ambulance: "assets/sprites/wreck_ambulance.webp",
     wreck_military: "assets/sprites/wreck_military.webp",
@@ -145,6 +139,12 @@
     skill_wave: "assets/ui/skill_wave.webp",
     skill_ult: "assets/ui/skill_ult.webp",
   };
+
+  // Ground and objects that hide the side paths, the path of the image is its key
+  Object.keys(DH.DATA.COVERS).forEach(function (id) {
+    const cover = DH.DATA.COVERS[id];
+    cover.props.concat(cover.ground || []).forEach(function (part) { MANIFEST[part.image] = part.image; });
+  });
 
   function preload() {
     if (typeof Image === "undefined") return;

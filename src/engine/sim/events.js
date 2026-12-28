@@ -71,9 +71,31 @@
     return bestCount >= 3 ? best : null;
   }
 
+  /** Sends the hero to the tank or to a siren, whatever lies under the click. */
+  function commandHeroUse(state, x, y) {
+    const spot = usableAt(state, x, y);
+    if (!spot || !state.hero.alive) return false;
+    P.commandHeroMove(state, spot.x, spot.y + (spot.kind === "tank" ? 30 : 10));
+    if (spot.kind === "siren") P.heroSay(state, "Ich schalte die Sirene ab!");
+    else P.heroSay(state, state.enemies.length > 0 ? "Ich nehme den Panzer!" : "Ich warte im Panzer auf eine Gruppe.");
+    return true;
+  }
+
+  function usableAt(state, x, y) {
+    const sp = state.level.special || {};
+    if (sp.tank && !state.events.tankUsed && Math.abs(x - sp.tank.x) <= 56 && Math.abs(y - sp.tank.y) <= 44) {
+      return { kind: "tank", x: sp.tank.x, y: sp.tank.y };
+    }
+    const siren = (sp.sirens || []).find(function (s, i) { return state.events.sirens[i] && U.dist(x, y, s.x, s.y - 26) <= 42; });
+    return siren ? { kind: "siren", x: siren.x, y: siren.y } : null;
+  }
+
+  function heroInTank(state, tank) {
+    return state.hero.alive && U.dist(state.hero.x, state.hero.y, tank.x, tank.y) <= 62;
+  }
+
   function updateTank(state, tank) {
-    if (state.events.tankUsed || !state.hero.alive) return;
-    if (U.dist(state.hero.x, state.hero.y, tank.x, tank.y) > 62) return;
+    if (state.events.tankUsed || !heroInTank(state, tank)) return;
     const target = biggestCluster(state, tank.x, tank.y, tank.range, tank.radius);
     if (!target) return;
     state.events.tankUsed = true;
@@ -246,6 +268,9 @@
   }
 
   Object.assign(P, {
+    commandHeroUse: commandHeroUse,
+    usableAt: usableAt,
+    heroInTank: heroInTank,
     createEventState: createEventState,
     isTough: isTough,
     isSpecialPathOpen: isSpecialPathOpen,
