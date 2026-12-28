@@ -76,8 +76,8 @@
   function startGame(levelId, heroId, difficulty) {
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Mission.clear();
-    enterBattle(DH.ENGINE.State.createGameState(levelId || "level_1", heroId || "rick", difficulty || "normal", save));
-    DH.UI.showAlert(state.level.name + " – Baue Türme und klicke auf den Totenkopf für Welle 1!", "info", 5);
+    enterBattle(DH.ENGINE.State.createGameState(levelId || DH.DATA.LEVEL_ORDER[0], heroId || "rick", difficulty || "normal", save));
+    DH.UI.showAlert(state.level.name + " – Klicke auf den Totenkopf für Welle 1! " + state.level.specialText, "info", 9);
   }
 
   function returnToTitle() {
@@ -273,7 +273,7 @@
         state.mode = state.mode === "skill_scouts" ? null : "skill_scouts";
       }
     } else if (key === "3") {
-      if (state.skillCooldowns.napalm <= 0) {
+      if (state.skillCooldowns.napalm <= 0 && DH.ENGINE.Sim.isSkillUnlocked(state, "napalm")) {
         DH.UI.RingMenu.close(state);
         state.mode = state.mode === "skill_napalm" ? null : "skill_napalm";
       }
@@ -321,7 +321,7 @@
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
 
-    state = DH.ENGINE.State.createGameState(save.selectedLevel || "level_1", save.selectedHero || "rick", "normal", save);
+    state = DH.ENGINE.State.createGameState(save.selectedLevel, save.selectedHero || "rick", "normal", save);
     state.screen = "title";
     state.paused = true;
 
@@ -330,7 +330,7 @@
       {
         startGame: startGame,
         restartGame: function () {
-          startGame(state ? state.levelId : "level_1", state ? state.heroId : "rick", state ? state.difficulty : "normal");
+          startGame(state ? state.levelId : DH.DATA.LEVEL_ORDER[0], state ? state.heroId : "rick", state ? state.difficulty : "normal");
         },
         returnToTitle: returnToTitle,
         resumeMission: resumeMission,
@@ -362,7 +362,7 @@
         enterSkillMode: function (modeName) {
           if (!state) return;
           const cd = modeName === "skill_scouts" ? state.skillCooldowns.scouts : state.skillCooldowns.napalm;
-          if (cd > 0) return;
+          if (cd > 0 || !DH.ENGINE.Sim.isSkillUnlocked(state, modeName.replace("skill_", ""))) return;
           DH.UI.RingMenu.close(state);
           state.mode = state.mode === modeName ? null : modeName;
         },

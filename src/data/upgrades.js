@@ -1,4 +1,4 @@
-// Streamlined Single-Attribute Global Camp Upgrades ("Alexandria-Werkstatt") — 1 Bold Noticeable Stat per Pillar!
+// Streamlined Single-Attribute Global Camp Upgrades ("Werkstatt") — 1 Bold Noticeable Stat per Pillar!
 (function (DH) {
   DH.DATA.UPGRADE_PILLARS = [
     {
@@ -79,7 +79,6 @@
       speedMult: 0.92,
       noiseMult: 0.65,
       startScrapBonus: 55,
-      bonusStars: 0,
       sub: "24 Leben • -22% HP • +55 Schrott",
     },
     normal: {
@@ -92,7 +91,6 @@
       speedMult: 1.0,
       noiseMult: 1.0,
       startScrapBonus: 0,
-      bonusStars: 0,
       sub: "18 Leben • Knallharte Herde",
     },
     veteran: {
@@ -105,8 +103,7 @@
       speedMult: 1.05,
       noiseMult: 1.15,
       startScrapBonus: -15,
-      bonusStars: 2,
-      sub: "12 Leben • ab +30% HP • +2 Bonus-Sterne",
+      sub: "12 Leben • ab +30% HP • Medaille 🔥",
     },
     apocalypse: {
       id: "apocalypse",
@@ -118,8 +115,7 @@
       speedMult: 1.10,
       noiseMult: 1.28,
       startScrapBonus: -25,
-      bonusStars: 3, // on top of the Veteran bonus
-      sub: "8 Leben • ab +62% HP • +5 Bonus-Sterne",
+      sub: "8 Leben • ab +62% HP • Medaille 💀",
     },
   };
 

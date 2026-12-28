@@ -48,7 +48,7 @@
 
       if (p.headshotChance && Math.random() < p.headshotChance) {
         isHeadshot = true;
-        dmg = e.def.isBoss ? dmg * 2.1 : e.hp + 999;
+        dmg = P.isTough(e.def) ? dmg * 2.1 : e.hp + 999;
         DH.ENGINE.Audio.play("headshot");
       } else if (p.critChance && Math.random() < p.critChance) {
         isCrit = true;
@@ -59,7 +59,7 @@
       P.applyBurn(e, p.burnDps, p.burnDuration, p);
       P.applyBleed(e, p.bleedDps, p.bleedDuration, p);
       P.applySlow(e, p.slowAmount, p.slowDuration);
-      if (p.stunDuration && !e.def.isBoss) {
+      if (p.stunDuration && !P.isTough(e.def)) {
         P.applyStun(e, p.stunDuration);
       }
 

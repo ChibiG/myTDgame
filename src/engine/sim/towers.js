@@ -52,7 +52,7 @@
 
     return {
       def: def,
-      range: Math.round(range),
+      range: Math.round(range * P.darkRangeMult(state, tower)),
       damage: Math.round(damage),
       fireRate: fireRate,
       rawNoise: noise, // what the tower emits; addNoise() applies the Decoy Mast
@@ -64,10 +64,15 @@
     };
   }
 
+  /** New tower types appear one after the other in the campaign (DH.DATA.UNLOCKS). */
+  function isTowerUnlocked(state, baseType) {
+    return state.level.place >= DH.DATA.UNLOCKS.towers[baseType];
+  }
+
   function buildTower(state, padId, towerDefId) {
     const pad = state.pads.find(function (p) { return p.id === padId; });
     const def = DH.DATA.TOWERS[towerDefId];
-    if (!pad || pad.towerId || !def || state.scrap < def.cost) return null;
+    if (!pad || pad.towerId || !def || state.scrap < def.cost || !isTowerUnlocked(state, def.baseType)) return null;
 
     state.scrap -= def.cost;
     const nearest = U.nearestPointOnPaths(state.paths, pad.x, pad.y);
@@ -100,6 +105,7 @@
 
   /** Each map limits how far towers can be upgraded (maxTowerTier in the level data). */
   function isTierAllowed(state, def) {
+    if (def.tier === 4 && state.level.place < DH.DATA.UNLOCKS.specs[def.baseType]) return false;
     return def.tier <= (state.level.maxTowerTier || 4);
   }
 
@@ -383,7 +389,7 @@
     for (let jump = 0; jump < (def.chainCount || 4) && cur; jump++) {
       hitIds[cur.id] = true;
       chainPts.push({ x: cur.x, y: cur.y - 12 });
-      if (!cur.def.isBoss && def.stunDuration) P.applyStun(cur, def.stunDuration);
+      if (!P.isTough(cur.def) && def.stunDuration) P.applyStun(cur, def.stunDuration);
       if (def.slowAmount) {
         P.applySlow(cur, def.slowAmount, def.slowDuration || 2.0);
       }
@@ -412,6 +418,7 @@
     buildTower: buildTower,
     upgradeTower: upgradeTower,
     isTierAllowed: isTierAllowed,
+    isTowerUnlocked: isTowerUnlocked,
     syncBarricadeSoldiers: syncBarricadeSoldiers,
     sellTower: sellTower,
     setBarricadeRally: setBarricadeRally,

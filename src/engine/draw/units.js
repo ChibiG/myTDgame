@@ -476,10 +476,8 @@
   }
 
   function gaitOf(e) {
-    if (e.typeId === "runner") return "run";
-    if (e.typeId === "swat" || e.typeId === "bloater" || e.def.isBoss) return "stomp";
-    if (e.typeId === "raider" || e.typeId === "whisperer") return "walk";
-    return "shamble";
+    if (e.def.gait) return e.def.gait;
+    return e.def.isBoss ? "stomp" : "shamble";
   }
 
   function drawEnemy(ctx, e, state) {
@@ -520,14 +518,7 @@
     sqX *= swing.sqX * (1 - hitP * 0.11);
     sqY *= swing.sqY * (1 + hitP * 0.10);
 
-    let spriteH = 44;
-    if (e.typeId === "crawler") spriteH = 31;
-    else if (e.typeId === "runner") spriteH = 43;
-    else if (e.typeId === "swat") spriteH = 50;
-    else if (e.typeId === "bloater") spriteH = 55;
-    else if (e.typeId === "raider" || e.typeId === "whisperer") spriteH = 47;
-    else if (e.typeId === "juggernaut" || e.typeId === "barn_alpha") spriteH = 86;
-    else if (e.typeId === "governor_tank") spriteH = 82;
+    const spriteH = def.spriteH || 44;
 
     ctx.save();
     ctx.translate(e.x, e.y);
@@ -543,7 +534,7 @@
     const shScale = Math.max(0.45, 1 - airZ / 110);
     ctx.fillStyle = "rgba(16, 12, 8, " + (0.45 * shScale).toFixed(2) + ")";
     ctx.beginPath();
-    ctx.ellipse(lungeX * 0.35, 4, (def.isTank ? 42 : def.isBoss ? 30 : def.radius * 1.15) * shScale, (def.isBoss ? 14 : 7) * shScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(lungeX * 0.35, 4, (def.isTank ? 42 : def.isBoss ? 30 : def.radius * 1.15) * shScale, (def.isBoss ? 14 : def.isMiniBoss ? 10 : 7) * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (selected || e.isHordeBonus) {
@@ -597,9 +588,9 @@
       ctx.fillStyle = "#ffe55c"; ctx.fillText("✦", 0, -spriteH - 10);
     }
 
-    if (e.hp < e.maxHp || def.isBoss) {
+    if (e.hp < e.maxHp || def.isBoss || def.isMiniBoss) {
       const barW = def.isBoss ? 64 : Math.max(26, def.radius * 2.1);
-      P.drawMiniHpBar(ctx, 0, -spriteH - 4, barW, def.isBoss ? 7 : 4.5, e.hp / e.maxHp, def.isBoss ? "#ff3d3d" : "#4ee048");
+      P.drawMiniHpBar(ctx, 0, -spriteH - 4, barW, def.isBoss ? 7 : 4.5, e.hp / e.maxHp, def.isBoss ? "#ff3d3d" : def.isMiniBoss ? "#ff9a2e" : "#4ee048");
     }
     ctx.restore();
   }

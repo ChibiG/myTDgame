@@ -1,11 +1,20 @@
-// Image Asset Preloader (3 Maps + 56 Transparent PNG Sprites incl. Tier-3 Upgrades, Pickup, Damage/Death + 4 UI Icons)
+// Image Asset Preloader (12 Maps + Transparent Sprites incl. Tier-3 Upgrades, Pickup, Damage/Death + 4 UI Icons)
 (function (DH) {
   const images = {};
   let ready = false;
 
   const MANIFEST = {
-    // 3 Hand-Painted Battle Maps
+    // Hand-Painted Battle Maps
     map_highway: "assets/maps/map_highway.webp",
+    map_atlanta: "assets/maps/map_atlanta.webp",
+    map_quarry: "assets/maps/map_quarry.webp",
+    map_lab: "assets/maps/map_lab.webp",
+    map_town: "assets/maps/map_town.webp",
+    map_cells: "assets/maps/map_cells.webp",
+    map_wallcity: "assets/maps/map_wallcity.webp",
+    map_field: "assets/maps/map_field.webp",
+    map_market: "assets/maps/map_market.webp",
+    map_railyard: "assets/maps/map_railyard.webp",
     world_map: "assets/maps/world_map.webp",
     map_farm: "assets/maps/map_farm.webp",
     map_prison: "assets/maps/map_prison.webp",
@@ -99,6 +108,32 @@
     boss_alpha: "assets/sprites/boss_alpha.webp",
     boss_tank: "assets/sprites/boss_tank.webp",
 
+    // Enemies, minibosses and bosses of the season maps
+    enemy_inmate: "assets/sprites/enemy_inmate.webp",
+    enemy_inmate_d1: "assets/sprites/enemy_inmate_d1.webp",
+    enemy_inmate_d2: "assets/sprites/enemy_inmate_d2.webp",
+    enemy_inmate_d3: "assets/sprites/enemy_inmate_d3.webp",
+    enemy_inmate_dead: "assets/sprites/enemy_inmate_dead.webp",
+    enemy_sick: "assets/sprites/enemy_sick.webp",
+    enemy_sick_d1: "assets/sprites/enemy_sick_d1.webp",
+    enemy_sick_d2: "assets/sprites/enemy_sick_d2.webp",
+    enemy_sick_d3: "assets/sprites/enemy_sick_d3.webp",
+    enemy_sick_dead: "assets/sprites/enemy_sick_dead.webp",
+    enemy_guard: "assets/sprites/enemy_guard.webp",
+    enemy_tracker: "assets/sprites/enemy_tracker.webp",
+    mini_tanker: "assets/sprites/mini_tanker.webp",
+    mini_colossus: "assets/sprites/mini_colossus.webp",
+    mini_trucker: "assets/sprites/mini_trucker.webp",
+    mini_voss_gun: "assets/sprites/mini_voss_gun.webp",
+    mini_voss_axe: "assets/sprites/mini_voss_axe.webp",
+    mini_well: "assets/sprites/mini_well.webp",
+    mini_riot: "assets/sprites/mini_riot.webp",
+    mini_arena: "assets/sprites/mini_arena.webp",
+    mini_blade: "assets/sprites/mini_blade.webp",
+    mini_roof: "assets/sprites/mini_roof.webp",
+    boss_colonel: "assets/sprites/boss_colonel.webp",
+    boss_switchman: "assets/sprites/boss_switchman.webp",
+
     // 3 Scavenge Wrecks
     wreck_police: "assets/sprites/wreck_police.webp",
     wreck_ambulance: "assets/sprites/wreck_ambulance.webp",
@@ -165,7 +200,8 @@
     if (typeId === "walker" || typeId === "turned" || typeId === "crawler") return "enemy_walker";
     if (typeId === "runner") return "enemy_runner";
     if (typeId === "swat") return "enemy_swat";
-    return null;
+    const def = DH.DATA.ENEMIES[typeId];
+    return (def && def.damageFamily) || null;
   }
 
   function enemySpriteKey(typeId, damageStage) {
@@ -173,6 +209,8 @@
     if (fam && damageStage >= 1 && damageStage <= 3) {
       return fam + "_d" + damageStage;
     }
+    const def = DH.DATA.ENEMIES[typeId];
+    if (def && def.sprite) return def.sprite;
     switch (typeId) {
       case "runner": return "enemy_runner";
       case "swat": return "enemy_swat";

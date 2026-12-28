@@ -17,11 +17,26 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 - **Aufbau:** Spielwerte in `src/data`, Regeln in `src/engine/sim`, Zeichnen in `src/engine/draw`, Oberfläche in `src/ui`. Neue Dateien müssen in `index.html` eingetragen werden; die Tests laden dieselbe Liste.
 
 ## Enthaltene Features
-- **Weltkarte als Hauptmenü** mit 20 Plätzen für die Staffeln 1 bis 4. Ein neues Level bekommt in `src/data/levels.js` mit `place` seinen Platz, die Straße steht in `src/data/world.js`.
-- **3 handgebaute Kampagnen-Karten:**
-  1. **Highway 85 – Blockade** (10 Wellen • Türme bis Stufe 2 • Boss: *Gefängnis-Juggernaut*)
-  2. **Hershels Farm – Scheune** (10 Wellen • Savior-Plünderer & Flüsterer • Türme bis Stufe 3 • Boss: *Scheunen-Herden-Alpha*)
-  3. **West Georgia Gefängnishof** (12 Wellen • Doppel-Durchbruch • Türme bis Stufe 4 • Endboss: *Der Governor im Panzer*)
+- **Weltkarte als Hauptmenü** mit 12 Karten, drei je Staffel. Ein Level bekommt mit `place` seinen Platz, die Straße und alle Freischaltungen stehen in `src/data/world.js`.
+- **12 Karten mit eigener Besonderheit** (Wege, Wellen und Besonderheiten in `src/data/levels.js` und `src/data/campaign.js`, Regeln dazu in `src/engine/sim/events.js`):
+
+| Nr. | Karte | Boss oder Miniboss | Besonderheit |
+|---|---|---|---|
+| 1 | Atlanta – Innenstadt | Panzer-Soldat | Panzer mit einer letzten Granate |
+| 2 | Lager am Steinbruch | Lager-Koloss | Nacht: weniger Reichweite abseits der Feuer |
+| 3 | Seuchenzentrum | **Juggernaut** | Selbstzerstörung in der letzten Welle |
+| 4 | Highway 85 | Trucker | Herde, die bei wenig Lärm vorbeizieht |
+| 5 | Kleinstadt – Rosies Bar | Rolf und Kalle Voss | Schützen nutzen Deckung |
+| 6 | Hershels Farm | Brunnen-Beißer, **Scheunen-Alpha** | Scheune bricht von innen auf |
+| 7 | Gefängnis – Zellenblock | Riot-Wärter | Zwei Türen öffnen neue Wege |
+| 8 | Eichenwall – Die Arena | Arena-Beißer | Arena öffnet sich mitten auf der Karte |
+| 9 | Sturm auf das Außenfeld | Die Klinge, **Oberst Harrow** | Sirenen treiben den Lärm hoch |
+| 10 | Supermarkt Mega-Kauf | Dachstürzer | Beißer fallen durch das Dach |
+| 11 | West Georgia Gefängnishof | Riot-Wärter, **Der Governor im Panzer** | Panzer reißt den Zaun ein |
+| 12 | Endstation – Güterbahnhof | **Der Weichensteller** | Scharfschützen und Lautsprecher |
+
+- **Freischaltung Schritt für Schritt:** Geschütz ab Karte 2, Chemie und Daryl ab 3, Fallen ab 4, Napalm ab 5, Michonne ab 7, Spezialisierungen von Karte 6 bis 10, Negan nach Karte 12.
+- **Sterne:** 3 je Karte, zusammen genau der Preis der ganzen Werkstatt. Veteran und Apokalypse geben eine Medaille.
 - **15 Türme (5 Basis-Türme Lv 1–3 + 10 Stufe-4-Spezialisierungen):**
   - **Wachturm** → *Armbrust-Nest (0 Lärm)* / *.50-Cal Scharfschütze*
   - **Barrikaden-Posten** (mit Wegpunkt für die Kämpfer) → *Riot-Schildwall (infektionsimmun)* / *Plünderer-Trupp (+Schrott)*
@@ -33,7 +48,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
   - **Daryl Dixon** (Lautlose Armbrust, treuer Hund *Dog* als Blocker, *Spreng-Bolzen!*)
   - **Michonne** (Katana-Flächenhiebe, hohes Tempo & Ausweichen, *Klingensturm!*)
   - **Negan** (*Lucille*, Rüstungsbruch & Homerun-Rückstoß, *Lucille Smash!*)
-- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Alexandria-Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
+- **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
 
 ## Steuerung (Windows 11)
 - **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen

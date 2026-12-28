@@ -41,6 +41,7 @@
     P.updateEnemyShots(state, step);
     P.updateZones(state, step);
     P.updateEnemies(state, step);
+    P.updateEvents(state, step);
     P.updateEffects(state, step);
     P.checkOutcome(state);
   }
@@ -53,6 +54,9 @@
     buildTower: P.buildTower,
     upgradeTower: P.upgradeTower,
     isTierAllowed: P.isTierAllowed,
+    isTowerUnlocked: P.isTowerUnlocked,
+    isSkillUnlocked: P.isSkillUnlocked,
+    isInDark: P.isInDark,
     sellTower: P.sellTower,
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,

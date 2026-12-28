@@ -25,7 +25,7 @@
     }
   }
 
-  function spawnEnemy(state, typeId, pathIndex, isHordeBonus, overridePos, waveNum) {
+  function spawnEnemy(state, typeId, pathIndex, isHordeBonus, overridePos, waveNum, extra) {
     const def = DH.DATA.ENEMIES[typeId];
     if (!def) return null;
     const pIdx = pathIndex || 0;
@@ -34,9 +34,9 @@
     const mapMult = ((state.level && state.level.mapHpMult) || 1.0) *
       ((state.level.difficultyHpMult && state.level.difficultyHpMult[state.difficulty]) || 1.0);
     // Steep Kingdom-Rush wave + map escalation: Wave 1 demands towers immediately, Maps 2 & 3 scale cleanly!
-    const waveScale = def.isBoss ? 1.0 : 1.0 + Math.max(0, state.waveIndex - 1) * ((state.level && state.level.waveHpGrowth) || 0.115);
+    const waveScale = P.isTough(def) ? 1.0 : 1.0 + Math.max(0, state.waveIndex - 1) * ((state.level && state.level.waveHpGrowth) || 0.115);
     const maxHp = Math.round(def.hp * diffMult * mapMult * waveScale);
-    const laneJitter = def.isBoss ? 0 : pIdx === 0 ? U.rand(-15, 15) : U.rand(-9, 9);
+    const laneJitter = P.isTough(def) ? 0 : pIdx === 0 ? U.rand(-15, 15) : U.rand(-9, 9);
     const startSample = U.samplePath(pathData, 0, laneJitter);
 
     let startDist = 0;
@@ -94,6 +94,7 @@
       knockVz: 0,
       airSpin: 0,
     };
+    if (extra) Object.assign(enemy, extra);
     state.enemies.push(enemy);
     return enemy;
   }
@@ -146,9 +147,12 @@
           delay: baseDelay + i * g.interval,
           isHordeBonus: false,
           waveNum: thisWaveNum,
+          hole: g.hole, // falls through the roof here instead of coming along the path
+          herdIndex: g.herd ? i : undefined,
         });
       }
     });
+    P.onWaveStart(state);
     state.waveTotalEnemies = totalInWave;
     state.waveSpawnedEnemies = 0;
     state.waveKilledEnemies = 0;
@@ -167,12 +171,22 @@
     return true;
   }
 
+  const FALL_HEIGHT = 230;
+
+  function spawnQueued(state, item) {
+    const hole = item.hole !== undefined ? state.level.special.holes[item.hole] : null;
+    const extra = {};
+    if (hole) { extra.knockZ = FALL_HEIGHT; extra.knockVz = -40; }
+    if (item.herdIndex !== undefined) { extra.isHerd = true; extra.herdIndex = item.herdIndex; }
+    spawnEnemy(state, item.type, item.path, item.isHordeBonus, hole, item.waveNum, extra);
+  }
+
   function updateWaves(state, step) {
     for (let i = state.spawnQueue.length - 1; i >= 0; i--) {
       const item = state.spawnQueue[i];
       item.delay -= step;
       if (item.delay <= 0) {
-        spawnEnemy(state, item.type, item.path, item.isHordeBonus, null, item.waveNum);
+        spawnQueued(state, item);
         if (!item.isHordeBonus) state.waveSpawnedEnemies += 1;
         state.spawnQueue.splice(i, 1);
       }

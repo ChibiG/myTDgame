@@ -1,4 +1,4 @@
-// Main menu with hero selection, HUD, Alexandria Workshop, Inspector & End Screen
+// Main menu with hero selection, HUD, workshop, Inspector & End Screen
 (function (DH) {
   let alertTimeout = null;
   let els = {};
@@ -174,7 +174,7 @@
     els["btn-end-next"].addEventListener("click", function () {
       els["end-overlay"].classList.add("hidden");
       const s = callbacks.getSave();
-      const nextLid = els["btn-end-next"].dataset.nextLevel || "level_1";
+      const nextLid = els["btn-end-next"].dataset.nextLevel || DH.DATA.LEVEL_ORDER[0];
       s.selectedLevel = nextLid;
       DH.ENGINE.State.writeSave(s);
       callbacks.startGame(nextLid, s.selectedHero || "rick", s.selectedDifficulty || "normal");
@@ -268,6 +268,7 @@
     const availStars = DH.ENGINE.State.getAvailableStars(save);
     els["title-stars"].textContent = save.starsEarned + " Sterne (" + availStars + " frei)";
 
+    if (!DH.ENGINE.State.isHeroUnlocked(save, save.selectedHero)) save.selectedHero = "rick";
     if (!DH.ENGINE.State.isLevelUnlocked(save, save.selectedLevel)) save.selectedLevel = DH.DATA.LEVEL_ORDER[0];
     DH.UI.WorldMap.render(save);
 
@@ -280,16 +281,21 @@
       const prog = (save.heroProgress && save.heroProgress[hid]) || { level: 1, xp: 0 };
       const availPts = DH.ENGINE.State.getHeroAvailableSkillPoints(save, hid);
       const selected = activeHeroId === hid;
+      const unlocked = DH.ENGINE.State.isHeroUnlocked(save, hid);
+      const joinsAt = DH.DATA.UNLOCKS.heroes[hid];
+      const joinText = joinsAt > DH.DATA.LEVEL_ORDER.length ? "Belohnung nach der letzten Karte" : "Ab Karte " + joinsAt;
 
       const btn = document.createElement("button");
-      btn.className = "hero-pick-card" + (selected ? " selected" : "");
+      btn.className = "hero-pick-card" + (selected ? " selected" : "") + (unlocked ? "" : " locked");
+      btn.disabled = !unlocked;
+      btn.title = unlocked ? h.name : joinText;
       btn.dataset.heroId = hid;
       btn.innerHTML =
         '<div class="hero-pick-portrait"><img src="' + h.portrait + '" alt="' + h.name + '" />' +
         (availPts > 0 ? '<span class="hero-pt-badge">+' + availPts + " ⚡</span>" : "") +
         '<span class="lvl-badge">' + prog.level + "</span></div>" +
         '<div class="hero-pick-name">' + h.name + "</div>" +
-        '<div class="hero-pick-role">' + h.role + "</div>";
+        '<div class="hero-pick-role">' + (unlocked ? h.role : "🔒 " + joinText) + "</div>";
 
       btn.addEventListener("click", function () {
         save.selectedHero = hid;
@@ -583,7 +589,8 @@
       els["ammo-buff-pill"].classList.add("hidden");
     }
 
-    const boss = state.enemies.find(function (e) { return e.alive && e.def.isBoss; });
+    const boss = state.enemies.find(function (e) { return e.alive && e.def.isBoss; }) ||
+      state.enemies.find(function (e) { return e.alive && e.def.isMiniBoss; });
     if (boss) {
       els["boss-bar-panel"].classList.remove("hidden");
       els["boss-name"].textContent = "💀 " + boss.def.name.toUpperCase();
@@ -642,6 +649,7 @@
     updateSkillButton(els["btn-skill-ultimate"], h.alive ? h.ultimateCooldown : h.respawnTimer, ultMax, false);
     updateSkillButton(els["btn-skill-scouts"], state.skillCooldowns.scouts, DH.DATA.GLOBAL_SKILLS.scouts.cooldown, state.mode === "skill_scouts");
     updateSkillButton(els["btn-skill-napalm"], state.skillCooldowns.napalm, napalmMax, state.mode === "skill_napalm");
+    els["btn-skill-napalm"].classList.toggle("skill-locked", !DH.ENGINE.Sim.isSkillUnlocked(state, "napalm"));
 
     if (state.mode) {
       els["mode-indicator"].classList.remove("hidden");
@@ -702,7 +710,7 @@
       if (!e) { panel.classList.add("hidden"); return; }
       panel.classList.remove("hidden");
       els["insp-title"].textContent = "☠️ " + e.def.name;
-      els["insp-badge"].textContent = e.def.isBoss ? "BOSS" : e.isHordeBonus ? "LÄRM-HERDE" : "Gegner";
+      els["insp-badge"].textContent = e.def.isBoss ? "BOSS" : e.def.isMiniBoss ? "MINIBOSS" : e.isHordeBonus ? "LÄRM-HERDE" : "Gegner";
       els["insp-stats"].innerHTML =
         statRow("HP", Math.max(0, Math.round(e.hp)) + "/" + e.maxHp) +
         statRow("Rüstung", Math.round(e.armor * 100) + "%") +
@@ -741,13 +749,11 @@
       }
       if ((state.difficulty === "veteran" || state.difficulty === "apocalypse") && !save.hardCompleted[lid]) {
         save.hardCompleted[lid] = true;
-        newStarsAdded += DH.DATA.DIFFICULTIES.veteran.bonusStars;
       }
       if (state.difficulty === "apocalypse" && !save.apocCompleted[lid]) {
         save.apocCompleted[lid] = true;
-        newStarsAdded += DH.DATA.DIFFICULTIES.apocalypse.bonusStars;
       }
-      save.starsEarned += newStarsAdded;
+      save.starsEarned = Math.min(DH.ENGINE.State.maxStars(), save.starsEarned + newStarsAdded);
     } else if (state.waveIndex >= 5 && save.starsEarned === 0) {
       save.starsEarned = 1;
       newStarsAdded = 1;
@@ -771,10 +777,12 @@
       : "💀";
     els["end-title"].textContent = won ? "GEBIET GESICHERT!" : "DAS LAGER IST GEFALLEN";
     els["end-subtitle"].textContent = won
-      ? (unlockedNewMap
+      ? (prevStars === 0 && !nextLid
+          ? "🏁 HAUPTSPIEL GESCHAFFT! " + DH.DATA.HEROES.negan.name + " schließt sich dir an. +" + newStarsAdded + " Vorrats-Sterne!"
+          : unlockedNewMap
           ? "🔓 NEUE KARTE FREIGESCHALTET: " + DH.DATA.LEVELS[nextLid].name + "! +" + newStarsAdded + " Vorrats-Sterne!"
           : newStarsAdded > 0
-            ? "Sieg auf '" + state.level.name + "'! +" + newStarsAdded + " Vorrats-Sterne für die Alexandria-Werkstatt!"
+            ? "Sieg auf '" + state.level.name + "'! +" + newStarsAdded + " Vorrats-Sterne für die Werkstatt!"
             : "Stark verteidigt! Probiere die nächste Karte, Veteran oder einen neuen Helden.")
       : newStarsAdded > 0
         ? "Überrannt in Welle " + state.waveIndex + " – aber du hast 1 Vorrats-Stern für die Werkstatt gerettet!"

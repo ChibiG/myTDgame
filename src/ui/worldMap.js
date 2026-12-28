@@ -86,6 +86,7 @@
     document.getElementById("mission-facts").innerHTML =
       "<li>Beste Welle: <strong>" + save.bestWaves[level.id] + " / " + level.waves.length + "</strong></li>" +
       "<li>Türme ausbaubar bis <strong>Stufe " + level.maxTowerTier + "</strong></li>" +
+      "<li>Besonderheit: " + level.specialText + "</li>" +
       "<li>Held: <strong>" + DH.DATA.HEROES[save.selectedHero].name + "</strong> (Stufe " + save.heroProgress[save.selectedHero].level + ")</li>";
 
     const grid = document.getElementById("difficulty-grid");
@@ -98,7 +99,7 @@
       btn.title = d.name + ": " + d.sub;
       btn.innerHTML =
         '<div class="diff-btn-top">' + d.icon + " " + d.name + "</div>" +
-        '<div class="diff-btn-sub">❤️ ' + d.lives + (did === "veteran" ? " · +2 ⭐" : did === "apocalypse" ? " · +5 ⭐" : "") + "</div>";
+        '<div class="diff-btn-sub">❤️ ' + d.lives + (did === "veteran" ? " · 🔥" : did === "apocalypse" ? " · 💀" : "") + "</div>";
       btn.addEventListener("click", function () {
         save.selectedDifficulty = did;
         DH.ENGINE.State.writeSave(save);

@@ -35,7 +35,7 @@
     } else if (armorPierce) {
       effArmor = effArmor * (1 - U.clamp(armorPierce, 0, 1));
     }
-    let mult = 1 - effArmor;
+    let mult = (1 - effArmor) * P.coverDamageMult(state, enemy);
     if (enemy.vulnTimer > 0) mult *= 1.25; // Distracted by Decoy Mast!
     if (P.isInNeganAura(state, enemy.x, enemy.y)) mult *= 1.15;
 
@@ -266,7 +266,7 @@
     let bestEngagedD = range;
     for (let i = 0; i < state.enemies.length; i++) {
       const e = state.enemies[i];
-      if (!e.alive) continue;
+      if (!e.alive || e.leaving) continue;
       const d = U.dist(x, y, e.x, e.y);
       if (d <= range) {
         if (!e.engagedBy && d < bestFreeD) { bestFreeD = d; bestFree = e; }

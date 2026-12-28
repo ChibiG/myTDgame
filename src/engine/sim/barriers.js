@@ -8,7 +8,7 @@
     for (let i = 0; i < bars.length; i++) {
       if (bars[i].pathIndex === pathIndex && bars[i].status !== "breached") return false;
     }
-    return true;
+    return P.isSpecialPathOpen(state, pathIndex);
   }
 
   function nearestOpenPathIndex(state, x, y) {
@@ -22,6 +22,18 @@
     return best;
   }
 
+  /** Distance along a path at which it comes closest to a point. */
+  function nearestPathDist(pathData, x, y) {
+    let best = 0;
+    let bestD = Infinity;
+    for (let d = 0; d <= pathData.totalLength; d += 8) {
+      const pt = U.samplePath(pathData, d, 0);
+      const dd = U.dist(x, y, pt.x, pt.y);
+      if (dd < bestD) { bestD = dd; best = d; }
+    }
+    return best;
+  }
+
   function beginBarrierBreach(state, b) {
     if (!b || b.status !== "sealed") return;
     b.status = "breaching";
@@ -31,17 +43,20 @@
     b.slamTimer = 0.55;
     b.breachers = [];
     const pathData = state.paths[b.pathIndex] || state.paths[0];
+    // The attackers queue up behind the start of the path and line up across it in front of the barrier
     const startPt = U.samplePath(pathData, 0, 0);
+    const barrierDist = nearestPathDist(pathData, b.x, b.y);
     const cnt = b.breacherCount || 4;
     for (let i = 0; i < cnt; i++) {
-      const slotY = (i - (cnt - 1) / 2) * 16;
+      const slot = (i - (cnt - 1) / 2) * 16;
+      const post = U.samplePath(pathData, Math.max(0, barrierDist - 32 - (i % 2) * 12), slot);
       b.breachers.push({
         typeId: b.breacherType || "walker",
-        x: startPt.x - 16 - i * 18,
-        y: startPt.y + slotY * 0.7,
-        tx: b.x - 32 - (i % 2) * 12,
-        ty: b.y + slotY,
-        facing: 1,
+        x: startPt.x - startPt.dx * (16 + i * 18) - startPt.dy * slot * 0.7,
+        y: startPt.y - startPt.dy * (16 + i * 18) + startPt.dx * slot * 0.7,
+        tx: post.x,
+        ty: post.y,
+        facing: b.x >= post.x ? 1 : -1,
         animPhase: Math.random() * 40,
         lungeTimer: 0,
         arrived: false,
@@ -51,7 +66,7 @@
     DH.ENGINE.Audio.play("breach_alarm");
     P.addFloatingText(state, b.x, b.y - 46, "⚠️ VERSTECKTER WEG WIRD FREIGELEGT!", "#ff6e42", 14);
     if (DH.UI.showAlert) {
-      DH.UI.showAlert("⚠️ ALARM: Beißer brechen '" + b.name + "' auf – " + Math.ceil(b.breachDuration) + "s Zeit für Türme!", "horde", 5.5);
+      DH.UI.showAlert((b.breacherType === "governor_tank" ? "⚠️ ALARM: Ein Panzer rammt '" : "⚠️ ALARM: Beißer brechen '") + b.name + "' auf – " + Math.ceil(b.breachDuration) + "s Zeit für Türme!", "horde", 5.5);
     }
   }
 
@@ -135,7 +150,7 @@
           DH.UI.showAlert("💥 " + b.name.toUpperCase() + " GEFALLEN! Nebenweg ist jetzt offen!", "horde", 3.8);
         }
         // Convert 2 vanguard breachers into real enemies storming through the rubble!
-        const spawnType = b.breacherType === "swat" ? "walker" : (b.breacherType || "walker");
+        const spawnType = b.breacherType === "swat" || b.breacherType === "governor_tank" ? "walker" : (b.breacherType || "walker");
         for (let k = 0; k < 2; k++) {
           P.spawnEnemy(state, spawnType, b.pathIndex, true, { x: b.x - 10 + k * 14, y: b.y + (k === 0 ? -8 : 8) });
         }

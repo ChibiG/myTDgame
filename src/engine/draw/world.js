@@ -376,22 +376,17 @@
     ctx.restore();
   }
 
+  const GROUND_BY_THEME = { highway: "92, 106, 56", farm: "150, 128, 66", prison: "116, 114, 102" };
+
   function drawHiddenPathGroundMask(ctx, state) {
     (state.laneBarriers || []).forEach(function (b) {
       if (b.status === "breached") return;
       const patches = b.coverPatches || [];
       const cleared = b.clearedPatches || {};
       // Softly paint matching terrain ground under each intact cover patch so the muddy trail beneath stays hidden!
-      const themeCol = state.level.theme === "farm"
-        ? "rgba(150, 128, 66, 0.88)"
-        : state.level.theme === "prison"
-          ? "rgba(116, 114, 102, 0.86)"
-          : "rgba(92, 106, 56, 0.90)";
-      const edgeCol = state.level.theme === "farm"
-        ? "rgba(150, 128, 66, 0)"
-        : state.level.theme === "prison"
-          ? "rgba(116, 114, 102, 0)"
-          : "rgba(92, 106, 56, 0)";
+      const ground = state.level.coverGround || GROUND_BY_THEME[state.level.theme] || GROUND_BY_THEME.highway;
+      const themeCol = "rgba(" + ground + ", 0.88)";
+      const edgeCol = "rgba(" + ground + ", 0)";
       patches.forEach(function (pt, idx) {
         if (cleared[idx]) return;
         ctx.save();
@@ -468,8 +463,8 @@
     ctx.translate(br.x, br.y);
     ctx.fillStyle = "rgba(16, 12, 8, 0.44)";
     ctx.beginPath(); ctx.ellipse(lx * 0.4, 4, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
-    P.drawFigure(ctx, key, br.arrived ? null : br.typeId === "swat" ? "stomp" : "shamble", br.animPhase,
-      lx, 5, br.typeId === "swat" ? 48 : 44, false, tilt, 1, 1);
+    P.drawFigure(ctx, key, br.arrived || br.typeId === "governor_tank" ? null : br.typeId === "swat" ? "stomp" : "shamble", br.animPhase,
+      lx, 5, (DH.DATA.ENEMIES[br.typeId] || {}).spriteH || 44, br.facing < 0, tilt, 1, 1);
     if (br.lungeTimer > 0.06) {
       ctx.strokeStyle = "#ff523d"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
       for (let sc = -1; sc <= 1; sc++) {

@@ -146,6 +146,33 @@
     ],
   };
 
+  // Figures that were painted over an existing one have the same legs
+  const SAME_LEGS = {
+    enemy_inmate: "enemy_walker",
+    enemy_inmate_d1: "enemy_walker_d1",
+    enemy_inmate_d2: "enemy_walker_d2",
+    enemy_inmate_d3: "enemy_walker_d3",
+    enemy_sick: "enemy_walker",
+    enemy_sick_d1: "enemy_walker_d1",
+    enemy_sick_d2: "enemy_walker_d2",
+    enemy_sick_d3: "enemy_walker_d3",
+    enemy_guard: "enemy_raider",
+    enemy_tracker: "enemy_raider",
+    mini_tanker: "enemy_swat",
+    mini_colossus: "enemy_bloater",
+    mini_trucker: "boss_alpha",
+    mini_voss_gun: "enemy_raider",
+    mini_voss_axe: "ally_militia_3",
+    mini_well: "enemy_bloater",
+    mini_riot: "boss_juggernaut",
+    mini_arena: "boss_alpha",
+    mini_blade: "ally_scav",
+    mini_roof: "enemy_runner",
+    boss_colonel: "ally_militia_2",
+    boss_switchman: "ally_scout_vet",
+  };
+  Object.keys(SAME_LEGS).forEach(function (key) { DH.DATA.RIGS[key] = DH.DATA.RIGS[SAME_LEGS[key]]; });
+
   /**
    * How the legs move. Angles in degrees from straight down, positive = forward.
    * swing: thigh swing, bend: knee bend while the leg moves forward, bias: thigh offset (crouched run),
