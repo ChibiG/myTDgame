@@ -13,7 +13,8 @@
     ctx.imageSmoothingQuality = "low"; // the copies already have screen resolution, further smoothing only blurs
     P.setDrawScale(scaleX);
     ctx.save();
-    if (state.screenShake > 0.2) {
+    // While paused the shake would never fade, so the picture has to stand still
+    if (state.screenShake > 0.2 && !state.paused) {
       ctx.translate((Math.random() - 0.5) * state.screenShake * 1.6, (Math.random() - 0.5) * state.screenShake * 1.6);
     }
 
@@ -26,10 +27,10 @@
       ctx.fillRect(0, 0, U.WIDTH, U.HEIGHT);
     }
 
-    // 2. Ground Blood/Scorch Decals, Hidden Path Ground Camouflage, Breached Rubble, Path Reveal Arrows, Fallen Zombies & Zones
+    // 2. Ground over the hidden paths, Blood/Scorch Decals, Path Arrows, Fallen Zombies & Zones
+    P.drawHiddenGround(ctx, state);
     P.drawDecals(ctx, state);
-    P.drawHiddenPathGroundMask(ctx, state);
-    P.drawBreachedRubbleAndArrows(ctx, state);
+    P.drawRevealArrows(ctx, state);
     P.drawZones(ctx, state);
     P.drawDyingEnemies(ctx, state);
     P.drawEventGround(ctx, state);
@@ -55,23 +56,7 @@
     (state.reinforceDrops || []).forEach(function (drop) {
       drawList.push({ y: drop.y + 10, draw: function () { P.drawReinforceDrop(ctx, drop, state); } });
     });
-    (state.laneBarriers || []).forEach(function (bar) {
-      if (bar.status === "sealed" || bar.status === "breaching") {
-        // Render dense terrain camouflage patches covering the hidden flank path until torn away!
-        const patches = bar.coverPatches || [];
-        const cleared = bar.clearedPatches || {};
-        patches.forEach(function (pt, idx) {
-          if (cleared[idx]) return;
-          drawList.push({ y: pt.y + 8, draw: function () { P.drawCoverPatch(ctx, pt, bar, state); } });
-        });
-        if (bar.status === "breaching") {
-          (bar.breachers || []).forEach(function (br) {
-            drawList.push({ y: br.y + 4, draw: function () { P.drawBreacherZombie(ctx, br); } });
-          });
-          drawList.push({ y: bar.y + 14, draw: function () { P.drawLaneBarrier(ctx, bar, state); } });
-        }
-      }
-    });
+    state.laneBarriers.forEach(function (bar) { P.addCoverToDrawList(ctx, drawList, bar); });
     state.soldiers.forEach(function (sol) {
       if (sol.alive) drawList.push({ y: sol.y + 4, draw: function () { P.drawSoldier(ctx, sol, state); } });
     });
@@ -96,6 +81,7 @@
     P.drawGibs(ctx, state);
     P.drawNoiseRipples(ctx, state);
     P.drawEventOverlay(ctx, state);
+    P.drawBreachTimer(ctx, state);
     P.drawParticles(ctx, state);
     P.drawFloatingTexts(ctx, state);
 

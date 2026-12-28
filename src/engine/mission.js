@@ -7,7 +7,7 @@
 
   // Plain values that are stored and restored one to one
   const STATE_FIELDS = [
-    "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "hordesTriggered", "frenzyTimer",
+    "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "noiseWarned", "hordesTriggered", "frenzyTimer",
     "ammoBuffTimer", "neganTributeTimer", "waveIndex", "waveActive", "waveIntermissionTimer",
     "waveTotalEnemies", "waveSpawnedEnemies", "waveKilledEnemies", "waveLeaks", "waveTrackers",
     "spawnQueue", "events", "corpses", "soldiers", "towers", "skillCooldowns", "stats",
@@ -17,7 +17,7 @@
     "respawnTimer", "respawnDuration", "autoSkillCooldown", "ultimateCooldown", "ultimateBuffTimer",
     "scavengeTargetId", "scavengeProgress", "scavengeDuration", "kills", "combatStance", "sickTime",
   ];
-  const BARRIER_FIELDS = ["status", "breachTimer", "hpPct", "slamTimer", "clearedPatches", "breachers"];
+  const BARRIER_FIELDS = ["status", "breachTimer", "hpPct", "slamTimer", "breachers"];
 
   function pick(obj, fields) {
     const out = {};

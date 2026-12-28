@@ -12,7 +12,7 @@
       "noise-panel", "noise-status", "noise-value", "noise-bar-fill",
       "ammo-buff-pill", "ammo-buff-timer",
       "boss-bar-panel", "boss-name", "boss-hp-text", "boss-fill",
-      "btn-speed", "btn-pause", "btn-music", "btn-mute", "btn-help", "btn-menu",
+      "btn-speed", "btn-pause", "btn-help", "btn-menu",
       "hero-card", "btn-hud-hero-up", "hero-portrait-img", "hero-name", "hero-lvl-badge", "hero-state-tag",
       "hero-hp-fill", "hero-hp-text", "hero-xp-fill", "hero-xp-text",
       "btn-skill-ultimate", "ult-icon", "ult-name", "btn-skill-scouts", "btn-skill-napalm",
@@ -147,17 +147,6 @@
 
     els["btn-speed"].addEventListener("click", function () { callbacks.toggleSpeed(); });
     els["btn-pause"].addEventListener("click", function () { callbacks.togglePause(); });
-    if (els["btn-music"]) {
-      els["btn-music"].addEventListener("click", function () {
-        DH.ENGINE.Audio.unlock();
-        DH.ENGINE.Audio.toggleMusic();
-        callbacks.audioChanged();
-      });
-    }
-    els["btn-mute"].addEventListener("click", function () {
-      DH.ENGINE.Audio.toggleMute();
-      callbacks.audioChanged();
-    });
     els["btn-help"].addEventListener("click", function () {
       toggleHelp();
     });
@@ -221,13 +210,6 @@
     els["help-overlay"].classList.toggle("hidden", !opening);
     if (opening) pauseForOverlay();
     else resumeAfterOverlay();
-  }
-
-  function syncAudioButtons() {
-    const mm = DH.ENGINE.Audio.isMusicMuted();
-    els["btn-music"].classList.toggle("active", !mm);
-    els["btn-music"].textContent = mm ? "🔇🎵" : "🎵";
-    els["btn-mute"].textContent = DH.ENGINE.Audio.isMuted() ? "🔇" : "🔊";
   }
 
   function exportSave() {
@@ -435,6 +417,34 @@
     }
   }
 
+  const PERCENT_STATS = ["rangedDamage", "meleeDamage", "auraSpeed", "dogDamage", "loot", "dodge", "armor"];
+
+  function heroBonusText(sk, rank) {
+    const sum = sk.perRank * rank;
+    if (sk.stat === "ultimateCooldown") return "−" + sum + " s";
+    if (sk.stat === "stunTime") return "+" + sum.toFixed(2).replace(".", ",") + " s";
+    return "+" + (PERCENT_STATS.indexOf(sk.stat) !== -1 ? Math.round(sum * 100) + " %" : sum);
+  }
+
+  /** The real value of the hero where there is one number for it, otherwise the bonus. */
+  function heroSkillRow(h, level, ranks, sk) {
+    const mods = DH.ENGINE.State.computeModifiers(callbacks.getSave());
+    const withRank = function (rank) { return Object.assign({}, ranks, { [sk.id]: rank }); };
+    const derived = function (rank) { return DH.ENGINE.State.computeHeroDerivedStats(h, level, withRank(rank), mods); };
+    const damage = function (base, perLevel) {
+      return function (rank) { return Math.round((base + (level - 1) * perLevel) * (1 + DH.DATA.heroSkillBonus(h, withRank(rank), sk.stat))); };
+    };
+    switch (sk.stat) {
+      case "rangedDamage": return { label: "Schaden pro Schuss", value: damage(h.rangedDamage, h.rangedDmgPerLevel) };
+      case "meleeDamage": return { label: "Schaden pro Schlag", value: damage(h.meleeDamage, h.meleeDmgPerLevel) };
+      case "maxHp": return { label: "Leben", value: function (rank) { return derived(rank).maxHp; } };
+      case "armor": return { label: "Rüstung", value: function (rank) { return Math.round(derived(rank).armor * 100) + " %"; } };
+      case "dodge": return { label: "Ausweichen", value: function (rank) { return Math.round(derived(rank).dodge * 100) + " %"; } };
+      case "ultimateCooldown": return { label: "Ultimate bereit nach", value: function (rank) { return h.ultimateCooldown - sk.perRank * rank + " s"; } };
+      default: return { label: "Bonus", value: function (rank) { return rank ? heroBonusText(sk, rank) : "keiner"; } };
+    }
+  }
+
   function renderHeroSkills(save, heroIdOverride) {
     const hid = heroIdOverride || activeHeroSkillsId || save.selectedHero || "rick";
     const h = DH.DATA.HEROES[hid] || DH.DATA.HEROES.rick;
@@ -458,20 +468,14 @@
       const rank = spentMap[sk.id] || 0;
       const maxed = rank >= sk.maxRank;
       const canBuy = !maxed && avail > 0;
-      let pipsHtml = '<div class="hs-pips">';
-      for (let i = 0; i < sk.maxRank; i++) {
-        pipsHtml += '<span class="hs-pip' + (i < rank ? " filled" : "") + '"></span>';
-      }
-      pipsHtml += "</div>";
+      const steps = [];
+      for (let i = 1; i <= sk.maxRank; i++) steps.push({ total: heroBonusText(sk, i) });
 
       const box = document.createElement("div");
-      box.className = "hs-skill-box" + (maxed ? " maxed" : "");
-      box.innerHTML =
-        '<div>' +
-          '<div class="hs-skill-top"><span class="hs-skill-name">' + sk.icon + " " + sk.name + "</span>" + pipsHtml + "</div>" +
-          (sk.statBadge ? '<div class="stat-badge-pill">' + sk.statBadge + "</div>" : "") +
-          '<div class="hs-skill-desc" style="margin-top:6px;">' + sk.desc + "</div>" +
-        "</div>";
+      box.className = "hs-skill-box" + (maxed ? " maxed" : canBuy ? " buyable" : "");
+      box.innerHTML = '<div class="hs-skill-name">' + sk.icon + " " + sk.name + "</div>" +
+        '<div class="hs-skill-desc">' + sk.desc + "</div>" +
+        DH.UI.UpgradeCard.body(rank, [heroSkillRow(h, prog.level, spentMap, sk)], steps);
 
       const btn = document.createElement("button");
       btn.className = "hs-skill-btn";
@@ -509,30 +513,23 @@
       const nextCost = maxed ? 0 : (pillar.costs[rank] || 1);
       const canBuy = !maxed && avail >= nextCost;
 
-      let pipsHtml = '<div class="hs-pips">';
-      for (let i = 0; i < pillar.maxRank; i++) {
-        pipsHtml += '<span class="hs-pip' + (i < rank ? " filled" : "") + '"></span>';
-      }
-      pipsHtml += "</div>";
-
       const card = document.createElement("div");
-      card.className = "ws-pillar-card" + (maxed ? " maxed" : "");
+      card.className = "ws-pillar-card" + (maxed ? " maxed" : canBuy ? " buyable" : "");
       card.dataset.pillarId = pillar.id;
       card.innerHTML =
-        '<div>' +
-          '<div class="ws-pillar-top"><span class="ws-pillar-title"><span>' + pillar.icon + "</span>" + pillar.name + "</span>" + pipsHtml + "</div>" +
-          '<div class="stat-badge-pill">' + pillar.statBadge + "</div>" +
-          '<div class="ws-pillar-desc">' + pillar.desc + "</div>" +
-        "</div>" +
-        '<div class="ws-pillar-cur' + (rank === 0 ? " empty" : "") + '">Aktiv: ' + (rank > 0 ? pillar.formatTotal(rank) : "Standard (Stufe 0/" + pillar.maxRank + ")") + "</div>";
+        '<div class="ws-pillar-title"><span>' + pillar.icon + "</span>" + pillar.name + "<em>Stufe " + rank + "/" + pillar.maxRank + "</em></div>" +
+        '<div class="ws-pillar-desc">' + pillar.desc + "</div>" +
+        DH.UI.UpgradeCard.body(rank, pillar.examples, pillar.costs.map(function (cost, i) {
+          return { total: pillar.total(i + 1), cost: cost + " ⭐", extra: pillar.extras && pillar.extras[i + 1] };
+        }));
 
       const btn = document.createElement("button");
       btn.className = "ws-pillar-btn";
       btn.dataset.pillarId = pillar.id;
       btn.disabled = !canBuy;
       btn.textContent = maxed
-        ? "★ MAXIMALSTUFE (" + rank + "/" + pillar.maxRank + ")"
-        : "+1 VERBESSERN (" + nextCost + " ⭐)";
+        ? "★ VOLL AUSGEBAUT"
+        : canBuy ? "Stufe " + (rank + 1) + " kaufen: " + nextCost + " ⭐" : "Stufe " + (rank + 1) + " kostet " + nextCost + " ⭐, du hast " + avail;
       btn.addEventListener("click", function () {
         if (!canBuy) return;
         save.boughtUpgrades[pillar.id] = rank + 1;
@@ -580,7 +577,8 @@
     els["noise-bar-fill"].style.width = n + "%";
     els["noise-panel"].classList.toggle("warn", n >= 50 && n < 80);
     els["noise-panel"].classList.toggle("danger", n >= 80);
-    els["noise-status"].textContent = n >= 80 ? "HERDE DROHT!" : n >= 50 ? "AUFMERKSAM" : "LEISE";
+    const faster = Math.round((DH.ENGINE.Sim.noiseSpeedMult(state) - 1) * 100);
+    els["noise-status"].textContent = faster ? "GEGNER +" + faster + " % TEMPO" : "LEISE";
 
     if (state.ammoBuffTimer > 0) {
       els["ammo-buff-pill"].classList.remove("hidden");
@@ -810,7 +808,6 @@
     toggleHelp: toggleHelp,
     isHelpOpen: function () { return isVisible("help-overlay"); },
     isHeroSkillsOpen: function () { return isVisible("hero-skills-overlay"); },
-    syncAudioButtons: syncAudioButtons,
   };
   DH.UI.showAlert = showAlert;
   DH.UI.showEndScreen = showEndScreen;

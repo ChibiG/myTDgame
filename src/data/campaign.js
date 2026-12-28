@@ -13,27 +13,25 @@
     military: { bonusType: "ammo", bonusText: "15s Munitions-Boost (+25% Feuerrate)!" },
   };
 
-  /** list: [[name, type, x, y, scrap], ...] */
+  /** list: [[name, type, x, y, scrap, sprite instead of the vehicle], ...] */
   function wrecks(prefix, list) {
     return list.map(function (w) {
-      return Object.assign({ id: prefix + "_scav_" + w[1], name: w[0], type: w[1], x: w[2], y: w[3], scrapReward: w[4] }, LOOT[w[1]]);
+      return Object.assign({ id: prefix + "_scav_" + w[1], name: w[0], type: w[1], x: w[2], y: w[3], scrapReward: w[4], sprite: w[5] }, LOOT[w[1]]);
     });
   }
 
-  /** covers: [[sprite, x, y, height], ...] from the edge of the map to the junction. They fall one after the other. */
-  function barrier(id, pathIndex, name, sprite, pos, unlockWave, covers, extra) {
-    const steps = [0.78, 0.52, 0.26, 0.08];
+  /** What hides the path stands in covers.js under the same id. */
+  function barrier(id, pathIndex, name, pos, unlockWave, extra) {
     return Object.assign({
-      id: id, pathIndex: pathIndex, name: name, sprite: sprite, x: pos[0], y: pos[1], unlockWave: unlockWave,
+      id: id, pathIndex: pathIndex, name: name, x: pos[0], y: pos[1], unlockWave: unlockWave,
       breachDuration: 16.0, breacherCount: 4, breacherType: "walker", debrisColor: "#8d8674",
-      coverPatches: covers.map(function (c, i) { return { sprite: c[0], x: c[1], y: c[2], h: c[3], threshold: steps[i] }; }),
     }, extra);
   }
 
   const NEW_LEVELS = [
     // ================= SEASON 1 =================
     {
-      id: "atlanta", place: 1, theme: "city", mapImage: "map_atlanta",
+      id: "atlanta", place: 1, theme: "city", ambience: "city", mapImage: "map_atlanta",
       name: "Atlanta – Innenstadt", subtitle: "Halte die Straße vor dem Kaufhaus",
       specialText: "Im verlassenen Panzer steckt noch eine Granate. Schick deinen Helden hin, wenn viele Beißer beieinander sind.",
       maxTowerTier: 1, sanctuaryLabel: "KAUFHAUS", sanctuaryY: 235, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 640, y: 526 },
@@ -43,7 +41,7 @@
         points([[-24, 250], [150, 250], [290, 252], [368, 285], [390, 360], [392, 440], [424, 505], [505, 528], [640, 526], [735, 508], [772, 440], [772, 340], [802, 265], [885, 236], [1000, 235], [1110, 235]]),
       ],
       buildPads: pads("a", [[215, 338], [296, 432], [486, 332], [500, 434], [640, 434], [620, 620], [684, 300], [864, 338], [868, 440]]),
-      scavengeSpots: wrecks("a", [["Streifenwagen", "police", 150, 470, 40], ["Krankenwagen", "ambulance", 925, 560, 40], ["Armeekiste", "military", 1130, 400, 50]]),
+      scavengeSpots: wrecks("a", [["Streifenwagen", "police", 305, 592, 40], ["Krankenwagen", "ambulance", 962, 474, 40], ["Armeekiste", "military", 1130, 400, 50]]),
       waves: DH.DATA.makeWaves([
         ["Die Straße erwacht", ["walker", 8, 1.5, 0, 0], ["walker", 4, 1.2, 0, 14]],
         ["Mehr aus der Seitenstraße", ["walker", 10, 1.2, 0, 0], ["walker", 5, 1.0, 0, 14]],
@@ -55,7 +53,7 @@
       ]),
     },
     {
-      id: "quarry", place: 2, theme: "forest", mapImage: "map_quarry", coverGround: "52, 74, 48",
+      id: "quarry", place: 2, theme: "forest", ambience: "night", mapImage: "map_quarry",
       name: "Lager am Steinbruch", subtitle: "Nachtangriff auf das Zeltlager",
       specialText: "Es ist Nacht: Türme außerhalb der Lagerfeuer (🌙) haben 12% weniger Reichweite.",
       maxTowerTier: 2, sanctuaryLabel: "LAGER", sanctuaryY: 400, beaconPos: { x: 54, y: 190 }, heroSpawn: { x: 525, y: 425 },
@@ -66,10 +64,9 @@
         points([[-20, 560], [120, 548], [260, 500], [395, 440], [525, 425], [610, 335], [700, 250], [820, 238], [920, 300], [1000, 385], [1115, 400]]),
       ],
       buildPads: pads("q", [[176, 322], [340, 235], [410, 335], [505, 300], [570, 520], [440, 545], [715, 360], [800, 345], [925, 195], [890, 430]]),
-      scavengeSpots: wrecks("q", [["Jagdhütten-Vorrat", "military", 150, 430, 50], ["Rettungswagen", "ambulance", 590, 140, 45], ["Sheriff-Wagen", "police", 1000, 520, 45]]),
+      scavengeSpots: wrecks("q", [["Jagdhütten-Vorrat", "military", 150, 430, 50], ["Rettungswagen", "ambulance", 590, 225, 45], ["Sheriff-Wagen", "police", 1000, 520, 45]]),
       laneBarriers: [
-        barrier("bar_quarry", 1, "Trampelpfad im Wald", "barrier_highway", [172, 532], 3,
-          [["cover_forest", 40, 566, 116], ["cover_bramble", 140, 552, 110], ["cover_forest", 236, 518, 108], ["cover_bramble", 322, 482, 92]], { debrisColor: "#5f7a44" }),
+        barrier("bar_quarry", 1, "Trampelpfad im Wald", [172, 532], 3, { debrisColor: "#5f7a44" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Geräusche im Wald", ["walker", 12, 1.1, 0, 0], ["crawler", 5, 0.7, 0, 11]],
@@ -83,7 +80,7 @@
       ]),
     },
     {
-      id: "lab", place: 3, theme: "forest", mapImage: "map_lab", coverGround: "118, 128, 50",
+      id: "lab", place: 3, theme: "forest", ambience: "meadow", mapImage: "map_lab",
       name: "Seuchenzentrum", subtitle: "Der letzte Generator läuft leer",
       specialText: "In der letzten Welle läuft die Selbstzerstörung: Nach 150 Sekunden kostet die Explosion 8 Leben.",
       maxTowerTier: 2, sanctuaryLabel: "LABOR", sanctuaryY: 290, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 745, y: 548 },
@@ -96,8 +93,7 @@
       buildPads: pads("l", [[215, 400], [250, 170], [345, 320], [450, 275], [480, 395], [690, 310], [690, 420], [800, 435], [860, 350], [985, 500], [730, 645]]),
       scavengeSpots: wrecks("l", [["Armeekiste", "military", 120, 480, 55], ["Streifenwagen", "police", 720, 175, 45], ["Seuchenschutz-Wagen", "ambulance", 1130, 470, 50]]),
       laneBarriers: [
-        barrier("bar_lab", 1, "Gesperrte Zufahrt", "barrier_highway", [512, 634], 3,
-          [["cover_prison", 500, 712, 100], ["cover_bramble", 506, 650, 100], ["cover_prison", 545, 600, 92], ["cover_bramble", 596, 566, 76]]),
+        barrier("bar_lab", 1, "Gesperrte Zufahrt", [512, 634], 3),
       ],
       waves: DH.DATA.makeWaves([
         ["Vor dem Zaun", ["walker", 14, 1.0, 0, 0], ["crawler", 8, 0.6, 0, 10]],
@@ -114,7 +110,7 @@
 
     // ================= SEASON 2 =================
     {
-      id: "town", place: 5, theme: "farm", mapImage: "map_town", coverGround: "168, 142, 44",
+      id: "town", place: 5, theme: "farm", ambience: "autumn", mapImage: "map_town",
       name: "Kleinstadt – Rosies Bar", subtitle: "Die Voss-Brüder wollen die Vorräte",
       specialText: "Schützen gehen hinter den Trümmern in Deckung: Dort nehmen sie 30% weniger Schaden und bleiben zum Schießen stehen.",
       maxTowerTier: 3, sanctuaryLabel: "KIRCHE", sanctuaryY: 310, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 742, y: 350 },
@@ -127,8 +123,7 @@
       buildPads: pads("t", [[232, 412], [262, 212], [402, 335], [505, 285], [612, 290], [640, 390], [838, 320], [925, 360], [760, 560], [900, 570], [1070, 480]]),
       scavengeSpots: wrecks("t", [["Waffenkiste", "military", 105, 440, 60], ["Sheriff-Wagen", "police", 800, 190, 55], ["Krankenwagen", "ambulance", 500, 470, 50]]),
       laneBarriers: [
-        barrier("bar_town", 1, "Verbarrikadierte Südstraße", "barrier_farm", [588, 632], 3,
-          [["cover_farm", 590, 706, 104], ["cover_farm", 592, 634, 100], ["cover_bramble", 616, 566, 88], ["cover_farm", 660, 512, 78]], { debrisColor: "#c8a052" }),
+        barrier("bar_town", 1, "Verbarrikadierte Südstraße", [588, 632], 3, { debrisColor: "#c8a052" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Ruhige Hauptstraße", ["walker", 14, 0.95, 0, 0], ["runner", 6, 0.8, 0, 9]],
@@ -146,7 +141,7 @@
 
     // ================= SEASON 3 =================
     {
-      id: "cells", place: 7, theme: "prison", mapImage: "map_cells", coverGround: "98, 104, 102",
+      id: "cells", place: 7, theme: "prison", ambience: "hall", mapImage: "map_cells",
       name: "Gefängnis – Zellenblock", subtitle: "Räume Block C für die Überlebenden",
       specialText: "Zellentüren springen auf: In Welle 3 und Welle 6 kommt jeweils ein neuer Weg dazu.",
       maxTowerTier: 4, sanctuaryLabel: "BLOCK C", sanctuaryY: 222, beaconPos: { x: 54, y: 200 }, heroSpawn: { x: 680, y: 490 },
@@ -157,12 +152,10 @@
         points([[618, 95], [612, 200], [604, 300], [612, 400], [680, 490], [770, 475], [820, 415], [824, 325], [855, 255], [935, 220], [1050, 220], [1150, 222]]),
       ],
       buildPads: pads("c", [[248, 296], [235, 410], [462, 385], [462, 280], [490, 180], [708, 385], [705, 270], [935, 320], [915, 440], [560, 588], [740, 580]]),
-      scavengeSpots: wrecks("c", [["Waffenkammer", "military", 120, 330, 75], ["Wachstube", "police", 1010, 590, 65], ["Krankenstation", "ambulance", 1080, 350, 60]]),
+      scavengeSpots: wrecks("c", [["Waffenkammer", "military", 120, 330, 75], ["Spind der Wache", "police", 1010, 590, 65, "wreck_locker"], ["Medizinschrank", "ambulance", 1080, 350, 60, "wreck_medcab"]]),
       laneBarriers: [
-        barrier("bar_cells_1", 1, "Westflügel", "barrier_prison", [150, 514], 3,
-          [["cover_prison", 50, 536, 104], ["cover_prison", 146, 526, 102], ["cover_prison", 244, 508, 98], ["cover_prison", 330, 498, 84]], { breacherType: "swat" }),
-        barrier("bar_cells_2", 2, "Zellentür 8", "barrier_prison", [612, 190], 6,
-          [["cover_prison", 616, 150, 88], ["cover_prison", 606, 236, 86], ["cover_prison", 604, 318, 82], ["cover_prison", 612, 392, 72]], { breacherType: "inmate", breacherCount: 3 }),
+        barrier("bar_cells_1", 1, "Westflügel", [150, 514], 3, { breacherType: "swat" }),
+        barrier("bar_cells_2", 2, "Zellentür 8", [612, 190], 6, { breacherType: "inmate", breacherCount: 3 }),
       ],
       waves: DH.DATA.makeWaves([
         ["Gang A", ["inmate", 10, 1.1, 0, 0], ["walker", 10, 0.8, 0, 10]],
@@ -179,7 +172,7 @@
       ]),
     },
     {
-      id: "wallcity", place: 8, theme: "forest", mapImage: "map_wallcity", coverGround: "96, 104, 52",
+      id: "wallcity", place: 8, theme: "forest", ambience: "meadow", mapImage: "map_wallcity",
       name: "Eichenwall – Die Arena", subtitle: "Eine heile Kleinstadt mit dunklem Geheimnis",
       specialText: "In Welle 5 öffnet sich die Arena: Von dort ist der Weg zu dir sehr kurz.",
       maxTowerTier: 4, sanctuaryLabel: "HAUPTTOR", sanctuaryY: 380, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 840, y: 475 },
@@ -191,10 +184,9 @@
         points([[650, 385], [760, 382], [880, 372], [985, 370], [1120, 380]]),
       ],
       buildPads: pads("w", [[218, 325], [368, 290], [330, 450], [455, 470], [695, 290], [715, 462], [905, 205], [1020, 280], [1015, 470], [560, 652], [770, 630]]),
-      scavengeSpots: wrecks("w", [["Wachwagen", "police", 90, 375, 70], ["Labor-Vorrat", "ambulance", 600, 95, 65], ["Waffenlager", "military", 930, 570, 80]]),
+      scavengeSpots: wrecks("w", [["Wachwagen", "police", 90, 375, 70], ["Labor-Vorrat", "ambulance", 600, 95, 65], ["Waffenlager", "military", 1115, 545, 80]]),
       laneBarriers: [
-        barrier("bar_wallcity", 1, "Zugewucherte Südstraße", "barrier_highway", [160, 516], 3,
-          [["cover_forest", 40, 520, 108], ["cover_bramble", 140, 524, 104], ["cover_forest", 246, 548, 102], ["cover_bramble", 344, 566, 90]], { debrisColor: "#6d8c46" }),
+        barrier("bar_wallcity", 1, "Zugewucherte Südstraße", [160, 516], 3, { debrisColor: "#6d8c46" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Spaziergang im Park", ["walker", 16, 0.8, 0, 0], ["runner", 8, 0.7, 0, 9]],
@@ -211,21 +203,20 @@
       ]),
     },
     {
-      id: "field", place: 9, theme: "forest", mapImage: "map_field", coverGround: "128, 134, 52",
+      id: "field", place: 9, theme: "forest", ambience: "meadow", mapImage: "map_field",
       name: "Sturm auf das Außenfeld", subtitle: "Eichenwall greift das Gefängnis an",
       specialText: "In Welle 4, 7 und 10 heulen zwei Sirenen und treiben den Lärm hoch, bis dein Held sie abschaltet.",
       maxTowerTier: 4, sanctuaryLabel: "BLOCK C", sanctuaryY: 370, beaconPos: { x: 54, y: 182 }, heroSpawn: { x: 910, y: 412 },
       startingScrap: 410, mapHpMult: 1.22, difficultyHpMult: { veteran: 0.94, apocalypse: 0.84 }, waveHpGrowth: 0.115, hordePathIndex: 1,
-      special: { sirens: [{ x: 400, y: 190 }, { x: 1060, y: 560 }], sirenWaves: [4, 7, 10], sirenNoise: 6 },
+      special: { sirens: [{ x: 400, y: 190 }, { x: 1060, y: 560 }], sirenWaves: [4, 7, 10], sirenNoise: 4.5 },
       rawPaths: [
         points([[-24, 180], [140, 190], [260, 250], [385, 300], [520, 280], [640, 212], [780, 190], [900, 240], [985, 325], [1080, 365], [1180, 370]]),
         points([[-20, 520], [130, 512], [270, 500], [420, 520], [560, 570], [700, 560], [820, 490], [910, 412], [985, 370], [1080, 365], [1180, 370]]),
       ],
       buildPads: pads("fd", [[230, 350], [355, 398], [475, 380], [600, 328], [575, 462], [700, 452], [755, 290], [860, 340], [1010, 235], [1010, 465], [700, 655]]),
-      scavengeSpots: wrecks("fd", [["Streifenwagen", "police", 130, 350, 75], ["Sanitätswagen", "ambulance", 470, 170, 70], ["Munitionskisten", "military", 880, 590, 85]]),
+      scavengeSpots: wrecks("fd", [["Streifenwagen", "police", 130, 350, 75], ["Sanitätswagen", "ambulance", 470, 170, 70], ["Munitionskisten", "military", 950, 565, 85]]),
       laneBarriers: [
-        barrier("bar_field", 1, "Unterer Feldweg", "barrier_farm", [160, 510], 3,
-          [["cover_bramble", 40, 530, 108], ["cover_forest", 144, 522, 104], ["cover_bramble", 246, 512, 100], ["cover_forest", 336, 514, 88]], { debrisColor: "#8d9a4c" }),
+        barrier("bar_field", 1, "Unterer Feldweg", [160, 510], 3, { debrisColor: "#8d9a4c" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Vorposten", ["guard", 4, 2.2, 0, 0], ["walker", 12, 0.8, 0, 6]],
@@ -245,7 +236,7 @@
 
     // ================= SEASON 4 =================
     {
-      id: "market", place: 10, theme: "prison", mapImage: "map_market", coverGround: "146, 140, 122",
+      id: "market", place: 10, theme: "prison", ambience: "hall", mapImage: "map_market",
       name: "Supermarkt Mega-Kauf", subtitle: "Das Dach hält nicht mehr lange",
       specialText: "Beißer brechen durch vier Löcher im Dach. Schatten am Boden zeigen kurz vorher, wo sie landen.",
       maxTowerTier: 4, sanctuaryLabel: "LAGER", sanctuaryY: 250, beaconPos: { x: 54, y: 360 }, heroSpawn: { x: 614, y: 420 },
@@ -256,10 +247,9 @@
         points([[-20, 560], [120, 562], [280, 562], [430, 560], [560, 548], [665, 520], [775, 542], [885, 510], [930, 420], [942, 320], [1012, 258], [1135, 250]]),
       ],
       buildPads: pads("m", [[176, 262], [395, 262], [500, 285], [290, 460], [420, 460], [515, 395], [708, 412], [712, 300], [835, 300], [1045, 350], [1000, 500]]),
-      scavengeSpots: wrecks("m", [["Wachschutz-Spind", "police", 80, 250, 75], ["Apotheken-Regal", "ambulance", 720, 165, 75], ["Campingabteilung", "military", 1130, 400, 85]]),
+      scavengeSpots: wrecks("m", [["Wachschutz-Spind", "police", 80, 250, 75, "wreck_locker"], ["Apotheken-Regal", "ambulance", 895, 150, 75, "wreck_medcab"], ["Campingabteilung", "military", 1145, 350, 85]]),
       laneBarriers: [
-        barrier("bar_market", 1, "Verrammelter Notausgang", "barrier_prison", [150, 562], 3,
-          [["cover_prison", 40, 574, 104], ["cover_prison", 140, 574, 102], ["cover_prison", 244, 574, 98], ["cover_prison", 342, 574, 88]]),
+        barrier("bar_market", 1, "Verrammelter Notausgang", [150, 562], 3),
       ],
       waves: DH.DATA.makeWaves([
         ["Zwischen den Regalen", ["inmate", 14, 0.8, 0, 0], ["runner", 10, 0.6, 0, 9]],
@@ -277,24 +267,23 @@
       ]),
     },
     {
-      id: "railyard", place: 12, theme: "highway", mapImage: "map_railyard", coverGround: "132, 124, 110",
+      id: "railyard", place: 12, theme: "highway", ambience: "yard", mapImage: "map_railyard",
       name: "Endstation – Güterbahnhof", subtitle: "Am Ende aller Gleise wartet eine Falle",
       specialText: "Ab Welle 3 schießen Scharfschützen von den Waggons. Ein Wachturm in Reichweite zwingt sie in Deckung. Lautsprecher halten den Lärm oben.",
       maxTowerTier: 4, sanctuaryLabel: "BAHNHOF", sanctuaryY: 330, beaconPos: { x: 54, y: 420 }, heroSpawn: { x: 778, y: 320 },
       startingScrap: 500, mapHpMult: 1.42, difficultyHpMult: { veteran: 0.92, apocalypse: 0.78 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: {
         snipers: [{ x: 171, y: 548 }, { x: 751, y: 614 }, { x: 1106, y: 537 }],
-        sniperWave: 3, sniperRange: 340, sniperDamage: 34, sniperCooldown: 5.5, speakerNoise: 2,
+        sniperWave: 3, sniperRange: 340, sniperDamage: 34, sniperCooldown: 5.5, speakerNoise: 1,
       },
       rawPaths: [
         points([[-24, 420], [120, 410], [240, 355], [330, 268], [440, 202], [590, 190], [715, 232], [778, 320], [855, 398], [960, 418], [1060, 372], [1150, 330]]),
         points([[610, 740], [610, 645], [650, 545], [740, 468], [855, 398], [960, 418], [1060, 372], [1150, 330]]),
       ],
       buildPads: pads("r", [[215, 470], [172, 292], [365, 365], [455, 295], [580, 285], [680, 330], [640, 430], [895, 300], [1000, 310], [800, 560], [960, 520]]),
-      scavengeSpots: wrecks("r", [["Bahnpolizei-Wagen", "police", 60, 508, 85], ["Lazarettwagen", "ambulance", 500, 500, 80], ["Waffenwaggon", "military", 1196, 462, 95]]),
+      scavengeSpots: wrecks("r", [["Bahnpolizei-Wagen", "police", 318, 445, 85], ["Lazarettwagen", "ambulance", 500, 500, 80], ["Waffenwaggon", "military", 1196, 462, 95]]),
       laneBarriers: [
-        barrier("bar_railyard", 1, "Zugestelltes Südtor", "barrier_prison", [612, 640], 3,
-          [["cover_prison", 610, 706, 104], ["cover_bramble", 612, 640, 100], ["cover_prison", 634, 580, 92], ["cover_bramble", 676, 526, 80]], { breacherType: "sick" }),
+        barrier("bar_railyard", 1, "Zugestelltes Südtor", [612, 640], 3, { breacherType: "sick" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Den Gleisen nach", ["sick", 14, 0.8, 0, 0], ["runner", 12, 0.55, 0, 9]],

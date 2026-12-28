@@ -121,6 +121,18 @@ window.Deadhold = window.Deadhold || {
     return best;
   };
 
+  /** Distance along a path at which it comes closest to a point. */
+  U.nearestPathDist = function (pathData, x, y) {
+    let best = 0;
+    let bestDist = Infinity;
+    for (let d = 0; d <= pathData.totalLength; d += 8) {
+      const pt = U.samplePath(pathData, d, 0);
+      const dist = U.dist(x, y, pt.x, pt.y);
+      if (dist < bestDist) { bestDist = dist; best = d; }
+    }
+    return best;
+  };
+
   let lastId = 0;
 
   U.nextId = function () {

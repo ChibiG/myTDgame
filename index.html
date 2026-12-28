@@ -48,7 +48,7 @@
 
         <!-- Center: Signature Noise Meter + Active Buffs + Boss Bar -->
         <div class="hud-center-stack">
-          <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Laute Waffen füllen den Balken. Bei 100% stürmt eine Bonus-Herde (+25% Schrott)! Ködermast (T4) absorbiert 52% Lärm.">
+          <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Jeder Schuss lauter Türme füllt den Balken. Ab 50 % laufen alle Gegner 8 % schneller, ab 80 % sogar 15 %. Bei 100 % kommt eine Zusatz-Herde (+25 % Schrott). Leise Türme und der Ködermast helfen.">
             <div class="noise-header">
               <span class="noise-title">🔊 LÄRM-PEGEL</span>
               <span id="noise-status" class="noise-status">LEISE</span>
@@ -80,8 +80,7 @@
         <div class="hud-group hud-controls">
           <button id="btn-speed" class="ctrl-btn" title="Spielgeschwindigkeit (Tab)">1x</button>
           <button id="btn-pause" class="ctrl-btn" title="Pause / Planen (Leertaste)">⏸</button>
-          <button id="btn-music" class="ctrl-btn active" title="Ambient-Musik an/aus">🎵</button>
-          <button id="btn-mute" class="ctrl-btn" title="Alle Sounds an/aus (M)">🔊</button>
+          <button id="btn-mute" class="ctrl-btn" title="Lautstärke einstellen (M schaltet den Ton ganz aus)">🔊</button>
           <button id="btn-help" class="ctrl-btn" title="Überlebens-Handbuch (H)">?</button>
           <button id="btn-menu" class="ctrl-btn" title="Zur Weltkarte und Werkstatt (der Kampf wird gespeichert, du kannst jederzeit zurück)">⛺</button>
         </div>
@@ -165,6 +164,13 @@
         <button id="dbg-hitboxes">Hitboxen</button>
       </div>
 
+      <!-- Volume -->
+      <section id="sound-panel" class="sound-panel hud-scale hidden" aria-label="Lautstärke">
+        <div class="sound-head"><strong>🔊 Lautstärke</strong><button id="btn-sound-close" class="card-close" title="Schließen">✕</button></div>
+        <div id="sound-rows"></div>
+        <button id="btn-sound-mute" class="secondary-btn"></button>
+      </section>
+
       <!-- Mode Indicator -->
       <div id="mode-indicator" class="mode-indicator hidden">
         <span id="mode-indicator-text">Ziel wählen (Rechtsklick = Abbrechen)</span>
@@ -178,6 +184,7 @@
           <h1 class="game-logo">DEADHOLD</h1>
           <div class="camp-meta-bar">
             <div class="meta-chip">⭐ <strong id="title-stars">0</strong></div>
+            <button id="btn-open-sound" class="camp-tool-btn">🔊 TON</button>
             <button id="btn-open-saves" class="camp-tool-btn">💾 SPIELSTAND</button>
             <button id="btn-open-workshop" class="camp-tool-btn">🔧 WERKSTATT</button>
           </div>
@@ -236,7 +243,7 @@
           <div class="workshop-header">
             <div>
               <h2>🔧 ALEXANDRIA-WERKSTATT</h2>
-              <p class="workshop-sub">Jedes Upgrade stärkt genau EIN klares Attribut spürbar. Kostenlos jederzeit zurücksetzbar!</p>
+              <p class="workshop-sub">Links steht der Wert, der jetzt gilt, rechts der Wert nach dem Kauf. Alles lässt sich jederzeit kostenlos zurücksetzen.</p>
             </div>
             <div class="workshop-stars-box">
               <span>Verfügbare Sterne:</span>
@@ -307,7 +314,7 @@
           <div class="help-grid">
             <div class="help-box">
               <h3>🔊 Lärm- &amp; Ködermast-System</h3>
-              <p>Laute Türme (Geschütz, Minigun, .50-Cal, Napalm) füllen den <strong>Lärm-Pegel</strong>. Bei <strong>100 %</strong> stürmt eine Bonus-Herde (+25% Schrott &amp; XP). Der <strong>Lautsprecher-Ködermast (Fallen T4)</strong> absorbiert 52% Lärm angrenzender Türme!</p>
+              <p>Laute Türme (Geschütz, Minigun, .50-Cal, Napalm) füllen den <strong>Lärm-Pegel</strong>. Ab <strong>50 %</strong> laufen alle Gegner 8 % schneller, ab <strong>80 %</strong> sogar 15 %. Bei <strong>100 %</strong> stürmt eine Bonus-Herde (+25% Schrott &amp; XP). Der <strong>Lautsprecher-Ködermast (Fallen T4)</strong> absorbiert 52% Lärm angrenzender Türme!</p>
             </div>
             <div class="help-box">
               <h3>🚗 Aktives Plündern (Scavenging)</h3>
@@ -320,12 +327,13 @@
             <div class="help-box">
               <h3>⌨️ Windows-11 Steuerung</h3>
               <ul>
-                <li><strong>Linksklick:</strong> Bauplatz (5 Basis-Türme), Turm, Gegner, Wrack</li>
+                <li><strong>Linksklick:</strong> Bauplatz (5 Basis-Türme), Turm, Gegner, Wrack, Panzer, Sirene</li>
                 <li><strong>Rechtsklick:</strong> Abbrechen ODER Held direkt bewegen</li>
                 <li><strong>1 / Q:</strong> Held wählen / Ultimate auslösen</li>
                 <li><strong>2 / 3:</strong> Späher-Trupp / Napalm-Schlag</li>
                 <li><strong>Leertaste / Tab:</strong> Pause / 1x–2x Tempo</li>
                 <li><strong>Totenkopf auf der Karte:</strong> Welle starten oder früher rufen</li>
+                <li><strong>M / 🔊:</strong> Ton aus / Lautstärke in 10-%-Schritten</li>
                 <li><strong>F1:</strong> Entwickler-Leiste zum Testen &amp; Balancen</li>
               </ul>
             </div>
@@ -363,8 +371,10 @@
   <script defer src="src/data/waves.js"></script>
   <script defer src="src/data/levels.js"></script>
   <script defer src="src/data/campaign.js"></script>
+  <script defer src="src/data/covers.js"></script>
   <script defer src="src/data/world.js"></script>
   <script defer src="src/data/rigs.js"></script>
+  <script defer src="src/engine/ambience.js"></script>
   <script defer src="src/engine/audio.js"></script>
   <script defer src="src/engine/assets.js"></script>
   <script defer src="src/engine/state.js"></script>
@@ -386,12 +396,15 @@
   <script defer src="src/engine/draw/shared.js"></script>
   <script defer src="src/engine/draw/walk.js"></script>
   <script defer src="src/engine/draw/world.js"></script>
+  <script defer src="src/engine/draw/covers.js"></script>
   <script defer src="src/engine/draw/events.js"></script>
   <script defer src="src/engine/draw/units.js"></script>
   <script defer src="src/engine/draw/effects.js"></script>
   <script defer src="src/engine/renderer.js"></script>
   <script defer src="src/ui/ringMenu.js"></script>
   <script defer src="src/ui/worldMap.js"></script>
+  <script defer src="src/ui/soundPanel.js"></script>
+  <script defer src="src/ui/upgradeCard.js"></script>
   <script defer src="src/ui/hud.js"></script>
   <script defer src="src/main.js"></script>
 </body>

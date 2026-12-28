@@ -55,6 +55,7 @@
     state = newState;
     state._saveRef = save;
     autosaveTimer = 0;
+    state.selection = { type: "hero", id: state.hero.id }; // the hero can move without being selected first
     DH.UI.RingMenu.close(state);
     DH.UI.HUD.showGameplayHUD(state);
     DH.UI.HUD.sync(state);
@@ -114,6 +115,14 @@
     beaconTooltip = over;
   }
 
+  /** Tank and sirens: a click sends the hero there. */
+  function useMapObject(x, y) {
+    if (!DH.ENGINE.Sim.commandHeroUse(state, x, y)) return false;
+    DH.UI.RingMenu.close(state);
+    state.selection = { type: "hero", id: state.hero.id };
+    return true;
+  }
+
   function handleLeftClick(x, y) {
     if (!state || state.screen !== "playing") return;
     DH.ENGINE.Audio.unlock();
@@ -149,6 +158,8 @@
         return;
       }
     }
+
+    if (useMapObject(x, y)) return;
 
     if (state.hero.alive && U.dist(x, y, state.hero.x, state.hero.y - 12) <= 24) {
       DH.UI.RingMenu.close(state);
@@ -210,6 +221,7 @@
         return;
       }
     }
+    if (useMapObject(x, y)) return;
     state.selection = { type: "hero", id: state.hero.id };
     DH.ENGINE.Sim.commandHeroMove(state, x, y);
   }
@@ -233,7 +245,8 @@
     if (!overInteractive) {
       overInteractive =
         state.towers.some(function (t) { return U.dist(x, y, t.x, t.y - 6) <= 32; }) ||
-        state.scavengeSpots.some(function (s) { return !s.looted && U.dist(x, y, s.x, s.y) <= 36; });
+        state.scavengeSpots.some(function (s) { return !s.looted && U.dist(x, y, s.x, s.y) <= 36; }) ||
+        !!DH.ENGINE.Sim.usableAt(state, x, y);
     }
     canvas.style.cursor = state.mode ? "crosshair" : overInteractive ? "pointer" : "default";
   }
@@ -257,6 +270,7 @@
 
     if (ev.key === "F1") { ev.preventDefault(); DH.UI.HUD.toggleDebugBar(); return; }
     if (key === "escape") {
+      if (DH.UI.SoundPanel.isOpen()) { DH.UI.SoundPanel.close(); return; }
       state.mode = null; state.modeTowerId = null; DH.UI.RingMenu.close(state); state.selection = null; return;
     }
     if (ev.code === "Space") { ev.preventDefault(); state.paused = !state.paused; return; }
@@ -287,9 +301,9 @@
 
   function audioChanged() {
     save.muted = DH.ENGINE.Audio.isMuted();
-    save.musicMuted = DH.ENGINE.Audio.isMusicMuted();
+    save.volume = DH.ENGINE.Audio.getVolumes();
     DH.ENGINE.State.writeSave(save);
-    DH.UI.HUD.syncAudioButtons();
+    DH.UI.SoundPanel.sync();
   }
 
   function frame(ts) {
@@ -307,7 +321,7 @@
         autosaveTimer = 0;
         saveMission();
       }
-      if (DH.ENGINE.Audio.updateAmbient) DH.ENGINE.Audio.updateAmbient(state);
+      DH.ENGINE.Audio.updateAmbient(state);
     }
     window.requestAnimationFrame(frame);
   }
@@ -319,7 +333,7 @@
     layoutStage();
     DH.ENGINE.Assets.preload();
     save = DH.ENGINE.State.loadSave();
-    DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
+    DH.ENGINE.Audio.applySettings(save);
 
     state = DH.ENGINE.State.createGameState(save.selectedLevel, save.selectedHero || "rick", "normal", save);
     state.screen = "title";
@@ -340,8 +354,8 @@
           save = imported;
           DH.ENGINE.State.writeSave(save);
           DH.ENGINE.Mission.importSnapshot(mission);
-          DH.ENGINE.Audio.setMuted(save.muted, save.musicMuted);
-          DH.UI.HUD.syncAudioButtons();
+          DH.ENGINE.Audio.applySettings(save);
+          DH.UI.SoundPanel.sync();
         },
         getSave: function () { return save; },
         getActiveHeroId: function () { return state ? state.heroId : (save && save.selectedHero) || "rick"; },
@@ -382,9 +396,16 @@
       save
     );
 
-    DH.UI.HUD.syncAudioButtons();
+    DH.UI.SoundPanel.init(audioChanged);
+    // Browsers only allow sound after the first click or key
+    ["pointerdown", "keydown"].forEach(function (type) {
+      window.addEventListener(type, DH.ENGINE.Audio.unlock, { once: true });
+    });
     window.addEventListener("pagehide", saveMission);
-    document.addEventListener("visibilitychange", function () { if (document.hidden) saveMission(); });
+    document.addEventListener("visibilitychange", function () {
+      DH.ENGINE.Audio.setHidden(document.hidden);
+      if (document.hidden) saveMission();
+    });
 
     canvas.addEventListener("click", function (ev) { const pt = canvasCoords(ev); handleLeftClick(pt.x, pt.y); });
     canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); const pt = canvasCoords(ev); handleRightClick(pt.x, pt.y); });

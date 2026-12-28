@@ -3,6 +3,8 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
 
+  const REVEAL_SECONDS = 4.5; // so long arrows show the new way
+
   function isPathOpen(state, pathIndex) {
     const bars = state.laneBarriers || [];
     for (let i = 0; i < bars.length; i++) {
@@ -22,16 +24,10 @@
     return best;
   }
 
-  /** Distance along a path at which it comes closest to a point. */
-  function nearestPathDist(pathData, x, y) {
-    let best = 0;
-    let bestD = Infinity;
-    for (let d = 0; d <= pathData.totalLength; d += 8) {
-      const pt = U.samplePath(pathData, d, 0);
-      const dd = U.dist(x, y, pt.x, pt.y);
-      if (dd < bestD) { bestD = dd; best = d; }
-    }
-    return best;
+  /** A tank rams what is in front of it and stops there, everybody else tramples the path free on foot. */
+  function breachGoal(state, b) {
+    if (b.breacherType !== "governor_tank") return Math.min(b.cover.end, 460);
+    return Math.max(0, U.nearestPathDist(state.paths[b.pathIndex], b.x, b.y) - 32);
   }
 
   function beginBarrierBreach(state, b) {
@@ -39,123 +35,108 @@
     b.status = "breaching";
     b.breachTimer = 0;
     b.hpPct = 1;
-    b.shakeTimer = 0.25;
     b.slamTimer = 0.55;
     b.breachers = [];
-    const pathData = state.paths[b.pathIndex] || state.paths[0];
-    // The attackers queue up behind the start of the path and line up across it in front of the barrier
-    const startPt = U.samplePath(pathData, 0, 0);
-    const barrierDist = nearestPathDist(pathData, b.x, b.y);
     const cnt = b.breacherCount || 4;
     for (let i = 0; i < cnt; i++) {
-      const slot = (i - (cnt - 1) / 2) * 16;
-      const post = U.samplePath(pathData, Math.max(0, barrierDist - 32 - (i % 2) * 12), slot);
       b.breachers.push({
         typeId: b.breacherType || "walker",
-        x: startPt.x - startPt.dx * (16 + i * 18) - startPt.dy * slot * 0.7,
-        y: startPt.y - startPt.dy * (16 + i * 18) + startPt.dx * slot * 0.7,
-        tx: post.x,
-        ty: post.y,
-        facing: b.x >= post.x ? 1 : -1,
+        lane: (i - (cnt - 1) / 2) * 17,
+        back: (i * 37) % 52, // distance behind the front, so they do not walk in line
+        x: 0, y: 0, facing: 1,
         animPhase: Math.random() * 40,
         lungeTimer: 0,
-        arrived: false,
       });
     }
-    state.screenShake = Math.max(state.screenShake, 5);
+    placeBreachers(state, b);
+    state.screenShake = Math.max(state.screenShake, 3);
     DH.ENGINE.Audio.play("breach_alarm");
-    P.addFloatingText(state, b.x, b.y - 46, "⚠️ VERSTECKTER WEG WIRD FREIGELEGT!", "#ff6e42", 14);
     if (DH.UI.showAlert) {
-      DH.UI.showAlert((b.breacherType === "governor_tank" ? "⚠️ ALARM: Ein Panzer rammt '" : "⚠️ ALARM: Beißer brechen '") + b.name + "' auf – " + Math.ceil(b.breachDuration) + "s Zeit für Türme!", "horde", 5.5);
+      DH.UI.showAlert((b.breacherType === "governor_tank" ? "⚠️ Ein Panzer rammt: " : "⚠️ Beißer brechen durch: ") + b.name + ". Noch " + Math.ceil(b.breachDuration) + "s!", "horde", 5.5);
     }
   }
 
-  function updateLaneBarriers(state, step) {
-    const bars = state.laneBarriers || [];
-    for (let i = 0; i < bars.length; i++) {
-      const b = bars[i];
-      if (b.shakeTimer > 0) b.shakeTimer = Math.max(0, b.shakeTimer - step);
-      if (b.status === "breached") {
-        if (b.revealTimer > 0) b.revealTimer = Math.max(0, b.revealTimer - step);
-        continue;
-      }
-      if (b.status !== "breaching") continue;
+  function placeBreachers(state, b) {
+    const path = state.paths[b.pathIndex];
+    const goal = breachGoal(state, b);
+    const pct = U.clamp(b.breachTimer / b.breachDuration, 0, 1);
+    let reach = b.breacherType === "governor_tank" ? Math.min(1, pct * 3) : pct;
+    if (b.status === "breached") reach = b.revealTimer / REVEAL_SECONDS; // the tank drives back out
+    b.breachers.forEach(function (br) {
+      const d = reach * (goal + 60) - 60 - (br.back || 0) * (1 - reach * 0.5);
+      const start = U.samplePath(path, 0, br.lane || 0);
+      const pt = d >= 0 ? U.samplePath(path, d, br.lane || 0) : { x: start.x + start.dx * d, y: start.y + start.dy * d, dx: start.dx };
+      br.animPhase += U.dist(br.x, br.y, pt.x, pt.y) < 40 ? U.dist(br.x, br.y, pt.x, pt.y) : 0;
+      if (b.status === "breaching" && Math.abs(pt.x - br.x) > 0.02) br.facing = pt.x > br.x ? 1 : -1;
+      br.x = pt.x;
+      br.y = pt.y;
+    });
+  }
 
-      b.breachTimer += step;
-      b.hpPct = U.clamp(1 - b.breachTimer / Math.max(0.5, b.breachDuration), 0, 1);
+  /** Things on the path topple one after the other, each only once. */
+  function toppleProps(state, b, step) {
+    b.cover.props.forEach(function (p) {
+      if (p.fall > 0) { p.fall = Math.min(1, p.fall + step / 0.7); return; }
+      if (b.cover.front < p.dist - 14) return;
+      p.fall = 0.001;
+      P.addParticles(state, p.def.x, p.def.y - 12, 12, b.debrisColor || "#7a944a", 30, 115, 2, 5, 0.6);
+      DH.ENGINE.Audio.play("barrier_hit");
+    });
+  }
 
-      // Peel away hidden-path camouflage cover patches piece-by-piece as zombies tear through!
-      const patches = b.coverPatches || [];
-      if (!b.clearedPatches) b.clearedPatches = {};
-      for (let pk = 0; pk < patches.length; pk++) {
-        const pt = patches[pk];
-        if (!b.clearedPatches[pk] && b.hpPct <= (pt.threshold || 0)) {
-          b.clearedPatches[pk] = true;
-          b.shakeTimer = 0.32;
-          P.addParticles(state, pt.x, pt.y - 16, 18, b.debrisColor || "#7a944a", 35, 145, 3, 6.5, 0.72);
-          P.addParticles(state, pt.x, pt.y - 8, 10, "#bfb096", 20, 85, 3.5, 7, 0.6);
-          state.screenShake = Math.max(state.screenShake, 4.5);
-          DH.ENGINE.Audio.play("barrier_hit");
-        }
-      }
+  function updateBreach(state, b, step) {
+    b.breachTimer += step;
+    b.hpPct = U.clamp(1 - b.breachTimer / Math.max(0.5, b.breachDuration), 0, 1);
+    // A tank clears everything at the end in one go
+    b.cover.front = b.breacherType === "governor_tank" ? 0 : (1 - b.hpPct) * (breachGoal(state, b) + 40);
+    placeBreachers(state, b);
+    toppleProps(state, b, step);
 
-      let anyArrived = false;
-      for (let j = 0; j < b.breachers.length; j++) {
-        const br = b.breachers[j];
-        if (br.lungeTimer > 0) br.lungeTimer = Math.max(0, br.lungeTimer - step);
-        const d = U.dist(br.x, br.y, br.tx, br.ty);
-        if (d > 5) {
-          const mv = Math.min(d, 98 * step);
-          br.x += ((br.tx - br.x) / d) * mv;
-          br.y += ((br.ty - br.y) / d) * mv;
-          br.animPhase += mv;
-        } else {
-          br.arrived = true;
-          anyArrived = true;
-        }
-      }
-
-      if (anyArrived) {
-        b.slamTimer -= step;
-        if (b.slamTimer <= 0) {
-          b.slamTimer = 0.62;
-          b.shakeTimer = 0.24;
-          for (let j = 0; j < b.breachers.length; j++) {
-            if (b.breachers[j].arrived) b.breachers[j].lungeTimer = 0.26;
-          }
-          P.addParticles(state, b.x - 8, b.y - 10, 7, b.debrisColor || "#a87e48", 30, 115, 2.5, 5.5, 0.52);
-          P.addParticles(state, b.x - 4, b.y - 14, 3, "#ffd452", 35, 95, 1.5, 3, 0.3);
-          state.noiseRipples.push({
-            x: b.x, y: b.y, radius: 14, maxRadius: 68,
-            life: 0.42, maxLife: 0.42, color: "rgba(255, 92, 54, 0.72)",
-          });
-          DH.ENGINE.Audio.play("barrier_hit");
-        }
-      }
-
-      if (b.breachTimer >= b.breachDuration) {
-        b.status = "breached";
-        b.hpPct = 0;
-        b.revealTimer = 5.5;
-        b.breachers = [];
-
-        // Explosive collapse of the barricade!
-        P.addShockwave(state, b.x, b.y - 6, 85, "#ff8b3d");
-        P.addParticles(state, b.x, b.y - 10, 26, b.debrisColor || "#a87e48", 45, 175, 3, 7, 0.85);
-        P.addParticles(state, b.x, b.y - 6, 14, "#cfc2a8", 25, 105, 4, 8, 0.7);
-        state.screenShake = Math.max(state.screenShake, 8.5);
-        DH.ENGINE.Audio.play("barrier_break");
-        P.addFloatingText(state, b.x, b.y - 34, "💥 DURCHBROCHEN! NEUER WEG!", "#ff5942", 16);
-        if (DH.UI.showAlert) {
-          DH.UI.showAlert("💥 " + b.name.toUpperCase() + " GEFALLEN! Nebenweg ist jetzt offen!", "horde", 3.8);
-        }
-        // Convert 2 vanguard breachers into real enemies storming through the rubble!
-        const spawnType = b.breacherType === "swat" || b.breacherType === "governor_tank" ? "walker" : (b.breacherType || "walker");
-        for (let k = 0; k < 2; k++) {
-          P.spawnEnemy(state, spawnType, b.pathIndex, true, { x: b.x - 10 + k * 14, y: b.y + (k === 0 ? -8 : 8) });
-        }
-      }
+    b.breachers.forEach(function (br) { if (br.lungeTimer > 0) br.lungeTimer = Math.max(0, br.lungeTimer - step); });
+    b.slamTimer -= step;
+    if (b.slamTimer <= 0) {
+      b.slamTimer = 0.5;
+      const br = b.breachers[Math.floor(Math.random() * b.breachers.length)];
+      br.lungeTimer = 0.26;
+      P.addParticles(state, br.x + br.facing * 12, br.y - 4, 5, b.debrisColor || "#a87e48", 20, 80, 2, 4.5, 0.5);
+      if (b.breacherType === "governor_tank" && b.breachTimer > b.breachDuration / 3) DH.ENGINE.Audio.play("barrier_hit");
     }
+    if (b.breachTimer >= b.breachDuration) finishBreach(state, b);
+  }
+
+  function finishBreach(state, b) {
+    b.status = "breached";
+    b.hpPct = 0;
+    b.revealTimer = REVEAL_SECONDS;
+    b.cover.front = b.cover.end + 200;
+    toppleProps(state, b, 0);
+    // Convert 2 vanguard breachers into real enemies
+    const isTank = b.breacherType === "governor_tank";
+    const spawnType = b.breacherType === "swat" || isTank ? "walker" : (b.breacherType || "walker");
+    for (let k = 0; k < 2; k++) {
+      P.spawnEnemy(state, spawnType, b.pathIndex, true, isTank || !b.breachers[k]
+        ? { x: b.x - 10 + k * 14, y: b.y + (k === 0 ? -8 : 8) }
+        : { x: b.breachers[k].x, y: b.breachers[k].y });
+    }
+    const at = b.breachers[0];
+    P.addParticles(state, at.x, at.y - 10, 22, b.debrisColor || "#a87e48", 40, 150, 3, 6, 0.8);
+    P.addParticles(state, at.x, at.y - 6, 12, "#cfc2a8", 25, 95, 4, 8, 0.7);
+    state.screenShake = Math.max(state.screenShake, 5);
+    DH.ENGINE.Audio.play("barrier_break");
+    if (!isTank) b.breachers = [];
+    if (DH.UI.showAlert) DH.UI.showAlert("💥 " + b.name + ": Der Weg ist jetzt offen!", "horde", 3.8);
+  }
+
+  function updateLaneBarriers(state, step) {
+    (state.laneBarriers || []).forEach(function (b) {
+      if (b.status === "breaching") updateBreach(state, b, step);
+      else if (b.status === "breached") {
+        if (b.revealTimer > 0) b.revealTimer = Math.max(0, b.revealTimer - step);
+        if (b.revealTimer <= 0) b.breachers = [];
+        else placeBreachers(state, b);
+        toppleProps(state, b, step);
+      }
+    });
   }
 
   Object.assign(P, {

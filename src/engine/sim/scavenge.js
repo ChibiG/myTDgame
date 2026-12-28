@@ -23,13 +23,13 @@
   // The hero has reached the wreck. Only now the noise can wake the first wave, not on the click.
   function beginScavenge(state) {
     if (state.waveIndex > 0) {
-      P.heroSay(state, "Durchsuche das Wrack!");
+      P.heroSay(state, "Mal sehen, was hier drin ist.");
       return;
     }
     P.startNextWave(state, false);
     P.heroSay(state, "Mist – das weckt die Beißer!");
     if (DH.UI.showAlert) {
-      DH.UI.showAlert("🚗 Plünder-Alarm! Der Lärm am Wrack hat WELLE 1 ausgelöst!", "horde", 3.6);
+      DH.UI.showAlert("🔊 Plünder-Alarm! Der Lärm hat WELLE 1 ausgelöst!", "horde", 3.6);
     }
   }
 
@@ -64,7 +64,7 @@
     P.heroSay(state, U.pick(h.cfg.quotes.scavenge));
     DH.ENGINE.Audio.play("scavenge");
     if (DH.UI.showAlert) {
-      DH.UI.showAlert("🚗 " + spot.name + " geplündert: +" + scrapReward + " Schrott & " + spot.bonusText, "info", 3.5);
+      DH.UI.showAlert("📦 " + spot.name + " geplündert: +" + scrapReward + " Schrott & " + spot.bonusText, "info", 3.5);
     }
   }
 

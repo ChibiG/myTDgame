@@ -3,20 +3,20 @@
   let ctx = null;
   let noiseBuffer = null;
   let masterGain = null;
-  let sfxBus = null;
-  let musicBus = null;
-  let reverbNode = null;
-  let reverbSend = null;
+  // One bus per slider. Each has its own way into the echo, so a slider at 0 is really silent
+  const buses = {};
+  const BUS_GAIN = { sfx: 1.05, music: 0.17, ambient: 0.8 };
+  const MASTER_GAIN = 0.94;
   let bakedBanks = {};
 
   let muted = false;
-  let musicMuted = false;
+  const volumes = { master: 10, sfx: 10, music: 10, ambient: 10 }; // steps of 10 %
   let lastPlayTimes = {};
 
   // Atmospheric Walking-Dead-style Ambient Engine
-  let ambientRunning = false;
-  let ambientTimer = null;
-  let ambientDroneGain = null;
+  let musicRunning = false;
+  let musicTimer = null;
+  let droneGain = null;
   let musicStep = 0;
   let currentTension = 0;
 
@@ -299,7 +299,7 @@
     const g = c.createGain();
     g.gain.value = gainVal || 0.78;
     src.connect(g);
-    g.connect(sfxBus);
+    g.connect(buses.sfx.out);
     src.start(c.currentTime + (delay || 0));
   }
 
@@ -329,30 +329,29 @@
       comp.release.value = 0.14;
 
       masterGain = ctx.createGain();
-      masterGain.gain.value = muted ? 0 : 0.94;
+      masterGain.gain.value = masterLevel();
 
       lowShelf.connect(highShelf);
       highShelf.connect(comp);
       comp.connect(masterGain);
       masterGain.connect(ctx.destination);
 
-      sfxBus = ctx.createGain();
-      sfxBus.gain.value = 1.05;
-      sfxBus.connect(lowShelf);
-
-      reverbNode = createOutdoorReverb(ctx);
-      reverbSend = ctx.createGain();
-      reverbSend.gain.value = 0.36;
+      const reverb = createOutdoorReverb(ctx);
       const revFilter = ctx.createBiquadFilter();
       revFilter.type = "lowpass";
       revFilter.frequency.value = 1750;
-      reverbSend.connect(reverbNode);
-      reverbNode.connect(revFilter);
+      reverb.connect(revFilter);
       revFilter.connect(lowShelf);
 
-      musicBus = ctx.createGain();
-      musicBus.gain.value = musicMuted ? 0 : 0.17;
-      musicBus.connect(comp);
+      Object.keys(BUS_GAIN).forEach(function (id) {
+        const out = ctx.createGain();
+        out.gain.value = BUS_GAIN[id] * loudness(id);
+        out.connect(id === "sfx" ? lowShelf : comp); // only the effects get the extra bass
+        const wet = ctx.createGain();
+        wet.gain.value = 0.36 * loudness(id);
+        wet.connect(reverb);
+        buses[id] = { out: out, wet: wet };
+      });
 
       const sr = ctx.sampleRate;
       const buf = ctx.createBuffer(1, sr * 2.0, sr);
@@ -368,6 +367,19 @@
     return ctx;
   }
 
+  /** The ear hears 50 % as half as loud only if the signal drops further than that. */
+  function loudness(id) { return Math.pow(volumes[id] / 10, 1.7); }
+  function masterLevel() { return muted ? 0 : MASTER_GAIN * loudness("master"); }
+
+  function applyVolumes() {
+    if (!ctx) return;
+    masterGain.gain.setTargetAtTime(masterLevel(), ctx.currentTime, 0.03);
+    Object.keys(BUS_GAIN).forEach(function (id) {
+      buses[id].out.gain.setTargetAtTime(BUS_GAIN[id] * loudness(id), ctx.currentTime, 0.03);
+      buses[id].wet.gain.setTargetAtTime(0.36 * loudness(id), ctx.currentTime, 0.03);
+    });
+  }
+
   function throttled(key, minGapMs) {
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     if (lastPlayTimes[key] && now - lastPlayTimes[key] < minGapMs) return true;
@@ -375,14 +387,14 @@
     return false;
   }
 
-  function routeOut(node, wet, dest) {
-    const target = dest || sfxBus;
-    node.connect(target);
-    if (wet && reverbSend) {
+  function routeOut(node, wet, busId) {
+    const bus = buses[busId || "sfx"];
+    node.connect(bus.out);
+    if (wet) {
       const w = ctx.createGain();
       w.gain.value = wet;
       node.connect(w);
-      w.connect(reverbSend);
+      w.connect(bus.wet);
     }
   }
 
@@ -412,7 +424,7 @@
 
     src.connect(filter);
     filter.connect(g);
-    routeOut(g, o.wet || 0, o.dest);
+    routeOut(g, o.wet || 0, o.bus);
     src.start(t, offset, duration + 0.03);
   }
 
@@ -444,25 +456,25 @@
       last = flt;
     }
     last.connect(g);
-    routeOut(g, o.wet || 0, o.dest);
+    routeOut(g, o.wet || 0, o.bus);
     osc.start(t);
     osc.stop(t + duration + 0.03);
   }
 
-  // ===== WARM ATMOSPHERIC POST-APOCALYPSE AMBIENT SOUNDTRACK (Dark-Folk Guitar + Deep Bass + Wind) =====
-  function startAmbient() {
+  // ===== WARM ATMOSPHERIC POST-APOCALYPSE SOUNDTRACK (Dark-Folk Guitar + Deep Bass) =====
+  function startMusic() {
     const c = ensureContext();
-    if (!c || ambientRunning) return;
-    ambientRunning = true;
+    if (!c || musicRunning) return;
+    musicRunning = true;
 
     const padFilter = c.createBiquadFilter();
     padFilter.type = "lowpass";
     padFilter.frequency.value = 240;
 
-    ambientDroneGain = c.createGain();
-    ambientDroneGain.gain.value = 0.14;
-    padFilter.connect(ambientDroneGain);
-    ambientDroneGain.connect(musicBus);
+    droneGain = c.createGain();
+    droneGain.gain.value = 0.14;
+    padFilter.connect(droneGain);
+    droneGain.connect(buses.music.out);
 
     [
       { freq: 73.42, type: "sine", gain: 0.36 },
@@ -479,32 +491,18 @@
       osc.start();
     });
 
-    const windSrc = c.createBufferSource();
-    windSrc.buffer = noiseBuffer;
-    windSrc.loop = true;
-    const windFlt = c.createBiquadFilter();
-    windFlt.type = "bandpass";
-    windFlt.frequency.value = 290;
-    windFlt.Q.value = 2.6;
-    const windGain = c.createGain();
-    windGain.gain.value = 0.055;
-    windSrc.connect(windFlt);
-    windFlt.connect(windGain);
-    windGain.connect(musicBus);
-    windSrc.start();
-
     function scheduleNextNote() {
-      if (!ambientRunning) return;
+      if (!musicRunning) return;
       const gapMs = currentTension > 0.55 ? 1180 : 2050 + Math.random() * 650;
-      ambientTimer = setTimeout(function () {
-        if (!muted && !musicMuted && ctx && ctx.state === "running") {
+      musicTimer = setTimeout(function () {
+        if (!muted && volumes.music > 0 && ctx && ctx.state === "running") {
           playAmbientPluck();
           if (musicStep % 2 === 0) {
             const bassF = MOTIF_BASS[Math.floor(musicStep / 2) % MOTIF_BASS.length];
-            playBody("sine", bassF, bassF * 0.995, 2.4, 0.22, 0, { attack: 0.18, dest: musicBus, wet: 0.25 });
+            playBody("sine", bassF, bassF * 0.995, 2.4, 0.22, 0, { attack: 0.18, bus: "music", wet: 0.25 });
           }
           if (currentTension > 0.55) {
-            playBody("sine", 62, 32, 0.26, 0.24, 0, { dest: musicBus, wet: 0.2 });
+            playBody("sine", 62, 32, 0.26, 0.24, 0, { bus: "music", wet: 0.2 });
           }
         }
         scheduleNextNote();
@@ -545,20 +543,13 @@
     o2.connect(o2g);
     o2g.connect(flt);
     flt.connect(g);
-    g.connect(musicBus);
-
-    if (reverbSend) {
-      const wet = c.createGain();
-      wet.gain.value = 0.56;
-      g.connect(wet);
-      wet.connect(reverbSend);
-    }
+    routeOut(g, 0.56, "music");
     o1.start(t); o1.stop(t + 2.45);
     o2.start(t); o2.stop(t + 2.45);
   }
 
   function updateAmbient(state) {
-    if (!ambientRunning || !state || !ctx) return;
+    if (!musicRunning || !state || !ctx) return;
     const hasBoss = state.enemies && state.enemies.some(function (e) { return e.alive && e.def.isBoss; });
     const hasBreach = state.laneBarriers && state.laneBarriers.some(function (b) { return b.status === "breaching"; });
     const targetTension = state.screen !== "playing"
@@ -567,36 +558,40 @@
         ? 0.92
         : Math.min(0.78, (state.noise || 0) / 105);
     currentTension += (targetTension - currentTension) * 0.04;
-    if (ambientDroneGain) {
-      ambientDroneGain.gain.setTargetAtTime(0.11 + currentTension * 0.09, ctx.currentTime, 0.45);
+    if (droneGain) {
+      droneGain.gain.setTargetAtTime(0.11 + currentTension * 0.09, ctx.currentTime, 0.45);
     }
+    if (ctx.state === "running") DH.ENGINE.Ambience.update(state, graph());
   }
+
+  function graph() { return { ctx: ctx, noise: noiseBuffer, out: buses.ambient.out, wet: buses.ambient.wet }; }
 
   DH.ENGINE.Audio = {
     unlock: function () {
       const c = ensureContext();
-      if (c && !ambientRunning) startAmbient();
+      if (c && !musicRunning) startMusic();
     },
     isMuted: function () { return muted; },
-    isMusicMuted: function () { return musicMuted; },
-    /** Applies stored settings before the audio context exists. */
-    setMuted: function (sound, music) { muted = !!sound; musicMuted = !!music; },
-    toggleMute: function () {
-      muted = !muted;
-      if (masterGain && ctx) masterGain.gain.setTargetAtTime(muted ? 0 : 0.94, ctx.currentTime, 0.03);
-      return muted;
+    getVolumes: function () { return Object.assign({}, volumes); },
+    setVolume: function (id, step) { volumes[id] = step; applyVolumes(); },
+    /** Applies stored settings, also before the audio context exists. */
+    applySettings: function (save) {
+      muted = save.muted;
+      Object.assign(volumes, save.volume);
+      applyVolumes();
     },
-    toggleMusic: function () {
-      musicMuted = !musicMuted;
-      if (musicBus && ctx) musicBus.gain.setTargetAtTime(musicMuted ? 0 : 0.17, ctx.currentTime, 0.08);
-      return musicMuted;
+    toggleMute: function () { muted = !muted; applyVolumes(); return muted; },
+    /** A hidden tab is silent. */
+    setHidden: function (hidden) {
+      if (!ctx) return;
+      (hidden ? ctx.suspend() : ctx.resume()).catch(function () {});
     },
     updateAmbient: updateAmbient,
     play: function (name) {
       if (muted) return;
       const c = ensureContext();
       if (!c) return;
-      if (!ambientRunning && c.state === "running") startAmbient();
+      if (!musicRunning && c.state === "running") startMusic();
 
       switch (name) {
         case "rifle":
@@ -709,6 +704,10 @@
         case "breach_alarm":
           playBody("triangle", 146.8, 138.6, 0.68, 0.24, 0, { attack: 0.08, filterFreq: 480, wet: 0.7 });
           playBody("sine", 73.4, 71.0, 0.76, 0.30, 0.04, { attack: 0.08, wet: 0.7 });
+          break;
+
+        case "groan":
+          DH.ENGINE.Ambience.groan({ ctx: c, noise: noiseBuffer, out: buses.sfx.out, wet: buses.sfx.wet });
           break;
 
         case "horde":

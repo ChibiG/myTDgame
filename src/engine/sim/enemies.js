@@ -147,7 +147,7 @@
       if (e.def.enrageSpeed && e.hp < e.maxHp * 0.5) speedMult *= e.def.enrageSpeed;
 
       const diffSpeed = (state.diffCfg && state.diffCfg.speedMult) || 1.0;
-      const moveSpeed = e.def.speed * slowEff * speedMult * diffSpeed;
+      const moveSpeed = e.def.speed * slowEff * speedMult * diffSpeed * P.noiseSpeedMult(state);
       e.pathDist += moveSpeed * step;
       e.isMoving = true;
       e.animPhase += moveSpeed * step;

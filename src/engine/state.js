@@ -37,7 +37,7 @@
       bestWaves: perLevel(0),
       selectedDifficulty: "normal",
       muted: false,
-      musicMuted: false,
+      volume: { master: 10, sfx: 10, music: 10, ambient: 10 }, // steps of 10 %
     };
   }
 
@@ -121,7 +121,10 @@
     if (DH.DATA.LEVELS[src.selectedLevel]) s.selectedLevel = src.selectedLevel;
     if (DH.DATA.DIFFICULTIES[src.selectedDifficulty]) s.selectedDifficulty = src.selectedDifficulty;
     s.muted = src.muted === true;
-    s.musicMuted = src.musicMuted === true;
+    Object.keys(s.volume).forEach(function (id) {
+      if (part("volume", id) !== undefined) s.volume[id] = wholeNumber(part("volume", id), 0, 10);
+    });
+    if (src.musicMuted === true && !src.volume) s.volume.music = 0; // older saves only knew music on or off
     // Older saves also hold bonus stars for the hard modes; they keep them
     s.starsEarned = Math.max(wholeNumber(src.starsEarned, 0, maxStars()), starsFromProgress(s));
     if (getSpentStars(s) > s.starsEarned) s.boughtUpgrades = {}; // bought at older, lower prices: hand the stars back
@@ -370,6 +373,23 @@
     };
   }
 
+  /** Where along the hidden path its things stand and where it joins the open road. */
+  function coverState(barrier, paths) {
+    const U = DH.UTIL;
+    const path = paths[barrier.pathIndex];
+    const cover = DH.DATA.COVERS[barrier.id];
+    let end = path.totalLength;
+    for (let d = 0; d < path.totalLength; d += 6) {
+      const pt = U.samplePath(path, d, 0);
+      if (U.nearestPointOnPaths([paths[0]], pt.x, pt.y).dist < 24) { end = d; break; }
+    }
+    return {
+      end: end,
+      front: 0, // so far the attackers have cleared the path
+      props: cover.props.map(function (p) { return { def: p, dist: U.nearestPathDist(path, p.x, p.y), fall: 0 }; }),
+    };
+  }
+
   function createGameState(levelId, heroId, difficulty, save) {
     const lvl = DH.DATA.LEVELS[levelId] || DH.DATA.LEVELS[DH.DATA.LEVEL_ORDER[0]];
     const mods = computeModifiers(save);
@@ -398,8 +418,8 @@
         shakeTimer: 0,
         slamTimer: 0,
         revealTimer: 0,
-        clearedPatches: {},
         breachers: [],
+        cover: coverState(b, paths),
       });
     });
 
@@ -429,6 +449,7 @@
 
       noise: 0,
       noiseGraceTimer: 0,
+      noiseWarned: 0, // loudest stage that was already explained in this battle
       hordesTriggered: 0,
       frenzyTimer: 0,
       ammoBuffTimer: 0,
