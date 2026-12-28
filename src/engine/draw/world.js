@@ -316,54 +316,6 @@
     ctx.restore();
   }
 
-  function drawReinforceDrop(ctx, drop, state) {
-    const Assets = DH.ENGINE.Assets;
-    const img = Assets && Assets.get("ally_pickup");
-    const leaving = drop.phase === "leave";
-    const engineVib = Math.sin(state.time * 38) * (drop.phase === "pause" ? 0.8 : 1.4);
-    const tilt = drop.phase === "arrive" ? -0.025 : leaving ? -0.045 : 0;
-
-    ctx.save();
-    ctx.translate(drop.x, drop.y);
-
-    // Contact shadow under truck
-    ctx.fillStyle = "rgba(14, 10, 7, 0.55)";
-    ctx.beginPath(); ctx.ellipse(0, 11, 50, 20, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Warm yellow headlight cones projecting forward-left on arrival & pause!
-    if (!leaving) {
-      ctx.save();
-      const grad = ctx.createLinearGradient(-34, 0, -118, 18);
-      grad.addColorStop(0, "rgba(255, 240, 150, 0.52)");
-      grad.addColorStop(1, "rgba(255, 225, 110, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(-34, -4);
-      ctx.lineTo(-116, -24);
-      ctx.lineTo(-116, 26);
-      ctx.lineTo(-34, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    if (img) {
-      // Sprite faces left naturally -> flipX = true when peeling out to the right!
-      P.drawSpriteAnchored(ctx, img, 0, 18 + engineVib, 74, leaving, tilt, 1, 1);
-    }
-
-    // Red brake-light glow right as it stops to deploy scouts
-    if (drop.phase === "pause") {
-      ctx.fillStyle = "rgba(255, 55, 45, 0.85)";
-      ctx.shadowColor = "#ff3224";
-      ctx.shadowBlur = 10;
-      ctx.beginPath(); ctx.arc(41, -18, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-
-    ctx.restore();
-  }
-
   function drawBreacherZombie(ctx, br) {
     const Assets = DH.ENGINE.Assets;
     const key = Assets.enemySpriteKey(br.typeId || "walker", 0);
@@ -390,8 +342,7 @@
   }
 
   function drawWaveCallBeacon(ctx, state) {
-    if (state.screen !== "playing" || state.waveIndex >= state.totalWaves) return;
-    if (!(state.waveIndex === 0 || state.waveIntermissionTimer > 0)) return;
+    if (state.screen !== "playing" || !DH.ENGINE.Sim.canCallWave(state)) return;
     const pulse = 0.5 + 0.5 * Math.sin(state.time * 6.5);
     const bp = state.level.beaconPos || { x: 54, y: 175 };
     const skullImg = DH.ENGINE.Assets && DH.ENGINE.Assets.get("skill_wave");
@@ -447,7 +398,6 @@
     drawTacticalOverlays: drawTacticalOverlays,
     drawCorpses: drawCorpses,
     drawScavengeSpot: drawScavengeSpot,
-    drawReinforceDrop: drawReinforceDrop,
     drawBreacherZombie: drawBreacherZombie,
     drawWaveCallBeacon: drawWaveCallBeacon,
     drawDebugOverlay: drawDebugOverlay,

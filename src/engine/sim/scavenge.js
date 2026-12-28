@@ -52,12 +52,15 @@
     if (spot.type === "trap") springTrap(state, spot);
     else if (spot.type === "hideout") searchHideout(state, spot);
     else lootSupplies(state, spot);
+    if (P.addLootNoise(state, spot) && !state.lootWarned) {
+      state.lootWarned = true; // explained once per battle
+      if (DH.UI.showAlert) DH.UI.showAlert("🔊 Zu schnell geplündert! Jeder weitere Fund kurz danach ist noch lauter. Warte etwa 40 Sekunden.", "horde", 5);
+    }
   }
 
   /** Nothing inside, but everybody has heard it. */
   function springTrap(state, spot) {
     spot.alarm = ALARM_SECONDS;
-    P.addNoise(state, DH.DATA.TRAP_NOISE, spot.x, spot.y);
     state.screenShake = Math.max(state.screenShake, 3);
     P.addFloatingText(state, spot.x, spot.y - 30, "NICHTS ALS LÄRM!", "#ff8a66", 14);
     P.heroSay(state, "Leer – und jetzt weiß jeder, dass ich hier bin!");

@@ -10,6 +10,9 @@
   ];
   const DECAY_PER_SECOND = 5;
 
+  // Searching is loud. Every further search within the window is louder than the one before, and the noise lingers.
+  const LOOT = { supplies: 30, hideout: 20, trap: 45, window: 40, extraPerSearch: 0.6, linger: 6 };
+
   function noiseStage(noise) {
     return STAGES.find(function (s) { return noise >= s.from; }) || null;
   }
@@ -28,6 +31,11 @@
       DH.ENGINE.Audio.play("groan");
       if (DH.UI.showAlert) DH.UI.showAlert(stage.text, "horde", 4);
     }
+    if (state.lootTimer > 0) {
+      state.lootTimer = Math.max(0, state.lootTimer - step);
+      if (state.lootTimer === 0) state.lootStreak = 0;
+    }
+    if (state.noiseLinger > 0) { state.noiseLinger = Math.max(0, state.noiseLinger - step); return; }
     state.noise = Math.max(0, state.noise - DECAY_PER_SECOND * step);
   }
 
@@ -52,6 +60,19 @@
     if (state.noise >= 100 && state.noiseGraceTimer <= 0 && state.waveIndex > 0) {
       triggerNoiseHorde(state);
     }
+  }
+
+  /** Noise of one search. Returns the text for the map and whether the player searched too soon again. */
+  function addLootNoise(state, spot) {
+    const base = LOOT[spot.type] || LOOT.supplies;
+    const hasty = state.lootStreak > 0;
+    const amount = Math.round(base * (1 + state.lootStreak * LOOT.extraPerSearch));
+    state.lootStreak += 1;
+    state.lootTimer = LOOT.window;
+    state.noiseLinger = LOOT.linger;
+    addNoise(state, amount, spot.x, spot.y);
+    P.addFloatingText(state, spot.x, spot.y - 46, (hasty ? "ZU HASTIG! " : "") + "+" + amount + " LÄRM", hasty ? "#ff6a4d" : "#ffb27a", hasty ? 15 : 13);
+    return hasty;
   }
 
   function triggerNoiseHorde(state) {
@@ -105,6 +126,7 @@
 
   Object.assign(P, {
     addNoise: addNoise,
+    addLootNoise: addLootNoise,
     updateNoise: updateNoise,
     noiseSpeedMult: noiseSpeedMult,
     getDecoyAbsorption: getDecoyAbsorption,

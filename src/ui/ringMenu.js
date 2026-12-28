@@ -205,7 +205,7 @@
     btn.addEventListener("mouseenter", function () {
       state.previewRange = { x: tower.x, y: tower.y, range: nextDef.range, color: "#9bf272" };
       showTooltip(
-        '<div class="tt-title">' + (isSpec ? "★ SPEZIALISIERUNG: " : "UPGRADE: ") + nextDef.name + " (" + nextDef.cost + " ⚙️)</div>" +
+        '<div class="tt-title">' + (isSpec ? "SPEZIALISIERUNG: " : "UPGRADE: ") + nextDef.name + " (" + nextDef.cost + " ⚙️)</div>" +
           '<div class="tt-meta">' + nInfo.icon + " " + nInfo.text + " • Reichweite " + nextDef.range + "</div>" +
           '<div class="tt-desc">' + nextDef.desc + "</div>",
         tower.x, tower.y

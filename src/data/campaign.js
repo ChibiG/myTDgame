@@ -35,7 +35,7 @@
       name: "Atlanta – Innenstadt", subtitle: "Halte die Straße vor dem Kaufhaus",
       specialText: "Im verlassenen Panzer steckt noch eine Granate. Schick deinen Helden hin, wenn viele Beißer beieinander sind.",
       maxTowerTier: 1, sanctuaryLabel: "KAUFHAUS", sanctuaryY: 235, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 640, y: 526 },
-      startingScrap: 210, killScrapMult: 0.8, mapHpMult: 0.7, waveHpGrowth: 0.1, difficultyHpMult: { veteran: 0.84, apocalypse: 0.74 }, hordePathIndex: 0,
+      startingScrap: 210, killScrapMult: 0.8, mapHpMult: 0.63, waveHpGrowth: 0.1, difficultyHpMult: { veteran: 0.8, apocalypse: 0.7 }, hordePathIndex: 0,
       special: { tank: { x: 590, y: 352, range: 640, radius: 92, damage: 260 } },
       rawPaths: [
         points([[-24, 250], [150, 250], [290, 252], [368, 285], [390, 360], [392, 440], [424, 505], [505, 528], [640, 526], [735, 508], [772, 440], [772, 340], [802, 265], [885, 236], [1000, 235], [1110, 235]]),
@@ -84,7 +84,7 @@
       name: "Seuchenzentrum", subtitle: "Der letzte Generator läuft leer",
       specialText: "In der letzten Welle läuft die Selbstzerstörung: Nach 150 Sekunden kostet die Explosion 8 Leben.",
       maxTowerTier: 2, sanctuaryLabel: "LABOR", sanctuaryY: 290, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 745, y: 548 },
-      startingScrap: 245, killScrapMult: 0.75, mapHpMult: 0.92, waveHpGrowth: 0.11, hordePathIndex: 1,
+      startingScrap: 245, killScrapMult: 0.75, mapHpMult: 0.92, difficultyHpMult: { veteran: 0.82, apocalypse: 0.75 }, waveHpGrowth: 0.11, hordePathIndex: 1,
       special: { countdown: { seconds: 150, lives: 8, bossDamage: 0.35 } },
       rawPaths: [
         points([[-24, 330], [130, 330], [240, 295], [320, 215], [430, 175], [540, 205], [592, 300], [575, 410], [625, 510], [745, 548], [865, 515], [930, 430], [965, 345], [1050, 300], [1130, 290]]),
@@ -114,7 +114,7 @@
       name: "Kleinstadt – Rosies Bar", subtitle: "Die Voss-Brüder wollen die Vorräte",
       specialText: "Schützen gehen hinter den Trümmern in Deckung: Dort nehmen sie 30% weniger Schaden und bleiben zum Schießen stehen.",
       maxTowerTier: 3, sanctuaryLabel: "KIRCHE", sanctuaryY: 310, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 742, y: 350 },
-      startingScrap: 270, killScrapMult: 0.85, mapHpMult: 1.06, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 270, killScrapMult: 0.85, mapHpMult: 1.06, difficultyHpMult: { veteran: 0.95, apocalypse: 0.92 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { cover: { radius: 62, protection: 0.3, holdTime: 5, spots: [{ x: 290, y: 352 }, { x: 590, y: 238 }, { x: 584, y: 520 }, { x: 905, y: 420 }] } },
       rawPaths: [
         points([[-24, 330], [140, 330], [270, 308], [370, 240], [480, 190], [610, 192], [700, 250], [742, 350], [802, 440], [900, 470], [1000, 430], [1062, 350], [1140, 310]]),
@@ -176,7 +176,7 @@
       name: "Eichenwall – Die Arena", subtitle: "Eine heile Kleinstadt mit dunklem Geheimnis",
       specialText: "In Welle 5 öffnet sich die Arena: Von dort ist der Weg zu dir sehr kurz.",
       maxTowerTier: 4, sanctuaryLabel: "HAUPTTOR", sanctuaryY: 380, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 840, y: 475 },
-      startingScrap: 390, mapHpMult: 1.14, difficultyHpMult: { veteran: 0.88, apocalypse: 0.78 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 390, mapHpMult: 0.92, difficultyHpMult: { veteran: 0.84, apocalypse: 0.76 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { openings: [{ path: 2, wave: 5, alert: "🏟️ DIE ARENA IST OFFEN! Die Kampf-Beißer brechen aus!" }] },
       rawPaths: [
         points([[-24, 250], [110, 250], [230, 225], [350, 190], [500, 175], [660, 182], [790, 225], [880, 300], [985, 370], [1120, 380]]),
@@ -207,7 +207,7 @@
       name: "Sturm auf das Außenfeld", subtitle: "Eichenwall greift das Gefängnis an",
       specialText: "In Welle 4, 7 und 10 heulen zwei Sirenen und treiben den Lärm hoch, bis dein Held sie abschaltet.",
       maxTowerTier: 4, sanctuaryLabel: "BLOCK C", sanctuaryY: 370, beaconPos: { x: 54, y: 182 }, heroSpawn: { x: 910, y: 412 },
-      startingScrap: 410, mapHpMult: 1.22, difficultyHpMult: { veteran: 0.94, apocalypse: 0.84 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 410, mapHpMult: 1.22, difficultyHpMult: { veteran: 0.9, apocalypse: 0.82 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { sirens: [{ x: 400, y: 190 }, { x: 1060, y: 560 }], sirenWaves: [4, 7, 10], sirenNoise: 4.5 },
       rawPaths: [
         points([[-24, 180], [140, 190], [260, 250], [385, 300], [520, 280], [640, 212], [780, 190], [900, 240], [985, 325], [1080, 365], [1180, 370]]),
@@ -240,7 +240,7 @@
       name: "Supermarkt Mega-Kauf", subtitle: "Das Dach hält nicht mehr lange",
       specialText: "Beißer brechen durch vier Löcher im Dach. Schatten am Boden zeigen kurz vorher, wo sie landen.",
       maxTowerTier: 4, sanctuaryLabel: "LAGER", sanctuaryY: 250, beaconPos: { x: 54, y: 360 }, heroSpawn: { x: 614, y: 420 },
-      startingScrap: 370, mapHpMult: 1.36, difficultyHpMult: { apocalypse: 0.92 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 370, mapHpMult: 1.36, difficultyHpMult: { veteran: 0.95, apocalypse: 0.86 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { holes: [{ x: 380, y: 170 }, { x: 612, y: 330 }, { x: 780, y: 542 }, { x: 935, y: 370 }] },
       rawPaths: [
         points([[-24, 360], [100, 360], [205, 352], [275, 295], [300, 215], [380, 170], [500, 170], [588, 212], [612, 310], [614, 420], [665, 510], [775, 542], [885, 510], [930, 420], [942, 320], [1012, 258], [1135, 250]]),
@@ -271,7 +271,7 @@
       name: "Endstation – Güterbahnhof", subtitle: "Am Ende aller Gleise wartet eine Falle",
       specialText: "Ab Welle 3 schießen Scharfschützen von den Waggons. Ein Wachturm in Reichweite zwingt sie in Deckung. Lautsprecher halten den Lärm oben.",
       maxTowerTier: 4, sanctuaryLabel: "BAHNHOF", sanctuaryY: 330, beaconPos: { x: 54, y: 420 }, heroSpawn: { x: 778, y: 320 },
-      startingScrap: 500, mapHpMult: 1.42, difficultyHpMult: { veteran: 0.92, apocalypse: 0.78 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 500, mapHpMult: 1.4, difficultyHpMult: { veteran: 0.8, apocalypse: 0.68 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: {
         snipers: [{ x: 171, y: 548 }, { x: 751, y: 614 }, { x: 1106, y: 537 }],
         sniperWave: 3, sniperRange: 340, sniperDamage: 34, sniperCooldown: 5.5, speakerNoise: 1,

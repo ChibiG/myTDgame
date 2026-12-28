@@ -7,7 +7,7 @@
 
   // Plain values that are stored and restored one to one
   const STATE_FIELDS = [
-    "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "noiseWarned", "hordesTriggered", "frenzyTimer",
+    "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "noiseWarned", "lootStreak", "lootTimer", "noiseLinger", "hordesTriggered", "frenzyTimer",
     "ammoBuffTimer", "neganTributeTimer", "waveIndex", "waveActive", "waveIntermissionTimer",
     "waveTotalEnemies", "waveSpawnedEnemies", "waveKilledEnemies", "waveLeaks", "waveTrackers",
     "spawnQueue", "events", "corpses", "soldiers", "towers", "skillCooldowns", "stats",

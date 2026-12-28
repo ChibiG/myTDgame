@@ -69,6 +69,8 @@
         }
       }
 
+      if (P.updateBoss(state, e, step)) continue; // stands still while it winds up
+
       // Enemy Ranged Fire (human shooters and tank)
       if (e.def.rangedAttackRange) {
         e.rangedCooldown -= step;

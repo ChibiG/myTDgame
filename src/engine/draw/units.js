@@ -3,6 +3,23 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.DrawParts = DH.ENGINE.DrawParts || {}; // functions shared between the files in this folder
 
+  /** A boss has knocked the tower out: sparks and a bar that shows how long it lasts. */
+  function drawTowerStun(ctx, tower, state) {
+    ctx.fillStyle = "rgba(20, 16, 14, 0.38)";
+    ctx.beginPath(); ctx.ellipse(0, -18, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffd447"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const a = state.time * 5 + i * 2.1;
+      const x = Math.cos(a) * 28;
+      const y = -56 + Math.sin(a) * 8;
+      ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 1, y); ctx.lineTo(x - 2, y + 2); ctx.lineTo(x + 5, y + 7); ctx.stroke();
+    }
+    P.drawMiniHpBar(ctx, 0, -76, 46, 5, U.clamp(tower.stunTimer / 3, 0, 1), "#ff6a4d");
+    ctx.font = "900 9px Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.lineWidth = 3; ctx.strokeStyle = "#1a1208"; ctx.strokeText("LAHMGELEGT", 0, -82);
+    ctx.fillStyle = "#ffb199"; ctx.fillText("LAHMGELEGT", 0, -82);
+  }
+
   function drawTower(ctx, tower, state) {
     const Assets = DH.ENGINE.Assets;
     const def = DH.DATA.TOWERS[tower.defId];
@@ -176,8 +193,8 @@
       ctx.restore();
     }
 
-    // Crisp Color-Coded Role Pill + Distinct Roman Tier Medallion (I / II / III / ★) under the tower!
-    const tierLabel = def.tier === 4 ? "★" : def.tier === 3 ? "III" : def.tier === 2 ? "II" : "I";
+    // Crisp Color-Coded Role Pill + Distinct Roman Tier Medallion (I / II / III / IV) under the tower!
+    const tierLabel = def.tier === 4 ? "IV" : def.tier === 3 ? "III" : def.tier === 2 ? "II" : "I";
     const tierBg = def.tier === 4 ? "#f5b826" : def.tier === 3 ? "#e09f24" : def.tier === 2 ? "#8da3b8" : "#4b4034";
     const tierTxt = def.tier >= 3 ? "#1b1206" : "#f7f3e8";
     const pipW = def.tier * 8 + 30;
@@ -203,11 +220,7 @@
       ctx.beginPath(); ctx.arc(px, 21.2, 2.7, 0, Math.PI * 2); ctx.fill();
     }
 
-    if (eff.inRickAura) {
-      ctx.font = "900 13px Segoe UI, sans-serif"; ctx.textAlign = "center";
-      ctx.lineWidth = 3; ctx.strokeStyle = "#1a1208"; ctx.strokeText("★", 26, -54);
-      ctx.fillStyle = "#ffe052"; ctx.fillText("★", 26, -54);
-    }
+    if (tower.stunTimer > 0) drawTowerStun(ctx, tower, state);
     if (eff.mutedByDecoy && def.noise > 0) {
       ctx.font = "900 12px Segoe UI, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("🔇", -26, -54);
@@ -543,6 +556,14 @@
       ctx.beginPath(); ctx.ellipse(0, 4, def.radius + 7, (def.radius + 4) * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
     }
 
+    if (e.slamWindup > 0) {
+      // Fills up until the boss strikes: everything inside is hit
+      const fill = U.clamp(1 - e.slamWindup / DH.ENGINE.SimParts.BOSS_WINDUP, 0, 1);
+      ctx.strokeStyle = "rgba(255, 90, 50, 0.9)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, def.slam.radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 80, 40, 0.24)";
+      ctx.beginPath(); ctx.arc(0, 0, def.slam.radius * fill, 0, Math.PI * 2); ctx.fill();
+    }
     if (img) {
       if (e.hitFlash > 0) ctx.filter = "brightness(1.75)";
       else if (e.typeId === "turned") ctx.filter = "hue-rotate(30deg) saturate(1.2)";

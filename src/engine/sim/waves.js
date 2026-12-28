@@ -99,6 +99,11 @@
     return enemy;
   }
 
+  /** The next wave can be called before the first one and in the pause between two waves. */
+  function canCallWave(state) {
+    return state.waveIndex < state.totalWaves && (state.waveIndex === 0 || state.waveIntermissionTimer > 0);
+  }
+
   /** Scrap for calling the next wave before its countdown ends. */
   function earlyWaveBonus(state) { return Math.round(8 + state.waveIntermissionTimer * 1.4); }
 
@@ -248,6 +253,7 @@
     spawnEnemy: spawnEnemy,
     startNextWave: startNextWave,
     earlyWaveBonus: earlyWaveBonus,
+    canCallWave: canCallWave,
     updateWaves: updateWaves,
     updateCorpses: updateCorpses,
     checkOutcome: checkOutcome,

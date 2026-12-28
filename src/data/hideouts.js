@@ -36,7 +36,6 @@
     { chance: 0.4, scrap: 18, text: "ein paar brauchbare Teile" },
     { chance: 0.15, scrap: 38, text: "ein versteckter Vorrat" },
   ];
-  DH.DATA.TRAP_NOISE = 40;
 
   Object.keys(HIDEOUTS).forEach(function (id) {
     const level = DH.DATA.LEVELS[id];

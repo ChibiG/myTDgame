@@ -363,20 +363,25 @@ test("16. Single-Attribute Hero Skill Upgrades & Live Mid-Battle Sync: earned fr
   assert.strictEqual(stUp.hero.maxHp, beforeHp + 40, "Mid-battle syncHeroLiveStats must immediately add +40 Max HP");
 });
 
-test("17. Reinforcement Pickup Truck drives in, deploys jumping scouts at ~0.45s, and exits cleanly", () => {
-  const save = State.defaultSave();
-  const st = State.createGameState("level_1", "rick", "normal", save);
-  assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
-  assert.strictEqual(st.reinforceDrops.length, 1, "Pickup drop animation must be active");
-  assert.strictEqual(st.soldiers.length, 0, "Scouts should wait for truck arrival");
-
-  for (let i = 0; i < 10; i++) Sim.update(st, 0.05); // 0.50s -> truck brakes & drops scouts!
-  const scouts = st.soldiers.filter((s) => s.isScout);
-  assert.strictEqual(scouts.length, 2, "Pickup should deploy 2 scouts on arrival");
-  assert.ok(scouts[0].jumpTimer > 0, "Deployed scouts should play flatbed vault animation");
-
-  for (let i = 0; i < 20; i++) Sim.update(st, 0.05); // +1.0s -> truck peels out off screen!
-  assert.strictEqual(st.reinforceDrops.length, 0, "Pickup truck should exit map cleanly");
+test("17. Scouts arrive in four ways, never the same twice in a row, always after the same time", () => {
+  const wait = (st, steps) => { for (let i = 0; i < steps; i++) Sim.update(st, 0.05); };
+  const seen = new Set();
+  let last = null;
+  for (let n = 0; n < 40; n++) {
+    const st = newBattle("level_1");
+    st.lastEntrance = last;
+    assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
+    const kind = st.reinforceDrops[0].kind;
+    assert.notStrictEqual(kind, last);
+    seen.add(last = kind);
+    wait(st, 17);
+    assert.strictEqual(st.soldiers.length, 0, kind + " is too early");
+    wait(st, 4);
+    assert.strictEqual(st.soldiers.filter((s) => s.isScout).length, 2, kind + " must drop two scouts");
+    wait(st, 24);
+    assert.strictEqual(st.reinforceDrops.length, 0, kind + " must leave the map");
+  }
+  assert.strictEqual(seen.size, 4);
 });
 
 test("18. Visually distinct Tier-1/2/3/4 sprites map uniquely for ALL 5 towers, Barricade soldiers & Trap ground zones", () => {
@@ -439,7 +444,7 @@ test("20. Zombie death collapse rotates FORWARD matching lying-forward dead spri
   st.scrap = 500;
   Sim.buildTower(st, "pad_1", "watchtower_1");
   Sim.startNextWave(st, false);
-  for (let i = 0; i < 200 && st.dyingEnemies.length === 0; i++) Sim.update(st, 0.05);
+  for (let i = 0; i < 400 && st.dyingEnemies.length === 0; i++) Sim.update(st, 0.05);
   assert.ok(st.dyingEnemies.length > 0, "Should have at least one dying zombie");
   const d = st.dyingEnemies[0];
   assert.strictEqual(d.fallDir, d.facing >= 0 ? 1 : -1, "fallDir must match facing direction (forward fall)");
@@ -610,7 +615,7 @@ test("26. Streamlined Global Workshop Pillars: 6 single-attribute 3-rank pillars
   assert.strictEqual(Sim.castGlobalNapalm(st, 500, 350), true);
   assert.strictEqual(st.skillCooldowns.napalm, 50, "Rank 2 Napalm pillar should cut CD from 60s to 50s");
   assert.strictEqual(Sim.castGlobalScouts(st, 520, 350), true);
-  for (let i = 0; i < 10; i++) Sim.update(st, 0.05);
+  for (let i = 0; i < 22; i++) Sim.update(st, 0.05);
   const scouts = st.soldiers.filter((s) => s.isScout);
   assert.strictEqual(scouts.length, 2, "The workshop must not add more scouts");
   assert.strictEqual(scouts[0].style, "scout_vet", "Rank 2+ Scouts pillar must upgrade scouts to Veteran Ranger style!");
@@ -1026,7 +1031,7 @@ test("54. Snipers hit defenders until a watchtower keeps them down", () => {
   far.def = Object.assign({}, far.def, { speed: 0 });
   run(st, 8);
   assert.ok(st.hero.hp < st.hero.maxHp);
-  finishBuild(Sim.buildTower(st, "r_pad_11", "watchtower_1"));
+  finishBuild(Sim.buildTower(st, "r_pad_11", "watchtower_2"));
   run(st, 0.1);
   assert.strictEqual(st.events.snipers[2].suppressed, true);
 });
@@ -1172,8 +1177,78 @@ test("64. The trap gives nothing but noise, a hideout gives scrap or nothing", (
   assert.ok(trap.noise >= 25, "the trap must be loud");
   const gains = Array.from({ length: 200 }, () => search("hideout"));
   assert.ok(gains.some((g) => g.gain === 0) && gains.some((g) => g.gain > 0));
-  assert.ok(gains.every((g) => g.noise === 0));
+  assert.ok(gains.every((g) => g.noise > 0 && g.noise < trap.noise));
   assert.ok(Math.abs(DH.DATA.HIDEOUT_FINDS.reduce((sum, f) => sum + f.chance, 0) - 1) < 1e-9);
+});
+
+test("65. Searching is loud, and searching again too soon is punished", () => {
+  const st = newBattle("level_1");
+  parkHero(st);
+  st.waveIndex = 1;
+  const loot = () => {
+    const before = st.noise;
+    DH.ENGINE.SimParts.completeScavenge(st, { id: "x", name: "x", type: "police", x: 600, y: 300, scrapReward: 10 });
+    return st.noise - before;
+  };
+  const first = loot();
+  assert.strictEqual(first, 30);
+  st.noise = 0;
+  assert.ok(loot() > first * 1.5, "the second search in a row must be louder");
+  st.noise = 0;
+  run(st, 45);
+  st.noise = 0;
+  assert.strictEqual(loot(), first, "after a pause it is forgotten");
+  run(st, 5);
+  assert.strictEqual(st.noise, first, "the noise lingers for a moment");
+  loot();
+  loot();
+  assert.strictEqual(st.hordesTriggered, 1, "three searches in a row call a horde");
+});
+
+test("66. Every tower starts with a short range that reaches the road and grows with each level", () => {
+  const T = DH.DATA.TOWERS;
+  for (const base of DH.DATA.BASE_TOWER_ORDER) {
+    const [one, two, three] = [1, 2, 3].map((n) => T[base + "_" + n]);
+    assert.ok(one.range <= 150 && two.range >= one.range + 15 && three.range >= two.range + 15, base);
+    for (const id of three.upgradesTo) assert.ok(T[id].range > three.range, id);
+    for (const lid of DH.DATA.LEVEL_ORDER) {
+      const st = newBattle(lid);
+      for (const p of st.pads) assert.ok(DH.UTIL.nearestPointOnPaths(st.paths, p.x, p.y).dist < one.range, lid + " " + p.id);
+    }
+  }
+});
+
+test("67. A boss warns, then knocks out nearby towers for a moment and gets faster when wounded", () => {
+  const st = newBattle("lab");
+  parkHero(st);
+  const tower = finishBuild(Sim.buildTower(st, "l_pad_1", "watchtower_1")) || st.towers[0];
+  run(st, 0.1);
+  const boss = spawn(st, "juggernaut");
+  Object.assign(boss, { x: tower.x, y: tower.y - 60, slamTimer: 0 });
+  Sim.update(st, 0.02);
+  assert.ok(boss.slamWindup > 0 && !(tower.stunTimer > 0), "first the warning");
+  run(st, 1.1);
+  assert.ok(tower.stunTimer > 1);
+  const kills = boss.hp;
+  run(st, 1);
+  assert.strictEqual(boss.hp, kills, "a knocked out tower does not shoot");
+  run(st, 3);
+  assert.ok(!(tower.stunTimer > 0));
+  boss.hp = boss.maxHp * 0.4;
+  Sim.update(st, 0.02);
+  assert.strictEqual(boss.enraged, true);
+  for (const def of Object.values(DH.DATA.ENEMIES)) if (def.isBoss) assert.ok(def.slam && def.enrageSpeed > 1, def.id);
+});
+
+test("68. The next wave can be called at the start and in the pause, but not in the middle of a wave", () => {
+  const st = newBattle("atlanta");
+  assert.strictEqual(Sim.canCallWave(st), true);
+  Sim.startNextWave(st, false);
+  assert.strictEqual(Sim.canCallWave(st), false);
+  st.waveIntermissionTimer = 5;
+  assert.strictEqual(Sim.canCallWave(st), true);
+  st.waveIndex = st.totalWaves;
+  assert.strictEqual(Sim.canCallWave(st), false);
 });
 
 console.log("\nPassed " + passed + " tests.\n");

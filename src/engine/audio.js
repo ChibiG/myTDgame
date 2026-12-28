@@ -690,6 +690,27 @@
           playNoise(0.32, "bandpass", 1400, 580, 0.18, 0.18, { q: 1.5, wet: 0.28 });
           break;
 
+        case "motorbike":
+          for (let i = 0; i < 9; i++) playBody("sawtooth", 92 - i * 4, 58 - i * 2, 0.085, 0.2, i * 0.085, { filterFreq: 520, filterEnd: 180, wet: 0.18 });
+          playNoise(0.22, "bandpass", 2100, 1200, 0.12, 0.62, { q: 3, wet: 0.2 }); // tyres
+          break;
+
+        case "hooves":
+          for (let i = 0; i < 4; i++) {
+            [0, 0.06, 0.12].forEach(function (d) {
+              playBody("sine", 150, 62, 0.05, 0.24, i * 0.21 + d);
+              playNoise(0.03, "bandpass", 950, 420, 0.16, i * 0.21 + d, { q: 1.6 });
+            });
+          }
+          break;
+
+        case "helicopter":
+          for (let i = 0; i < 16; i++) {
+            const loud = 1 - Math.abs(i - 6) / 13;
+            playNoise(0.075, "lowpass", 420, 120, 0.34 * loud, i * 0.098, { wet: 0.2 });
+          }
+          break;
+
         case "barrier_hit":
           if (throttled("barrier_hit", 320)) return;
           playBank("baseball", 0.72, 0.12);
