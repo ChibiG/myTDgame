@@ -25,9 +25,7 @@
 
     P.updateNoise(state, step);
 
-    state.scavengeSpots.forEach(function (s) {
-      if (!s.looted) s.pulse += step * 3.2;
-    });
+    P.updateScavengeSpots(state, step);
 
     P.updateWaves(state, step);
     P.updateLaneBarriers(state, step);
@@ -63,6 +61,7 @@
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,
     commandHeroScavenge: P.commandHeroScavenge,
+    lootSpotAt: P.lootSpotAt,
     castHeroUltimate: P.castHeroUltimate,
     castGlobalScouts: P.castGlobalScouts,
     castGlobalNapalm: P.castGlobalNapalm,

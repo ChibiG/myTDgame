@@ -129,6 +129,7 @@
     // Loot: vehicles outside, cabinets inside
     wreck_locker: "assets/sprites/wreck_locker.webp",
     wreck_medcab: "assets/sprites/wreck_medcab.webp",
+    prop_backpack: "assets/sprites/prop_backpack.webp",
     wreck_police: "assets/sprites/wreck_police.webp",
     wreck_ambulance: "assets/sprites/wreck_ambulance.webp",
     wreck_military: "assets/sprites/wreck_military.webp",

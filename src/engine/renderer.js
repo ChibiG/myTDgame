@@ -29,6 +29,7 @@
 
     // 2. Ground over the hidden paths, Blood/Scorch Decals, Path Arrows, Fallen Zombies & Zones
     P.drawHiddenGround(ctx, state);
+    P.drawLifeGround(ctx, state);
     P.drawDecals(ctx, state);
     P.drawRevealArrows(ctx, state);
     P.drawZones(ctx, state);
@@ -71,6 +72,8 @@
 
     drawList.sort(function (a, b) { return a.y - b.y; });
     for (let i = 0; i < drawList.length; i++) drawList[i].draw();
+
+    P.drawLifeSky(ctx, state);
 
     // 7. Projectiles, Chain Lightning, Shockwaves, Enemy Gunfire, Flying Blast Ragdolls, Gibs & Juicy VFX
     P.drawProjectiles(ctx, state);

@@ -740,6 +740,16 @@
           playNoise(0.042, "bandpass", 2300, 1100, 0.11, 0, { q: 2.2 });
           break;
 
+        case "car_alarm":
+          playBody("square", 620, 620, 0.16, 0.07, 0, { filterFreq: 1500, wet: 0.4 });
+          playBody("square", 466, 466, 0.16, 0.07, 0.2, { filterFreq: 1300, wet: 0.4 });
+          break;
+
+        case "clatter":
+          playNoise(0.06, "bandpass", 2600, 1200, 0.22, 0, { q: 3 });
+          playNoise(0.07, "bandpass", 1700, 700, 0.2, 0.11, { q: 3 });
+          break;
+
         case "scavenge":
           playNoise(0.05, "bandpass", 1900, 850, 0.18, 0);
           playBody("triangle", 293.7, 293.7, 0.16, 0.16, 0.03, { wet: 0.38 });

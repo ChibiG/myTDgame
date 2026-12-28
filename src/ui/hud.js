@@ -789,7 +789,7 @@
     els["end-stats"].innerHTML =
       '<div class="end-stat">Erledigte Gegner<strong>' + state.stats.kills + "</strong></div>" +
       '<div class="end-stat">Kopfschüsse<strong>' + state.stats.headshots + "</strong></div>" +
-      '<div class="end-stat">Wracks geplündert<strong>' + state.stats.scavenged + " / " + state.scavengeSpots.length + "</strong></div>" +
+      '<div class="end-stat">Orte durchsucht<strong>' + state.stats.scavenged + " / " + state.scavengeSpots.length + "</strong></div>" +
       '<div class="end-stat">Lärm-Herden überlebt<strong>' + state.hordesTriggered + "</strong></div>";
 
     DH.UI.RingMenu.close(state);

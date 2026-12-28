@@ -265,65 +265,53 @@
     });
   }
 
+  // Outline of each thing where it touches the ground, as shares of its width and height
+  const FOOTPRINTS = {
+    wreck_police: [[0.89, 0.52], [0.86, 0.64], [0.44, 0.98], [0.21, 0.93], [0.08, 0.83], [0.01, 0.69]],
+    wreck_ambulance: [[0.99, 0.58], [0.85, 0.74], [0.43, 0.99], [0.4, 0.99], [0.09, 0.86], [0.01, 0.74]],
+    wreck_military: [[0.99, 0.8], [0.91, 0.93], [0.59, 0.98], [0.35, 0.98], [0.02, 0.77], [0.01, 0.71]],
+    prop_backpack: [[0.9, 0.7], [0.88, 0.88], [0.76, 0.93], [0.3, 0.95], [0.15, 0.89], [0.12, 0.7]],
+  };
+
+  /** Dark right under the thing with a narrow edge to the lower right, like the shadows in the map images. */
+  function drawGroundShadow(ctx, key, img, foot, height) {
+    const outline = FOOTPRINTS[key];
+    if (!outline || !img) return; // cabinets bring their shadow along
+    const width = height * img.naturalWidth / Math.max(1, img.naturalHeight);
+    const k = Math.min(1, width / 70);
+    [[9, 2.5, 0.24], [5, 2, 0.27], [0, 0.8, 0.47]].forEach(function (s) {
+      ctx.fillStyle = "rgba(24, 18, 8, " + s[2] + ")";
+      ctx.beginPath();
+      outline.forEach(function (p) { ctx.lineTo((p[0] - 0.5) * width + s[0] * k, foot + (p[1] - 1) * height + s[1] * k); });
+      ctx.fill();
+    });
+  }
+
+  /** Nothing marks a spot that can be searched, only the mouse pointer changes above it. */
   function drawScavengeSpot(ctx, spot, state) {
     const Assets = DH.ENGINE.Assets;
-    const key = spot.sprite ? spot.sprite : spot.type === "police" ? "wreck_police" : spot.type === "ambulance" ? "wreck_ambulance" : "wreck_military";
-    const img = Assets && Assets.get(key);
-    const h = state && state.hero;
-    const isScavenging = !spot.looted && h && h.alive && h.scavengeTargetId === spot.id;
+    const h = state.hero;
+    const isScavenging = !spot.looted && h.alive && h.scavengeTargetId === spot.id && h.scavengeProgress > 0;
 
     ctx.save();
     ctx.translate(spot.x, spot.y);
-
-    // Contact shadow
-    ctx.fillStyle = "rgba(16, 12, 8, 0.45)";
-    ctx.beginPath(); ctx.ellipse(0, 10, 38, 17, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Pulsing golden loot halo beneath unlooted wreck (intensifies when hero rummages!)
-    if (!spot.looted) {
-      const pulse = 0.5 + 0.5 * Math.sin(spot.pulse * (isScavenging ? 2.4 : 1));
-      ctx.strokeStyle = isScavenging
-        ? "rgba(255, 224, 92, " + (0.72 + pulse * 0.28).toFixed(2) + ")"
-        : "rgba(255, 212, 72, " + (0.55 + pulse * 0.45).toFixed(2) + ")";
-      ctx.lineWidth = isScavenging ? 3.8 : 3;
-      ctx.beginPath();
-      ctx.ellipse(0, 8, 40 + pulse * 6, 22 + pulse * 3.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Subtle prying/rummaging jiggle when hero is actively scavenging this wreck!
-    const jigX = isScavenging ? Math.sin(state.time * 32) * 1.7 : 0;
-    const jigY = isScavenging ? -Math.abs(Math.sin(state.time * 16)) * 1.6 : 0;
-    const jigRot = isScavenging ? Math.sin(state.time * 24) * 0.025 : 0;
-
-    if (img) {
-      if (spot.looted) ctx.globalAlpha = 0.52;
-      const spriteH = spot.type === "military" ? 64 : 68;
-      P.drawSpriteAnchored(ctx, img, jigX, 22 + jigY, spriteH, false, jigRot, 1, 1);
-      ctx.globalAlpha = 1;
+    if (!spot.painted) {
+      const key = spot.sprite ? spot.sprite : spot.type === "police" ? "wreck_police" : spot.type === "ambulance" ? "wreck_ambulance" : "wreck_military";
+      const img = Assets.get(key);
+      const small = key === "prop_backpack";
+      const foot = small ? 10 : 22;
+      const height = small ? 25 : spot.type === "military" ? 64 : 68;
+      drawGroundShadow(ctx, key, img, foot, height);
+      // The thing shakes a little while the hero rummages in it
+      const jigX = isScavenging ? Math.sin(state.time * 32) * 1.2 : 0;
+      if (img) P.drawSpriteAnchored(ctx, img, jigX, foot, height, false, isScavenging ? Math.sin(state.time * 24) * 0.02 : 0, 1, 1);
     }
 
     if (isScavenging) {
-      // Animated floating scavenger satchel + crisp golden progress bar above the wreck!
-      const satchelImg = Assets && Assets.get("prop_satchel");
+      const satchelImg = Assets.get("prop_satchel");
       const bob = Math.sin(state.time * 11) * 3.5;
-      const tilt = Math.sin(state.time * 9) * 0.16;
-      if (satchelImg) {
-        P.drawSpriteAnchored(ctx, satchelImg, 0, -44 + bob, 30, false, tilt, 1, 1);
-      }
-      const pct = U.clamp(h.scavengeProgress / Math.max(0.1, h.scavengeDuration), 0, 1);
-      P.drawMiniHpBar(ctx, 0, -40, 56, 6, pct, "#ffd447");
-    } else if (!spot.looted) {
-      const bob = Math.sin(spot.pulse * 1.3) * 2.5;
-      ctx.fillStyle = "rgba(24, 18, 12, 0.92)";
-      ctx.strokeStyle = "#f2ba3d";
-      ctx.lineWidth = 2;
-      P.roundRect(ctx, -40, -56 + bob, 80, 18, 5);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffe588";
-      ctx.font = "900 10px Segoe UI, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("⚙️ PLÜNDERN", 0, -44 + bob);
+      if (satchelImg) P.drawSpriteAnchored(ctx, satchelImg, 0, -44 + bob, 30, false, Math.sin(state.time * 9) * 0.16, 1, 1);
+      P.drawMiniHpBar(ctx, 0, -40, 56, 6, U.clamp(h.scavengeProgress / Math.max(0.1, h.scavengeDuration), 0, 1), "#ffd447");
     }
     ctx.restore();
   }
