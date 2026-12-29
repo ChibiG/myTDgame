@@ -1277,4 +1277,17 @@ test("70. A fallen barricade fighter stays away for more than ten seconds", () =
   assert.strictEqual(s.alive, true);
 });
 
+test("71. The start window tells what a difficulty really does on this map", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) for (const id of DH.DATA.DIFFICULTY_ORDER) {
+    const shown = Object.fromEntries(DH.DATA.difficultyEffects(DH.DATA.LEVELS[lid], id).map((e) => [e.label, e.value]));
+    const battle = (d) => State.createGameState(lid, "rick", d, State.defaultSave());
+    const st = battle(id);
+    const hp = spawn(st, "juggernaut").maxHp / spawn(battle("normal"), "juggernaut").maxHp;
+    assert.strictEqual(shown["Deine Leben"], String(st.lives), lid + " " + id);
+    assert.strictEqual(shown["Startschrott"], String(st.scrap), lid + " " + id);
+    const signed = Number(shown["Gegner-Leben"].replace("−", "-").replace(/[^\d-]/g, ""));
+    assert.ok(Math.abs(signed - (hp - 1) * 100) < 0.7, lid + " " + id + " " + signed + " " + hp);
+  }
+});
+
 console.log("\nPassed " + passed + " tests.\n");
