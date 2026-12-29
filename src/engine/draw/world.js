@@ -306,13 +306,6 @@
       const jigX = isScavenging ? Math.sin(state.time * 32) * 1.2 : 0;
       if (img) P.drawSpriteAnchored(ctx, img, jigX, foot, height, false, isScavenging ? Math.sin(state.time * 24) * 0.02 : 0, 1, 1);
     }
-
-    if (isScavenging) {
-      const satchelImg = Assets.get("prop_satchel");
-      const bob = Math.sin(state.time * 11) * 3.5;
-      if (satchelImg) P.drawSpriteAnchored(ctx, satchelImg, 0, -44 + bob, 30, false, Math.sin(state.time * 9) * 0.16, 1, 1);
-      P.drawMiniHpBar(ctx, 0, -40, 56, 6, U.clamp(h.scavengeProgress / Math.max(0.1, h.scavengeDuration), 0, 1), "#ffd447");
-    }
     ctx.restore();
   }
 

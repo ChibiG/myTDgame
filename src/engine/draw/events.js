@@ -83,16 +83,6 @@
     if (sp.snipers && state.waveIndex >= sp.sniperWave) {
       sp.snipers.forEach(function (pos, i) { drawSniper(ctx, state, pos, state.events.snipers[i]); });
     }
-    if (state.events.countdown !== null && !state.events.detonated) {
-      const left = Math.ceil(state.events.countdown);
-      const hot = left <= 30;
-      ctx.save();
-      ctx.fillStyle = hot && Math.floor(state.time * 3) % 2 ? "rgba(178, 26, 18, 0.95)" : "rgba(26, 18, 12, 0.92)";
-      ctx.strokeStyle = "#ffd447"; ctx.lineWidth = 2.4;
-      P.roundRect(ctx, U.WIDTH / 2 - 122, 112, 244, 32, 7); ctx.fill(); ctx.stroke();
-      label(ctx, "☢️ SELBSTZERSTÖRUNG " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"), U.WIDTH / 2, 133, "#ffe9ae", 14);
-      ctx.restore();
-    }
   }
 
   Object.assign(P, { drawEventGround: drawEventGround, drawEventOverlay: drawEventOverlay });
