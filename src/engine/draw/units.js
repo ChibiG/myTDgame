@@ -328,25 +328,25 @@
       ctx.beginPath(); ctx.arc(24 * h.facing, -24, 8, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Scavenging radial progress
-    if (h.scavengeTargetId && h.scavengeDuration > 0) {
-      const pct = U.clamp(h.scavengeProgress / h.scavengeDuration, 0, 1);
-      ctx.strokeStyle = "rgba(0,0,0,0.72)"; ctx.lineWidth = 5.5;
-      ctx.beginPath(); ctx.arc(0, -68, 12, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "#ffd447"; ctx.lineWidth = 3.4;
-      ctx.beginPath(); ctx.arc(0, -68, 12, -Math.PI / 2, -Math.PI / 2 + pct * Math.PI * 2); ctx.stroke();
-    }
-
     P.drawMiniHpBar(ctx, 0, -58, 38, 6, h.hp / h.maxHp, "#52e357");
+
+    // Searching: its own bar with a satchel on top of the life bar, the speech bubble moves up
+    const isSearching = h.scavengeTargetId && h.scavengeProgress > 0 && h.scavengeDuration > 0;
+    if (isSearching) {
+      P.drawMiniHpBar(ctx, 0, -68, 38, 5, h.scavengeProgress / h.scavengeDuration, "#ffd447");
+      const satchel = Assets.get("prop_satchel");
+      if (satchel) P.drawSpriteAnchored(ctx, satchel, -29, -56, 17, false, Math.sin(state.time * 9) * 0.16, 1, 1);
+    }
 
     if (h.speechTimer > 0 && h.speechText) {
       ctx.font = "900 11.5px Segoe UI, sans-serif";
       const tw = ctx.measureText(h.speechText).width + 16;
       ctx.fillStyle = "rgba(252, 247, 232, 0.96)";
       ctx.strokeStyle = "#221a12"; ctx.lineWidth = 2;
-      P.roundRect(ctx, -tw / 2, -88, tw, 22, 7); ctx.fill(); ctx.stroke();
+      const top = isSearching ? -95 : -88;
+      P.roundRect(ctx, -tw / 2, top, tw, 22, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#19130d"; ctx.textAlign = "center";
-      ctx.fillText(h.speechText, 0, -73);
+      ctx.fillText(h.speechText, 0, top + 15);
     }
     ctx.restore();
   }
@@ -524,7 +524,9 @@
     // 3-Phase Zombie Bite Lunge, Tactile Impact Squash & Airborne Explosion Knockback Arc!
     const airZ = e.knockZ || 0;
     const swing = P.evalSwingAnim(e.attackAnimTimer, 0.32, e.facing);
-    const hitP = e.hitAnimTimer > 0 ? Math.sin((e.hitAnimTimer / 0.14) * Math.PI) : 0;
+    // Under constant fire the flinch would restart with every shot, so the big ones stand firm and only light up
+    const heavy = DH.ENGINE.SimParts.isTough(def);
+    const hitP = e.hitAnimTimer > 0 && !heavy ? Math.sin((e.hitAnimTimer / 0.14) * Math.PI) : 0;
     const hitDir = e.hitDir || -e.facing;
     const lungeX = swing.lungeX + hitP * 4.2 * hitDir;
     lean += swing.tilt + hitP * 0.14 * hitDir + (airZ > 1 ? (e.airSpin || 0.6) * Math.min(1.4, airZ / 16) : 0);
@@ -565,7 +567,7 @@
       ctx.beginPath(); ctx.arc(0, 0, def.slam.radius * fill, 0, Math.PI * 2); ctx.fill();
     }
     if (img) {
-      if (e.hitFlash > 0) ctx.filter = "brightness(1.75)";
+      if (e.hitFlash > 0) ctx.filter = heavy ? "brightness(1.18)" : "brightness(1.75)";
       else if (e.typeId === "turned") ctx.filter = "hue-rotate(30deg) saturate(1.2)";
       else if (e.slowTimer > 0) ctx.filter = "hue-rotate(155deg) saturate(0.9)";
       P.drawFigure(ctx, spriteKey, e.isMoving && airZ < 1 ? gaitOf(e) : null, e.animPhase, lungeX, 5 - strideY - airZ, spriteH, e.facing < 0, lean, sqX, sqY);

@@ -66,7 +66,6 @@
       speedMult: 0.92,
       noiseMult: 0.65,
       startScrapBonus: 55,
-      sub: "24 Leben • -22% HP • +55 Schrott",
     },
     normal: {
       id: "normal",
@@ -78,7 +77,6 @@
       speedMult: 1.0,
       noiseMult: 1.0,
       startScrapBonus: 0,
-      sub: "18 Leben • Knallharte Herde",
     },
     veteran: {
       id: "veteran",
@@ -90,7 +88,7 @@
       speedMult: 1.05,
       noiseMult: 1.15,
       startScrapBonus: -15,
-      sub: "12 Leben • ab +30% HP • Medaille 🔥",
+      medal: "Medaille 🔥 auf der Weltkarte",
     },
     apocalypse: {
       id: "apocalypse",
@@ -102,8 +100,28 @@
       speedMult: 1.10,
       noiseMult: 1.28,
       startScrapBonus: -25,
-      sub: "8 Leben • ab +62% HP • Medaille 💀",
+      medal: "Medaille 💀 auf der Weltkarte",
     },
+  };
+
+  function percent(mult) {
+    const p = Math.round((mult - 1) * 100);
+    return (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + " %";
+  }
+
+  /** What a difficulty changes on this map, compared with NORMAL. "good" is how it is for the player: 1, 0 or -1. */
+  DH.DATA.difficultyEffects = function (level, id) {
+    const d = DH.DATA.DIFFICULTIES[id];
+    const normal = DH.DATA.DIFFICULTIES.normal;
+    const hp = d.hpMult * ((level.difficultyHpMult && level.difficultyHpMult[id]) || 1);
+    const scrap = d.startScrapBonus;
+    return [
+      { label: "Deine Leben", value: String(d.lives), good: Math.sign(d.lives - normal.lives) },
+      { label: "Gegner-Leben", value: percent(hp), good: Math.sign(1 - hp) },
+      { label: "Gegner-Tempo", value: percent(d.speedMult), good: Math.sign(1 - d.speedMult) },
+      { label: "Lärm", value: percent(d.noiseMult), good: Math.sign(1 - d.noiseMult) },
+      { label: "Startschrott", value: String(level.startingScrap + scrap), good: Math.sign(scrap) },
+    ];
   };
 
   DH.DATA.GLOBAL_SKILLS = {

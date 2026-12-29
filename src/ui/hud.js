@@ -11,7 +11,7 @@
       "top-hud", "bottom-hud", "hud-lives", "hud-scrap", "hud-wave", "hud-wave-prog", "hud-diff-badge",
       "btn-start-wave", "start-wave-title", "start-wave-sub",
       "noise-panel", "noise-status", "noise-value", "noise-bar-fill",
-      "ammo-buff-pill", "ammo-buff-timer",
+      "ammo-buff-pill", "ammo-buff-timer", "countdown-pill", "countdown-time",
       "boss-bar-panel", "boss-name", "boss-hp-text", "boss-fill",
       "btn-speed", "btn-pause", "btn-help", "btn-menu",
       "hero-card", "btn-hud-hero-up", "hero-portrait-img", "hero-name", "hero-lvl-badge", "hero-state-tag",
@@ -587,6 +587,14 @@
       els["ammo-buff-timer"].textContent = Math.ceil(state.ammoBuffTimer);
     } else {
       els["ammo-buff-pill"].classList.add("hidden");
+    }
+
+    const countdown = state.events.detonated ? null : state.events.countdown;
+    els["countdown-pill"].classList.toggle("hidden", countdown === null);
+    if (countdown !== null) {
+      const left = Math.ceil(countdown);
+      els["countdown-time"].textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+      els["countdown-pill"].classList.toggle("hot", left <= 30 && Math.floor(state.time * 3) % 2 === 0);
     }
 
     const boss = state.enemies.find(function (e) { return e.alive && e.def.isBoss; }) ||

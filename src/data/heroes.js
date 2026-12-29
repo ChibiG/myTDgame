@@ -117,7 +117,7 @@
       hasCompanionDog: true, // Spawns Dog companion!
       dogHp: 145,
       dogDamage: 13,
-      dogRespawn: 12,
+      dogRespawn: 15,
 
       autoSkillName: "Gift-Bolzen",
       autoSkillCooldown: 7.5,

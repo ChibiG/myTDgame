@@ -42,7 +42,7 @@
   }
 
   function applyBlastKnockback(state, enemy, bx, by, force) {
-    if (!enemy || !enemy.alive || enemy.def.isTank) return;
+    if (!enemy || !enemy.alive || P.isTough(enemy.def)) return; // bosses do not hop
     const dx = enemy.x - bx;
     const dy = enemy.y - by;
     const dist = Math.hypot(dx, dy) || 1;
@@ -53,7 +53,7 @@
       nx = Math.cos(a);
       ny = Math.sin(a);
     }
-    const resist = enemy.def.isBoss ? 0.22 : enemy.def.isMiniBoss ? 0.35 : enemy.typeId === "swat" || enemy.typeId === "bloater" ? 0.65 : 1.0;
+    const resist = enemy.typeId === "swat" || enemy.typeId === "bloater" ? 0.65 : 1.0;
     const eff = force * resist;
     if (eff < 45) return;
 
@@ -62,11 +62,9 @@
     enemy.knockVx = (enemy.knockVx || 0) + nx * eff * 0.55;
     enemy.knockVy = (enemy.knockVy || 0) + ny * eff * 0.35;
     enemy.airSpin = (nx >= 0 ? 1 : -1) * U.rand(0.45, 0.95);
-    if (!P.isTough(enemy.def)) {
-      enemy.stunTimer = Math.max(enemy.stunTimer, U.clamp(eff / 420, 0.25, 0.55));
-      enemy.pathDist = Math.max(0, enemy.pathDist - eff * 0.08);
-      if (eff >= 150) P.releaseEnemyBlockers(state, enemy);
-    }
+    enemy.stunTimer = Math.max(enemy.stunTimer, U.clamp(eff / 420, 0.25, 0.55));
+    enemy.pathDist = Math.max(0, enemy.pathDist - eff * 0.08);
+    if (eff >= 150) P.releaseEnemyBlockers(state, enemy);
   }
 
   // Every source keeps its own timer, so a weak effect can never prolong a stronger one.

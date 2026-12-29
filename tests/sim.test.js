@@ -1251,4 +1251,43 @@ test("68. The next wave can be called at the start and in the pause, but not in 
   assert.strictEqual(Sim.canCallWave(st), false);
 });
 
+test("69. Blasts throw walkers into the air, but bosses and minibosses stay on the ground", () => {
+  const st = newBattle("lab");
+  parkHero(st);
+  for (const type of ["walker", "juggernaut", "mini_colossus"]) {
+    const e = spawn(st, type);
+    DH.ENGINE.SimParts.applyBlastKnockback(st, e, e.x + 10, e.y, 400);
+    assert.strictEqual(e.knockZ > 0, type === "walker", type);
+  }
+});
+
+test("70. A fallen barricade fighter stays away for more than ten seconds", () => {
+  const T = DH.DATA.TOWERS;
+  for (const def of Object.values(T)) if (def.isBarricade) assert.ok(def.respawnTime > 10, def.id);
+  const st = newBattle("lab");
+  parkHero(st);
+  Sim.buildTower(st, "l_pad_1", "barricade_1");
+  finishAllBuilds(st);
+  const s = st.soldiers[0];
+  DH.ENGINE.SimParts.damageFriendly(st, s, 9999, false);
+  assert.strictEqual(s.alive, false);
+  run(st, T.barricade_1.respawnTime - 1);
+  assert.strictEqual(s.alive, false);
+  run(st, 1.5);
+  assert.strictEqual(s.alive, true);
+});
+
+test("71. The start window tells what a difficulty really does on this map", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) for (const id of DH.DATA.DIFFICULTY_ORDER) {
+    const shown = Object.fromEntries(DH.DATA.difficultyEffects(DH.DATA.LEVELS[lid], id).map((e) => [e.label, e.value]));
+    const battle = (d) => State.createGameState(lid, "rick", d, State.defaultSave());
+    const st = battle(id);
+    const hp = spawn(st, "juggernaut").maxHp / spawn(battle("normal"), "juggernaut").maxHp;
+    assert.strictEqual(shown["Deine Leben"], String(st.lives), lid + " " + id);
+    assert.strictEqual(shown["Startschrott"], String(st.scrap), lid + " " + id);
+    const signed = Number(shown["Gegner-Leben"].replace("−", "-").replace(/[^\d-]/g, ""));
+    assert.ok(Math.abs(signed - (hp - 1) * 100) < 0.7, lid + " " + id + " " + signed + " " + hp);
+  }
+});
+
 console.log("\nPassed " + passed + " tests.\n");

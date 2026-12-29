@@ -96,10 +96,13 @@
       const btn = document.createElement("button");
       btn.className = "diff-btn" + (save.selectedDifficulty === did ? " selected" : "");
       btn.dataset.difficulty = did;
-      btn.title = d.name + ": " + d.sub;
       btn.innerHTML =
         '<div class="diff-btn-top">' + d.icon + " " + d.name + "</div>" +
-        '<div class="diff-btn-sub">❤️ ' + d.lives + (did === "veteran" ? " · 🔥" : did === "apocalypse" ? " · 💀" : "") + "</div>";
+        '<div class="diff-btn-sub">' + d.tag + "</div>" +
+        '<ul class="diff-effects">' + DH.DATA.difficultyEffects(level, did).map(function (e) {
+          return '<li class="' + (e.good > 0 ? "easier" : e.good < 0 ? "harder" : "") + '">' + e.label + "<b>" + e.value + "</b></li>";
+        }).join("") + "</ul>" +
+        '<div class="diff-medal">' + (d.medal || "&nbsp;") + "</div>";
       btn.addEventListener("click", function () {
         save.selectedDifficulty = did;
         DH.ENGINE.State.writeSave(save);

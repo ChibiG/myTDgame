@@ -44,9 +44,19 @@
               <div class="wave-prog-track"><div id="hud-wave-prog" class="wave-prog-fill"></div></div>
             </div>
           </div>
+          <div id="countdown-pill" class="stat-pill stat-countdown hidden" title="Selbstzerstörung: Besiege alle Gegner, bevor die Zeit abläuft">
+            <span class="stat-icon">☢️</span>
+            <span class="stat-label">EXPLOSION</span>
+            <span id="countdown-time" class="stat-value">0:00</span>
+          </div>
+          <div id="ammo-buff-pill" class="stat-pill stat-boost hidden" title="Munitions-Boost: Alle Türme schießen schneller">
+            <span class="stat-icon">⚡</span>
+            <span class="stat-label">BOOST</span>
+            <span class="stat-value"><span id="ammo-buff-timer">15</span>s</span>
+          </div>
         </div>
 
-        <!-- Center: Signature Noise Meter + Active Buffs + Boss Bar -->
+        <!-- Center: Signature Noise Meter + Boss Bar. Nothing else goes here: figures walk right below. -->
         <div class="hud-center-stack">
           <div id="noise-panel" class="noise-panel" title="Lärm-Anzeige: Jeder Schuss lauter Türme füllt den Balken. Ab 50 % laufen alle Gegner 8 % schneller, ab 80 % sogar 15 %. Bei 100 % kommt eine Zusatz-Herde (+25 % Schrott). Leise Türme und der Ködermast helfen.">
             <div class="noise-header">
@@ -61,18 +71,10 @@
             </div>
           </div>
 
-          <div id="ammo-buff-pill" class="buff-pill hidden">
-            ⚡ MUNITIONS-BOOST AKTIV (<span id="ammo-buff-timer">15</span>s)
-          </div>
-
           <div id="boss-bar-panel" class="boss-panel hidden">
-            <div class="boss-header">
-              <span id="boss-name">💀 BOSS</span>
-              <span id="boss-hp-text">0 / 0</span>
-            </div>
-            <div class="boss-track">
-              <div id="boss-fill" class="boss-fill"></div>
-            </div>
+            <div id="boss-fill" class="boss-fill"></div>
+            <span id="boss-name">💀 BOSS</span>
+            <span id="boss-hp-text">0 / 0</span>
           </div>
         </div>
 
@@ -223,7 +225,7 @@
             <ul id="mission-facts" class="mission-facts"></ul>
           </div>
           <div class="mission-diff">
-            <div class="camp-section-title">SCHWIERIGKEIT</div>
+            <div class="camp-section-title">SCHWIERIGKEIT <small>Sterne gibt es auf jeder Stufe gleich viele. Prozente im Vergleich zu Normal.</small></div>
             <div id="difficulty-grid" class="difficulty-grid"></div>
           </div>
           <button id="btn-play-mission" class="primary-btn play-cta">▶ KAMPF STARTEN</button>
