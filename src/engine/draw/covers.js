@@ -129,7 +129,23 @@
     });
   }
 
+  /** Painted things that stand in front of a road: the same piece of the map once more, over the figures behind it. */
+  function addForegroundToDrawList(ctx, drawList, state, mapImg) {
+    (state.level.foreground || []).forEach(function (piece) {
+      drawList.push({ y: piece.y, draw: function () {
+        ctx.save();
+        ctx.beginPath();
+        piece.outline.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(P.mapCopy(mapImg, ctx.canvas.width, ctx.canvas.height), 0, 0, U.WIDTH, U.HEIGHT);
+        ctx.restore();
+      } });
+    });
+  }
+
   Object.assign(P, {
+    addForegroundToDrawList: addForegroundToDrawList,
     drawHiddenGround: drawHiddenGround,
     addCoverToDrawList: addCoverToDrawList,
     drawBreachTimer: drawBreachTimer,

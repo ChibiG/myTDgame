@@ -24,7 +24,7 @@
   /** Bosses and minibosses cannot be killed or stopped by a single lucky hit. */
   function isTough(def) { return !!(def.isBoss || def.isMiniBoss); }
 
-  /** Paths that open in a certain wave without anybody breaking through first (barn, arena). */
+  /** Paths that open in a certain wave without anybody breaking through first (eastern road, arena). */
   function isSpecialPathOpen(state, pathIndex) {
     const list = (state.level.special && state.level.special.openings) || [];
     return !list.some(function (o) { return o.path === pathIndex && state.events.opened.indexOf(pathIndex) === -1; });
@@ -37,10 +37,14 @@
       if (state.waveIndex < o.wave || state.events.opened.indexOf(o.path) !== -1) return;
       state.events.opened.push(o.path);
       const pt = U.samplePath(state.paths[o.path], 0, 0);
-      P.addShockwave(state, pt.x, pt.y, 80, "#ff8b3d");
-      P.addParticles(state, pt.x, pt.y - 10, 24, "#a87e48", 45, 165, 3, 7, 0.8);
-      state.screenShake = Math.max(state.screenShake, 7);
-      DH.ENGINE.Audio.play("barrier_break");
+      if (pt.x > 0 && pt.x < U.WIDTH && pt.y > 0 && pt.y < U.HEIGHT) {
+        P.addShockwave(state, pt.x, pt.y, 80, "#ff8b3d");
+        P.addParticles(state, pt.x, pt.y - 10, 24, "#a87e48", 45, 165, 3, 7, 0.8);
+        state.screenShake = Math.max(state.screenShake, 7);
+        DH.ENGINE.Audio.play("barrier_break");
+      } else {
+        DH.ENGINE.Audio.play("breach_alarm"); // they walk in from outside, nothing breaks
+      }
       alert(o.alert);
     });
     if (sp.sirens && sp.sirenWaves.indexOf(state.waveIndex) !== -1) {

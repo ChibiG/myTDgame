@@ -73,6 +73,7 @@
     }
 
     P.addNapalmFlames(ctx, drawList, state);
+    if (mapImg) P.addForegroundToDrawList(ctx, drawList, state, mapImg);
 
     drawList.sort(function (a, b) { return a.y - b.y; });
     for (let i = 0; i < drawList.length; i++) drawList[i].draw();
