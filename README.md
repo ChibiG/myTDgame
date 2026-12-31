@@ -30,7 +30,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 | 3 | Seuchenzentrum | **Juggernaut** | Selbstzerstörung in der letzten Welle |
 | 4 | Highway 85 | Trucker | Herde, die bei wenig Lärm vorbeizieht |
 | 5 | Kleinstadt – Rosies Bar | Rolf und Kalle Voss | Schützen nutzen Deckung |
-| 6 | Hershels Farm | Brunnen-Beißer, **Scheunen-Alpha** | Beißer kommen auch von Osten und laufen zum Farmhaus |
+| 6 | Hershels Farm | Brunnen-Beißer, **Scheunen-Alpha** | Beißer kommen auch von rechts unten und laufen über die Kreuzung zum Farmhaus |
 | 7 | Gefängnis – Zellenblock | Riot-Wärter | Zwei Türen öffnen neue Wege |
 | 8 | Eichenwall – Die Arena | Arena-Beißer | Arena öffnet sich mitten auf der Karte |
 | 9 | Sturm auf das Außenfeld | Die Klinge, **Oberst Harrow** | Sirenen treiben den Lärm hoch |

@@ -1483,4 +1483,26 @@ test("81. The pause shows the side entrances and roof holes of the next wave", (
   assert.deepStrictEqual([...Parts.nextHoles(market)], [0]);
 });
 
+test("82. No new way sneaks past the defence: it is long and leads past the towers", () => {
+  const U = DH.UTIL;
+  const near = (path, pad) => {
+    for (let d = 0; d <= path.totalLength; d += 8) {
+      const q = U.samplePath(path, d, 0);
+      if (U.dist(q.x, q.y, pad.x, pad.y) < 130) return true;
+    }
+    return false;
+  };
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = newBattle(lid);
+    st.paths.slice(1).forEach((path, i) => {
+      const pads = st.pads.filter((p) => near(path, p));
+      const shared = pads.filter((p) => near(st.paths[0], p));
+      const name = lid + " path " + (i + 1);
+      assert.ok(path.totalLength > 700, name + " is only " + path.totalLength + " long");
+      assert.ok(pads.length >= 5, name + " passes only " + pads.length + " pads");
+      assert.ok(shared.length >= 2, name + " shares only " + shared.length + " pads with the main road");
+    });
+  }
+});
+
 console.log("\nPassed " + passed + " tests.\n");

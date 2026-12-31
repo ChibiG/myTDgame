@@ -173,14 +173,15 @@
     {
       id: "wallcity", place: 8, theme: "forest", ambience: "meadow", mapImage: "map_wallcity",
       name: "Eichenwall – Die Arena", subtitle: "Eine heile Kleinstadt mit dunklem Geheimnis",
-      specialText: "In Welle 5 öffnet sich die Arena: Von dort ist der Weg zu dir sehr kurz.",
+      specialText: "In Welle 5 öffnet sich die Arena: Die Kampf-Beißer kommen links heraus und laufen über die Südstraße zum Tor.",
       maxTowerTier: 4, sanctuaryLabel: "HAUPTTOR", sanctuaryY: 380, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 840, y: 475 },
       startingScrap: 570, mapHpMult: 0.96, difficultyHpMult: { veteran: 0.84, apocalypse: 0.76 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { openings: [{ path: 2, wave: 5, from: "aus der Arena", alert: "🏟️ DIE ARENA IST OFFEN! Die Kampf-Beißer brechen aus!" }] },
       rawPaths: [
         points([[-24, 250], [110, 250], [230, 225], [350, 190], [500, 175], [660, 182], [790, 225], [880, 300], [985, 370], [1120, 380]]),
         points([[-20, 500], [120, 505], [260, 540], [420, 566], [600, 566], [740, 540], [840, 475], [905, 405], [985, 370], [1120, 380]]),
-        points([[650, 385], [760, 382], [880, 372], [985, 370], [1120, 380]]),
+        // Out of the arena to the west and along the whole southern street, past the towers there
+        points([[490, 385], [400, 384], [285, 388], [205, 425], [172, 480], [215, 528], [290, 547], [420, 566], [600, 566], [740, 540], [840, 475], [905, 405], [985, 370], [1120, 380]]),
       ],
       buildPads: pads("w", [[218, 325], [368, 290], [330, 450], [455, 470], [695, 290], [715, 462], [905, 205], [1020, 280], [1015, 470], [560, 652], [770, 630]]),
       lootScrap: 72,
@@ -193,7 +194,7 @@
         ["Die Wache schießt", ["guard", 3, 2.4, 0, 0], ["walker", 14, 0.75, 0, 5], ["swat", 4, 1.9, 0, 11], ["runner", 10, 0.55, 0, 15]],
         [["Durch die Hecke", "Neuer Weg!"], ["guard", 4, 2.0, 0, 0], ["runner", 12, 0.6, 0, 6], ["inmate", 10, 0.75, 1, 17]],
         ["Patrouille", ["guard", 6, 1.8, 1, 0], ["swat", 5, 2.0, 0, 4]],
-        [["Die Arena öffnet sich", "Kurzer Weg!"], ["guard", 5, 1.8, 0, 0], ["walker", 14, 0.8, 2, 4]],
+        [["Die Arena öffnet sich", "Neuer Weg!"], ["guard", 5, 1.8, 0, 0], ["walker", 14, 0.8, 2, 4]],
         ["Versuche aus dem Labor", ["bloater", 5, 2.0, 0, 0], ["bloater", 3, 2.2, 1, 3], ["crawler", 14, 0.45, 2, 8]],
         ["Straßensperre", ["guard", 8, 1.5, 0, 0], ["swat", 6, 1.8, 1, 4]],
         ["Zweite Runde", ["inmate", 14, 0.7, 2, 0], ["runner", 16, 0.5, 0, 4], ["guard", 5, 1.6, 1, 8]],
