@@ -7,16 +7,10 @@
     return list.map(function (p, i) { return { id: prefix + "_pad_" + (i + 1), x: p[0], y: p[1] }; });
   }
 
-  const LOOT = {
-    police: { bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!" },
-    ambulance: { bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!" },
-    military: { bonusType: "ammo", bonusText: "15s Munitions-Boost (+25% Feuerrate)!" },
-  };
-
-  /** list: [[name, type, x, y, scrap, sprite instead of the vehicle], ...] */
+  /** list: [[name, type, x, y, sprite instead of the vehicle], ...]. The type only says how it looks, not what is inside. */
   function wrecks(prefix, list) {
     return list.map(function (w) {
-      return Object.assign({ id: prefix + "_scav_" + w[1], name: w[0], type: w[1], x: w[2], y: w[3], scrapReward: w[4], sprite: w[5] }, LOOT[w[1]]);
+      return { id: prefix + "_scav_" + w[1], name: w[0], type: w[1], x: w[2], y: w[3], sprite: w[4] };
     });
   }
 
@@ -41,7 +35,8 @@
         points([[-24, 250], [150, 250], [290, 252], [368, 285], [390, 360], [392, 440], [424, 505], [505, 528], [640, 526], [735, 508], [772, 440], [772, 340], [802, 265], [885, 236], [1000, 235], [1110, 235]]),
       ],
       buildPads: pads("a", [[215, 338], [296, 432], [486, 332], [500, 434], [640, 434], [620, 620], [684, 300], [864, 338], [868, 440]]),
-      scavengeSpots: wrecks("a", [["Streifenwagen", "police", 305, 592, 40], ["Krankenwagen", "ambulance", 962, 474, 40], ["Armeekiste", "military", 1130, 400, 50]]),
+      lootScrap: 43,
+      scavengeSpots: wrecks("a", [["Streifenwagen", "police", 305, 592], ["Krankenwagen", "ambulance", 962, 474], ["Armeekiste", "military", 1130, 400]]),
       waves: DH.DATA.makeWaves([
         ["Die Straße erwacht", ["walker", 8, 1.5, 0, 0], ["walker", 4, 1.2, 0, 14]],
         ["Mehr aus der Seitenstraße", ["walker", 10, 1.2, 0, 0], ["walker", 5, 1.0, 0, 14]],
@@ -64,7 +59,8 @@
         points([[-20, 560], [120, 548], [260, 500], [395, 440], [525, 425], [610, 335], [700, 250], [820, 238], [920, 300], [1000, 385], [1115, 400]]),
       ],
       buildPads: pads("q", [[176, 322], [340, 235], [410, 335], [505, 300], [570, 520], [440, 545], [715, 360], [800, 345], [925, 195], [890, 430]]),
-      scavengeSpots: wrecks("q", [["Jagdhütten-Vorrat", "military", 150, 430, 50], ["Rettungswagen", "ambulance", 590, 225, 45], ["Sheriff-Wagen", "police", 1000, 520, 45]]),
+      lootScrap: 47,
+      scavengeSpots: wrecks("q", [["Jagdhütten-Vorrat", "military", 150, 430], ["Rettungswagen", "ambulance", 590, 225], ["Sheriff-Wagen", "police", 1000, 520]]),
       laneBarriers: [
         barrier("bar_quarry", 1, "Trampelpfad im Wald", [172, 532], 3, { debrisColor: "#5f7a44" }),
       ],
@@ -91,7 +87,8 @@
         points([[500, 740], [505, 650], [560, 575], [640, 538], [745, 548], [865, 515], [930, 430], [965, 345], [1050, 300], [1130, 290]]),
       ],
       buildPads: pads("l", [[215, 400], [250, 170], [345, 320], [450, 275], [480, 395], [690, 310], [690, 420], [800, 435], [860, 350], [985, 500], [730, 645]]),
-      scavengeSpots: wrecks("l", [["Armeekiste", "military", 120, 480, 55], ["Streifenwagen", "police", 720, 175, 45], ["Seuchenschutz-Wagen", "ambulance", 1130, 470, 50]]),
+      lootScrap: 50,
+      scavengeSpots: wrecks("l", [["Armeekiste", "military", 120, 480], ["Streifenwagen", "police", 720, 175], ["Seuchenschutz-Wagen", "ambulance", 1130, 470]]),
       laneBarriers: [
         barrier("bar_lab", 1, "Gesperrte Zufahrt", [512, 634], 3),
       ],
@@ -121,7 +118,8 @@
         points([[590, 740], [588, 640], [620, 545], [700, 472], [802, 440], [900, 470], [1000, 430], [1062, 350], [1140, 310]]),
       ],
       buildPads: pads("t", [[232, 412], [262, 212], [402, 335], [505, 285], [612, 290], [640, 390], [838, 320], [925, 360], [760, 560], [900, 570], [1070, 480]]),
-      scavengeSpots: wrecks("t", [["Waffenkiste", "military", 105, 440, 60], ["Sheriff-Wagen", "police", 800, 190, 55], ["Krankenwagen", "ambulance", 500, 470, 50]]),
+      lootScrap: 55,
+      scavengeSpots: wrecks("t", [["Waffenkiste", "military", 105, 440], ["Sheriff-Wagen", "police", 800, 190], ["Krankenwagen", "ambulance", 500, 470]]),
       laneBarriers: [
         barrier("bar_town", 1, "Verbarrikadierte Südstraße", [588, 632], 3, { debrisColor: "#c8a052" }),
       ],
@@ -152,7 +150,8 @@
         points([[618, 95], [612, 200], [604, 300], [612, 400], [680, 490], [770, 475], [820, 415], [824, 325], [855, 255], [935, 220], [1050, 220], [1150, 222]]),
       ],
       buildPads: pads("c", [[248, 296], [235, 410], [462, 385], [462, 280], [490, 180], [708, 385], [705, 270], [935, 320], [915, 440], [560, 588], [740, 580]]),
-      scavengeSpots: wrecks("c", [["Waffenkammer", "military", 120, 330, 75], ["Spind der Wache", "police", 1010, 590, 65, "wreck_locker"], ["Medizinschrank", "ambulance", 1080, 350, 60, "wreck_medcab"]]),
+      lootScrap: 67,
+      scavengeSpots: wrecks("c", [["Waffenkammer", "military", 120, 330], ["Spind der Wache", "police", 1010, 590, "wreck_locker"], ["Medizinschrank", "ambulance", 1080, 350, "wreck_medcab"]]),
       laneBarriers: [
         barrier("bar_cells_1", 1, "Westflügel", [150, 514], 3, { breacherType: "swat" }),
         barrier("bar_cells_2", 2, "Zellentür 8", [612, 190], 6, { breacherType: "inmate", breacherCount: 3, from: "aus Zellentür 8" }),
@@ -184,7 +183,8 @@
         points([[650, 385], [760, 382], [880, 372], [985, 370], [1120, 380]]),
       ],
       buildPads: pads("w", [[218, 325], [368, 290], [330, 450], [455, 470], [695, 290], [715, 462], [905, 205], [1020, 280], [1015, 470], [560, 652], [770, 630]]),
-      scavengeSpots: wrecks("w", [["Wachwagen", "police", 90, 375, 70], ["Labor-Vorrat", "ambulance", 600, 95, 65], ["Waffenlager", "military", 1115, 545, 80]]),
+      lootScrap: 72,
+      scavengeSpots: wrecks("w", [["Wachwagen", "police", 90, 375], ["Labor-Vorrat", "ambulance", 600, 95], ["Waffenlager", "military", 1115, 545]]),
       laneBarriers: [
         barrier("bar_wallcity", 1, "Zugewucherte Südstraße", [160, 516], 3, { debrisColor: "#6d8c46" }),
       ],
@@ -214,7 +214,8 @@
         points([[-20, 520], [130, 512], [270, 500], [420, 520], [560, 570], [700, 560], [820, 490], [910, 412], [985, 370], [1080, 365], [1180, 370]]),
       ],
       buildPads: pads("fd", [[230, 350], [355, 398], [475, 380], [600, 328], [575, 462], [700, 452], [755, 290], [860, 340], [1010, 235], [1010, 465], [700, 655]]),
-      scavengeSpots: wrecks("fd", [["Streifenwagen", "police", 130, 350, 75], ["Sanitätswagen", "ambulance", 470, 170, 70], ["Munitionskisten", "military", 950, 565, 85]]),
+      lootScrap: 77,
+      scavengeSpots: wrecks("fd", [["Streifenwagen", "police", 130, 350], ["Sanitätswagen", "ambulance", 470, 170], ["Munitionskisten", "military", 950, 565]]),
       laneBarriers: [
         barrier("bar_field", 1, "Unterer Feldweg", [160, 510], 3, { debrisColor: "#8d9a4c" }),
       ],
@@ -247,7 +248,8 @@
         points([[-20, 560], [120, 562], [280, 562], [430, 560], [560, 548], [665, 520], [775, 542], [885, 510], [930, 420], [942, 320], [1012, 258], [1135, 250]]),
       ],
       buildPads: pads("m", [[176, 262], [395, 262], [500, 285], [290, 460], [420, 460], [515, 395], [708, 412], [712, 300], [835, 300], [1045, 350], [1000, 500]]),
-      scavengeSpots: wrecks("m", [["Wachschutz-Spind", "police", 80, 250, 75, "wreck_locker"], ["Apotheken-Regal", "ambulance", 895, 150, 75, "wreck_medcab"], ["Campingabteilung", "military", 1145, 350, 85]]),
+      lootScrap: 78,
+      scavengeSpots: wrecks("m", [["Wachschutz-Spind", "police", 80, 250, "wreck_locker"], ["Apotheken-Regal", "ambulance", 895, 150, "wreck_medcab"], ["Campingabteilung", "military", 1145, 350]]),
       laneBarriers: [
         barrier("bar_market", 1, "Verrammelter Notausgang", [150, 562], 3),
       ],
@@ -281,7 +283,8 @@
         points([[610, 740], [610, 645], [650, 545], [740, 468], [855, 398], [960, 418], [1060, 372], [1150, 330]]),
       ],
       buildPads: pads("r", [[215, 470], [172, 292], [365, 365], [455, 295], [580, 285], [680, 330], [640, 430], [895, 300], [1000, 310], [800, 560], [960, 520]]),
-      scavengeSpots: wrecks("r", [["Bahnpolizei-Wagen", "police", 318, 445, 85], ["Lazarettwagen", "ambulance", 500, 500, 80], ["Waffenwaggon", "military", 1196, 462, 95]]),
+      lootScrap: 87,
+      scavengeSpots: wrecks("r", [["Bahnpolizei-Wagen", "police", 318, 445], ["Lazarettwagen", "ambulance", 500, 500], ["Waffenwaggon", "military", 1196, 462]]),
       laneBarriers: [
         barrier("bar_railyard", 1, "Zugestelltes Südtor", [612, 640], 3, { breacherType: "sick" }),
       ],

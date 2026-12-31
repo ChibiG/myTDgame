@@ -5,18 +5,6 @@
 
   const ALARM_SECONDS = 4;
 
-  /** What the tooltip may tell about a spot. Nobody knows what is in a hideout, and a trap must not give itself away. */
-  function lootPreview(state, spot) {
-    const known = spot.type !== "hideout" && spot.type !== "trap";
-    return {
-      known: known,
-      scrap: known ? scrapFor(state, spot.scrapReward) : null,
-      noise: known ? P.lootNoise(state, spot) : null,
-      left: state.scavengeSpots.filter(function (s) { return !s.looted; }).length,
-      total: state.scavengeSpots.length,
-    };
-  }
-
   function commandHeroScavenge(state, spotId) {
     const h = state.hero;
     if (!h.alive) return false;
@@ -47,13 +35,22 @@
     }
   }
 
+  /** Nobody knows beforehand what a spot holds, not even the game. */
+  function rollFind() {
+    let roll = Math.random();
+    return DH.DATA.LOOT_FINDS.find(function (f) { roll -= f.chance; return roll < 0; }) || DH.DATA.LOOT_FINDS[0];
+  }
+
   function completeScavenge(state, spot) {
+    const find = rollFind();
     spot.looted = true;
     state.stats.scavenged += 1;
-    if (spot.type === "trap") springTrap(state, spot);
-    else if (spot.type === "hideout") searchHideout(state, spot);
-    else lootSupplies(state, spot);
-    if (P.addLootNoise(state, spot) && !state.lootWarned) {
+    if (find.id === "trap") springTrap(state, spot);
+    else if (!find.scrap) {
+      P.addFloatingText(state, spot.x, spot.y - 26, "NICHTS GEFUNDEN", "#cfc5b2", 13);
+      P.heroSay(state, "Nichts. Zeit verschwendet.");
+    } else takeLoot(state, spot, find);
+    if (P.addLootNoise(state, spot, find.noise) && !state.lootWarned) {
       state.lootWarned = true; // explained once per battle
       if (DH.UI.showAlert) DH.UI.showAlert("🔊 Zu schnell geplündert! Jeder weitere Fund kurz danach ist noch lauter. Warte etwa 40 Sekunden.", "horde", 5);
     }
@@ -68,32 +65,41 @@
     if (DH.UI.showAlert) DH.UI.showAlert("🔊 " + spot.name + ": keine Beute, nur Lärm!", "horde", 3.5);
   }
 
-  function pickFind() {
-    let roll = Math.random();
-    return DH.DATA.HIDEOUT_FINDS.find(function (f) { roll -= f.chance; return roll < 0; }) || DH.DATA.HIDEOUT_FINDS[0];
-  }
-
-  function scrapFor(state, amount) {
+  function giveBonus(state, id) {
     const h = state.hero;
-    return Math.round(amount * state.mods.scavengeRewardMult * (h.cfg.scavengeScrapMult || 1) * (1 + P.heroBonus(h, "loot")));
+    if (id === "cooldown") {
+      h.ultimateCooldown = Math.max(0, h.ultimateCooldown - 12);
+      state.skillCooldowns.scouts = Math.max(0, state.skillCooldowns.scouts - 12);
+      state.skillCooldowns.napalm = Math.max(0, state.skillCooldowns.napalm - 12);
+    } else if (id === "heal") {
+      h.hp = h.maxHp;
+      state.soldiers.forEach(function (s) { if (s.alive) s.hp = s.maxHp; });
+    } else if (id === "ammo") {
+      state.ammoBuffTimer = 15.0;
+    }
   }
 
-  function searchHideout(state, spot) {
-    const find = pickFind();
-    if (!find.scrap) {
-      P.addFloatingText(state, spot.x, spot.y - 26, "NICHTS GEFUNDEN", "#cfc5b2", 13);
-      P.heroSay(state, "Nichts. Zeit verschwendet.");
-      return;
-    }
-    const scrap = scrapFor(state, find.scrap);
+  function takeLoot(state, spot, find) {
+    const h = state.hero;
+    const big = !!find.text; // with a bonus on top
+    const scrap = Math.round(state.level.lootScrap * find.scrap * state.mods.scavengeRewardMult * (h.cfg.scavengeScrapMult || 1) * (1 + P.heroBonus(h, "loot")));
     state.scrap += scrap;
     state.stats.scrapEarned += scrap;
-    P.grantHeroXp(state, 10, state._saveRef);
-    P.addParticles(state, spot.x, spot.y - 8, 12, "#ffd447", 45, 120, 2.5, 5, 0.7);
-    P.addFloatingText(state, spot.x, spot.y - 26, "+" + scrap + "⚙️", "#ffe066", 14);
-    P.heroSay(state, "Sieh an.");
+    P.grantHeroXp(state, big ? 25 : 10, state._saveRef);
+    giveBonus(state, find.id);
+    P.addParticles(state, spot.x, spot.y - 8, big ? 28 : 12, "#ffd447", 45, big ? 165 : 120, 2.5, big ? 6.5 : 5, big ? 0.9 : 0.7);
+    if (big) {
+      state.noiseRipples.push({
+        x: spot.x, y: spot.y, radius: 12, maxRadius: 72,
+        life: 0.48, maxLife: 0.48, color: "rgba(255, 214, 72, 0.85)",
+      });
+    }
+    P.addFloatingText(state, spot.x, spot.y - 26, "+" + scrap + "⚙️" + (big ? " GEPLÜNDERT!" : ""), "#ffe066", big ? 15 : 14);
+    P.heroSay(state, big ? U.pick(h.cfg.quotes.scavenge) : "Sieh an.");
     DH.ENGINE.Audio.play("scavenge");
-    if (DH.UI.showAlert) DH.UI.showAlert("🎒 " + spot.name + ": " + find.text + ", +" + scrap + " Schrott", "info", 3);
+    if (DH.UI.showAlert) {
+      DH.UI.showAlert("🎒 " + spot.name + ": +" + scrap + " Schrott" + (big ? " & " + find.text : ", ein paar brauchbare Teile"), "info", 3.5);
+    }
   }
 
   function updateScavengeSpots(state, step) {
@@ -103,48 +109,14 @@
       s.alarm = Math.max(0, s.alarm - step);
       if (Math.ceil(s.alarm * 2) === before) return;
       state.noiseRipples.push({ x: s.x, y: s.y, radius: 14, maxRadius: 120, life: 0.7, maxLife: 0.7, color: "rgba(255, 92, 62, 0.62)" });
-      DH.ENGINE.Audio.play(s.clatters ? "clatter" : "car_alarm");
+      DH.ENGINE.Audio.play(s.car ? "car_alarm" : "clatter");
     });
-  }
-
-  function lootSupplies(state, spot) {
-    const h = state.hero;
-    const scrapReward = scrapFor(state, spot.scrapReward);
-    state.scrap += scrapReward;
-    state.stats.scrapEarned += scrapReward;
-    P.grantHeroXp(state, 25, state._saveRef);
-
-    if (spot.bonusType === "cooldown") {
-      h.ultimateCooldown = Math.max(0, h.ultimateCooldown - 12);
-      state.skillCooldowns.scouts = Math.max(0, state.skillCooldowns.scouts - 12);
-      state.skillCooldowns.napalm = Math.max(0, state.skillCooldowns.napalm - 12);
-    } else if (spot.bonusType === "heal") {
-      h.hp = h.maxHp;
-      state.soldiers.forEach(function (s) { if (s.alive) s.hp = s.maxHp; });
-    } else if (spot.bonusType === "ammo") {
-      state.ammoBuffTimer = 15.0;
-    }
-
-    // Juicy Loot Fountain burst!
-    P.addParticles(state, spot.x, spot.y - 8, 28, "#ffd447", 55, 165, 3, 6.5, 0.9);
-    P.addParticles(state, spot.x, spot.y - 10, 12, "#fff3a6", 35, 120, 2.5, 5, 0.65);
-    state.noiseRipples.push({
-      x: spot.x, y: spot.y, radius: 12, maxRadius: 72,
-      life: 0.48, maxLife: 0.48, color: "rgba(255, 214, 72, 0.85)",
-    });
-    P.addFloatingText(state, spot.x, spot.y - 26, "+" + scrapReward + "⚙️ GEPLÜNDERT!", "#ffe066", 15);
-    P.heroSay(state, U.pick(h.cfg.quotes.scavenge));
-    DH.ENGINE.Audio.play("scavenge");
-    if (DH.UI.showAlert) {
-      DH.UI.showAlert("📦 " + spot.name + " geplündert: +" + scrapReward + " Schrott & " + spot.bonusText, "info", 3.5);
-    }
   }
 
   Object.assign(P, {
     commandHeroScavenge: commandHeroScavenge,
     beginScavenge: beginScavenge,
     completeScavenge: completeScavenge,
-    lootPreview: lootPreview,
     updateScavengeSpots: updateScavengeSpots,
   });
 })(window.Deadhold);

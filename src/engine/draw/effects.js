@@ -187,11 +187,21 @@
         ctx.fillStyle = "#ece6d5";
         P.roundRect(ctx, -5, -2, 10, 4, 1.5); ctx.fill(); ctx.stroke();
       } else {
-        // Flying cartoon severed zombie arm!
-        ctx.fillStyle = g.color || "#7c9466";
-        P.roundRect(ctx, -7, -2.8, 14, 5.6, 2.5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#a32424";
-        ctx.beginPath(); ctx.arc(-6, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+        // Severed arm: torn end with bone, bent elbow, hand with fingers
+        const limb = function (color, extra) {
+          ctx.strokeStyle = color; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.lineWidth = 3.6 + extra;
+          ctx.beginPath(); ctx.moveTo(-6.5, 1.5); ctx.lineTo(0, -1.2); ctx.lineTo(6, 0.8); ctx.stroke();
+          ctx.lineWidth = 1.3 + extra;
+          ctx.beginPath();
+          [[10.5, -1.6], [11, 0.9], [9.8, 3.2]].forEach(function (f) { ctx.moveTo(6.5, 0.8); ctx.lineTo(f[0], f[1]); });
+          ctx.stroke();
+        };
+        limb("#18130e", 1.8);
+        limb(g.color || "#7c9466", 0);
+        ctx.fillStyle = "#7d1512";
+        ctx.beginPath(); ctx.moveTo(-5, -1.6); ctx.lineTo(-9.4, 0.2); ctx.lineTo(-7.6, 1.6); ctx.lineTo(-9, 3.6); ctx.lineTo(-4.8, 3.4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#e6dcc6"; ctx.fillRect(-10.4, 1.1, 2.8, 1.5);
       }
       ctx.restore();
     });
@@ -226,7 +236,12 @@
       ctx.save();
       ctx.globalAlpha = U.clamp(p.life / p.maxLife, 0, 1);
       ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      if (p.drop) { // drops are drawn out in the direction they fly
+        const speed = Math.hypot(p.vx, p.vy);
+        ctx.ellipse(p.x, p.y, p.size * (0.6 + Math.min(1.6, speed / 70)), p.size * 0.5, Math.atan2(p.vy, p.vx), 0, Math.PI * 2);
+      } else ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     });
   }

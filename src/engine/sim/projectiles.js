@@ -108,7 +108,7 @@
       }
     } else if (directTarget && directTarget.alive) {
       applyEffectsTo(directTarget, 1.0);
-      P.addParticles(state, ix, iy, 5, "#d84339", 20, 75, 1.5, 3.5, 0.28);
+      P.addBlood(state, ix, iy, 5, "#d84339", 20, 75, 1.5, 3.5, 0.28);
     }
 
     if (p.leavesZone) {

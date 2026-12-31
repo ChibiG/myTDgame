@@ -72,7 +72,7 @@
       drawList.push({ y: state.hero.y + 2, draw: function () { P.drawHeroKO(ctx, state.hero, state); } });
     }
 
-    P.addNapalmFlames(ctx, drawList, state);
+    P.addFlames(ctx, drawList, state);
     if (mapImg) P.addForegroundToDrawList(ctx, drawList, state, mapImg);
 
     drawList.sort(function (a, b) { return a.y - b.y; });

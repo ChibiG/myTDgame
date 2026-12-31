@@ -63,19 +63,11 @@
         { id: "pad_9", x: 930, y: 534 },
       ],
 
+      lootScrap: 58,
       scavengeSpots: [
-        {
-          id: "scav_police", name: "Polizeiwagen #47", type: "police", x: 168, y: 384,
-          scrapReward: 55, bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!",
-        },
-        {
-          id: "scav_ambulance", name: "Krankenwagen", type: "ambulance", x: 1055, y: 228,
-          scrapReward: 50, bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!",
-        },
-        {
-          id: "scav_military", name: "Militär-Abwurf", type: "military", x: 1122, y: 492,
-          scrapReward: 70, bonusType: "ammo", bonusText: "15s Munitions-Boost (+25% Feuerrate)!",
-        },
+        { id: "scav_police", name: "Polizeiwagen #47", type: "police", x: 168, y: 384 },
+        { id: "scav_ambulance", name: "Krankenwagen", type: "ambulance", x: 1055, y: 228 },
+        { id: "scav_military", name: "Militär-Abwurf", type: "military", x: 1122, y: 492 },
       ],
 
       scenery: [],
@@ -172,19 +164,11 @@
         { id: "f_pad_8", x: 958, y: 555 },
       ],
 
+      lootScrap: 62,
       scavengeSpots: [
-        {
-          id: "f_scav_tractor", name: "Militär-Abwurf", type: "military", x: 350, y: 135,
-          scrapReward: 65, bonusType: "ammo", bonusText: "15s Munitions-Boost (+25% Feuerrate)!",
-        },
-        {
-          id: "f_scav_med", name: "Krankenwagen", type: "ambulance", x: 865, y: 165,
-          scrapReward: 55, bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!",
-        },
-        {
-          id: "f_scav_truck", name: "Sheriff-Wagen", type: "police", x: 200, y: 288,
-          scrapReward: 65, bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!",
-        },
+        { id: "f_scav_tractor", name: "Militär-Abwurf", type: "military", x: 350, y: 135 },
+        { id: "f_scav_med", name: "Krankenwagen", type: "ambulance", x: 865, y: 165 },
+        { id: "f_scav_truck", name: "Sheriff-Wagen", type: "police", x: 200, y: 288 },
       ],
 
       scenery: [],
@@ -273,19 +257,11 @@
         { id: "p_pad_11", x: 1036, y: 452 },
       ],
 
+      lootScrap: 70,
       scavengeSpots: [
-        {
-          id: "p_scav_swat", name: "SWAT-Streifenwagen", type: "police", x: 730, y: 622,
-          scrapReward: 70, bonusType: "cooldown", bonusText: "Alle Cooldowns -12s!",
-        },
-        {
-          id: "p_scav_infirmary", name: "Krankenwagen", type: "ambulance", x: 970, y: 574,
-          scrapReward: 60, bonusType: "heal", bonusText: "Held & Verteidiger voll geheilt!",
-        },
-        {
-          id: "p_scav_armory", name: "Hof-Abwurf (Waffen)", type: "military", x: 670, y: 372,
-          scrapReward: 80, bonusType: "ammo", bonusText: "15s Munitions-Boost (+25% Feuerrate)!",
-        },
+        { id: "p_scav_swat", name: "SWAT-Streifenwagen", type: "police", x: 730, y: 622 },
+        { id: "p_scav_infirmary", name: "Krankenwagen", type: "ambulance", x: 970, y: 574 },
+        { id: "p_scav_armory", name: "Hof-Abwurf (Waffen)", type: "military", x: 670, y: 372 },
       ],
 
       scenery: [],

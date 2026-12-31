@@ -45,12 +45,12 @@
     bomb.done = true;
     burnEnemies(state, strike, bomb, index === BOMBS - 1);
     state.fireballs.push({ x: bomb.x, y: bomb.y, size: cfg.radius * U.rand(0.42, 0.54), seed: U.rand(0, 100), life: 1.5, maxLife: 1.5 });
-    P.addShockwave(state, bomb.x, bomb.y, cfg.radius * 0.8, index % 2 ? "#fff29a" : "#ff7b24");
     P.addDecal(state, bomb.x, bomb.y, "scorch", cfg.radius * 0.36);
-    P.addParticles(state, bomb.x, bomb.y - 6, 14, "#ff7b29", 60, 235, 2.5, 6, 0.95);
-    P.addParticles(state, bomb.x, bomb.y - 6, 8, "#ffe066", 40, 180, 2, 4.5, 0.7);
+    P.addParticles(state, bomb.x, bomb.y - 6, 18, "#ff9a3c", 60, 235, 0.9, 2.2, 0.95);
+    P.addParticles(state, bomb.x, bomb.y - 6, 10, "#ffe9a0", 40, 200, 0.8, 1.8, 0.7);
     state.screenShake = Math.max(state.screenShake, 9 + index);
     if (index > 0) return;
+    P.addShockwave(state, strike.x, strike.y, cfg.radius * 1.2, "#ffb066"); // one for the whole row
     state.zones.push({
       id: "zn_" + U.nextId(), type: "napalm", x: strike.x, y: strike.y,
       radius: cfg.radius * 0.9, dps: cfg.burnDps, slow: 0.18,

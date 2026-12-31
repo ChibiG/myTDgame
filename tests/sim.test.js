@@ -54,6 +54,13 @@ function test(name, fn) {
 // Skips the construction time of a tower
 function finishBuild(tower) { tower.buildTimer = 0; }
 
+// Every search brings this find until the returned function is called
+function onlyFind(id) {
+  const all = DH.DATA.LOOT_FINDS;
+  DH.DATA.LOOT_FINDS = [Object.assign({}, all.find((f) => f.id === id), { chance: 1 })];
+  return () => { DH.DATA.LOOT_FINDS = all; };
+}
+
 // The unsearched spot under the mouse
 function lootAt(st, x, y) {
   const hit = DH.ENGINE.Picking.pick(st, x, y);
@@ -120,6 +127,7 @@ test("4. Scavenging before Wave 1 triggers Wave 1 only when the hero reaches the
   st._saveRef = save;
   const startScrap = st.scrap;
   const spot = st.scavengeSpots[0]; // Police car
+  const restoreFinds = onlyFind("cooldown");
   assert.strictEqual(st.waveIndex, 0);
   assert.strictEqual(Sim.commandHeroScavenge(st, spot.id), true);
   assert.strictEqual(st.waveIndex, 0, "The click alone must not trigger the alarm");
@@ -133,6 +141,7 @@ test("4. Scavenging before Wave 1 triggers Wave 1 only when the hero reaches the
   assert.ok(Math.hypot(st.hero.x - target.x, st.hero.y - target.y) < 30, "Hero must stand at the wreck");
   assert.strictEqual(st.waveIndex, 1, "Reaching the wreck must trigger Wave 1");
   for (let i = 0; i < 120; i++) Sim.update(st, 0.05);
+  restoreFinds();
   assert.strictEqual(spot.looted, true, "Police car should be looted");
   assert.ok(st.scrap > startScrap + 45, "Scrap reward missing");
   assert.ok(st.hero.xp > 0 || st.hero.level > 1, "Hero XP not awarded");
@@ -488,7 +497,8 @@ test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviv
   const swat = st.enemies.find((e) => e.id === "en_aoe_s");
   let highest = 0;
   for (let i = 0; i < 17; i++) { Sim.update(st, 0.05); highest = Math.max(highest, swat.knockZ); }
-  assert.ok(st.shockwaves.length >= 2, "Napalm must emit expanding shockwave rings");
+  assert.strictEqual(st.fireballs.length, 5, "every bomb of the row must explode in a ball of fire");
+  assert.ok(st.shockwaves.length >= 1, "Napalm must emit an expanding shockwave ring");
   const ragdoll = st.dyingEnemies.find((d) => d.isBlastKill);
   assert.ok(ragdoll && Math.abs(ragdoll.vx) > 80, "Killed zombie must launch flying through the air!");
   assert.ok(swat.alive && highest > 8, "Surviving zombie must be launched airborne by shockwave!");
@@ -1156,12 +1166,10 @@ test("62. A battle stored by the previous version in the middle of a breach goes
   assert.ok(loaded.enemies.every((e) => Number.isFinite(e.x) && Number.isFinite(e.pathDist)));
 });
 
-test("63. Every map has three supplies, two hideouts and one trap, and all of them can be reached with the mouse", () => {
+test("63. Every map has six places to search, and all of them can be reached with the mouse", () => {
   for (const lid of DH.DATA.LEVEL_ORDER) {
     const st = newBattle(lid);
-    const count = (type) => st.scavengeSpots.filter((s) => s.type === type).length;
-    assert.strictEqual(count("trap"), 1, lid);
-    assert.strictEqual(count("hideout"), 2, lid);
+    assert.ok(st.level.lootScrap > 0, lid);
     assert.strictEqual(new Set(st.scavengeSpots.map((s) => s.id)).size, 6, lid + ": ids must be unique");
     for (const s of st.scavengeSpots) {
       assert.strictEqual(lootAt(st, s.x, s.y), s, lid + ": " + s.name + " is hidden behind another spot");
@@ -1171,33 +1179,33 @@ test("63. Every map has three supplies, two hideouts and one trap, and all of th
   }
 });
 
-test("64. The trap gives nothing but noise, a hideout gives scrap or nothing", () => {
-  const search = (type) => {
+test("64. Every place on a map can bring everything: loot with a bonus, a few parts, nothing or only noise", () => {
+  assert.ok(Math.abs(DH.DATA.LOOT_FINDS.reduce((sum, f) => sum + f.chance, 0) - 1) < 1e-9);
+  const search = (index) => {
     const st = newBattle("atlanta");
     st.waveIndex = 1;
-    const spot = st.scavengeSpots.find((s) => s.type === type);
+    const spot = st.scavengeSpots[index];
     const before = st.scrap;
     DH.ENGINE.SimParts.completeScavenge(st, spot);
     assert.strictEqual(spot.looted, true);
     assert.strictEqual(lootAt(st, spot.x, spot.y), null);
-    return { gain: st.scrap - before, noise: st.noise };
+    return (spot.alarm > 0 ? "alarm " : "") + (st.scrap - before) + "/" + st.noise;
   };
-  const trap = search("trap");
-  assert.strictEqual(trap.gain, 0);
-  assert.ok(trap.noise >= 25, "the trap must be loud");
-  const gains = Array.from({ length: 200 }, () => search("hideout"));
-  assert.ok(gains.some((g) => g.gain === 0) && gains.some((g) => g.gain > 0));
-  assert.ok(gains.every((g) => g.noise > 0 && g.noise < trap.noise));
-  assert.ok(Math.abs(DH.DATA.HIDEOUT_FINDS.reduce((sum, f) => sum + f.chance, 0) - 1) < 1e-9);
+  for (let index = 0; index < 6; index++) {
+    const results = new Set(Array.from({ length: 300 }, () => search(index)));
+    // Rick finds 15 % more than the 43 of Atlanta
+    assert.deepStrictEqual([...results].sort(), ["0/20", "17/20", "49/30", "alarm 0/45"], "place " + index);
+  }
 });
 
 test("65. Searching is loud, and searching again too soon is punished", () => {
   const st = newBattle("level_1");
   parkHero(st);
   st.waveIndex = 1;
+  const restoreFinds = onlyFind("cooldown");
   const loot = () => {
     const before = st.noise;
-    DH.ENGINE.SimParts.completeScavenge(st, { id: "x", name: "x", type: "police", x: 600, y: 300, scrapReward: 10 });
+    DH.ENGINE.SimParts.completeScavenge(st, { id: "x", name: "x", type: "police", x: 600, y: 300 });
     return st.noise - before;
   };
   const first = loot();
@@ -1212,6 +1220,7 @@ test("65. Searching is loud, and searching again too soon is punished", () => {
   assert.strictEqual(st.noise, first, "the noise lingers for a moment");
   loot();
   loot();
+  restoreFinds();
   assert.strictEqual(st.hordesTriggered, 1, "three searches in a row call a horde");
 });
 
@@ -1350,17 +1359,18 @@ test("74. What one sees is what one clicks: towers, pads and spots answer on the
   }
 });
 
-test("75. The tooltip tells what supplies bring, but not what a hideout or a trap is", () => {
-  const st = newBattle("town");
-  parkHero(st);
-  for (const s of st.scavengeSpots) {
-    const info = Sim.lootPreview(st, s);
-    assert.strictEqual(info.known, s.type !== "trap" && s.type !== "hideout", s.name);
-    assert.strictEqual(info.total, 6);
-    if (!info.known) { assert.strictEqual(info.scrap, null); assert.strictEqual(info.noise, null); continue; }
-    const before = st.scrap;
-    DH.ENGINE.SimParts.completeScavenge(st, s);
-    assert.strictEqual(st.scrap - before, info.scrap, s.name);
+test("75. Nothing about a place gives away what is inside", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) for (const s of newBattle(lid).scavengeSpots) {
+    for (const key of ["scrapReward", "bonusType", "bonusText"]) assert.ok(!(key in s), lid + ": " + s.name + " " + key);
+  }
+  for (const id of ["heal", "ammo", "cooldown"]) {
+    const restoreFinds = onlyFind(id);
+    const st = newBattle("town");
+    st.hero.hp = 1;
+    st.skillCooldowns.napalm = 30;
+    DH.ENGINE.SimParts.completeScavenge(st, st.scavengeSpots[5]);
+    restoreFinds();
+    assert.deepStrictEqual([st.hero.hp === st.hero.maxHp, st.ammoBuffTimer > 0, st.skillCooldowns.napalm < 30], [id === "heal", id === "ammo", id === "cooldown"], id);
   }
 });
 
