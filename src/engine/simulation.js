@@ -37,6 +37,7 @@
     P.updateProjectiles(state, step);
     P.updateEnemyShots(state, step);
     P.updateZones(state, step);
+    P.updateAirstrikes(state, step);
     P.updateEnemies(state, step);
     P.updateEvents(state, step);
     P.updateEffects(state, step);
@@ -62,7 +63,7 @@
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,
     commandHeroScavenge: P.commandHeroScavenge,
-    lootSpotAt: P.lootSpotAt,
+    lootPreview: P.lootPreview,
     castHeroUltimate: P.castHeroUltimate,
     castGlobalScouts: P.castGlobalScouts,
     castGlobalNapalm: P.castGlobalNapalm,

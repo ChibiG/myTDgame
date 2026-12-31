@@ -21,7 +21,9 @@
       const alpha = U.clamp(z.life / Math.min(1.0, z.maxLife), 0, 1);
       ctx.save();
       ctx.translate(z.x, z.y);
-      if (z.type === "fire") {
+      if (z.type === "napalm") {
+        P.drawNapalmGround(ctx, z, state.time);
+      } else if (z.type === "fire") {
         const g = ctx.createRadialGradient(0, 0, 6, 0, 0, z.radius);
         g.addColorStop(0, "rgba(255, 224, 90, " + (0.68 * alpha) + ")");
         g.addColorStop(0.55, "rgba(248, 92, 22, " + (0.52 * alpha) + ")");

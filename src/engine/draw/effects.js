@@ -139,7 +139,7 @@
       const elapsed = d.maxLife - d.life;
       const alpha = U.clamp(d.life / 0.40, 0, 1);
       const hasFlat = Assets && Assets.hasDedicatedDeadSprite(d.typeId);
-      const fallDur = 0.24;
+      const fallDur = d.fallDur || 0.24;
 
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -151,13 +151,13 @@
         const deadImg = Assets.get(Assets.enemyDeadSpriteKey(d.typeId));
         if (deadImg) {
           const deadH = d.typeId === "crawler" ? 18 : d.typeId === "swat" ? 26 : 24;
-          const landOffsetX = d.isBlastKill ? 0 : d.facing * 12;
-          P.drawSpriteAnchored(ctx, deadImg, landOffsetX, 4, deadH, d.facing < 0, 0, 1, 1);
+          const landOffsetX = d.isBlastKill ? 0 : d.facing * (d.slide || 12);
+          P.drawSpriteAnchored(ctx, deadImg, landOffsetX, 4, deadH, d.facing < 0, d.lean || 0, 1, 1);
         }
       } else {
         // Smooth forward collapse phase (0 -> fallDur) rotating forward in facing direction!
         const t = U.clamp(elapsed / fallDur, 0, 1);
-        const angle = d.fallDir * t * (Math.PI * 0.48);
+        const angle = d.fallDir * t * t * (Math.PI * 0.48);
         const img = Assets && Assets.get(Assets.enemySpriteKey(d.typeId, 3));
         if (img) {
           const h = (d.def.spriteH || 44) * 0.96;

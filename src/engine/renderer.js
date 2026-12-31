@@ -32,9 +32,11 @@
     P.drawLifeGround(ctx, state);
     P.drawDecals(ctx, state);
     P.drawRevealArrows(ctx, state);
+    P.drawRouteGround(ctx, state);
     P.drawZones(ctx, state);
     P.drawDyingEnemies(ctx, state);
     P.drawEventGround(ctx, state);
+    P.drawAirstrikeGround(ctx, state);
 
     // 3. Interactive Build Pad Markers (blending cleanly into the painted map circles!)
     P.drawBuildPads(ctx, state);
@@ -70,6 +72,8 @@
       drawList.push({ y: state.hero.y + 2, draw: function () { P.drawHeroKO(ctx, state.hero, state); } });
     }
 
+    P.addNapalmFlames(ctx, drawList, state);
+
     drawList.sort(function (a, b) { return a.y - b.y; });
     for (let i = 0; i < drawList.length; i++) drawList[i].draw();
 
@@ -78,6 +82,7 @@
     // 7. Projectiles, Chain Lightning, Shockwaves, Enemy Gunfire, Flying Blast Ragdolls, Gibs & Juicy VFX
     P.drawProjectiles(ctx, state);
     P.drawLightningArcs(ctx, state);
+    P.drawAirstrikeSky(ctx, state);
     P.drawShockwaves(ctx, state);
     P.drawEnemyShots(ctx, state);
     P.drawFlyingRagdolls(ctx, state);
@@ -89,6 +94,7 @@
     P.drawFloatingTexts(ctx, state);
 
     // 8. On-Map Pulsing Early-Wave Call Emblem (using illustrated skull icon!)
+    P.drawGoalSign(ctx, state);
     P.drawWaveCallBeacon(ctx, state);
 
     // 9. Horde Alert Red Vignette Flash

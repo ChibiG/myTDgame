@@ -107,6 +107,15 @@
   /** Scrap for calling the next wave before its countdown ends. */
   function earlyWaveBonus(state) { return Math.round(8 + state.waveIntermissionTimer * 1.4); }
 
+  /** Calling early skips waiting time, so everything that recharges skips it too, and at least 30 % of its rest. */
+  function shortenCooldowns(state, seconds) {
+    const cut = function (left) { return left > 0 ? Math.max(0, Math.min(left * 0.7, left - seconds)) : left; };
+    state.skillCooldowns.scouts = cut(state.skillCooldowns.scouts);
+    state.skillCooldowns.napalm = cut(state.skillCooldowns.napalm);
+    state.hero.ultimateCooldown = cut(state.hero.ultimateCooldown);
+    if (!state.hero.alive) state.hero.respawnTimer = Math.max(0.1, cut(state.hero.respawnTimer));
+  }
+
   function startNextWave(state, isEarlyCall) {
     if (state.waveIndex >= state.totalWaves) return false;
 
@@ -116,9 +125,8 @@
       state.stats.scrapEarned += bonusScrap;
       const bp = state.level.beaconPos || { x: 110, y: 195 };
       P.addFloatingText(state, bp.x + 65, bp.y - 10, "+" + bonusScrap + " FRÜH-BONUS!", "#f6c453", 15);
-      state.skillCooldowns.scouts *= 0.7;
-      state.skillCooldowns.napalm *= 0.7;
-      state.hero.ultimateCooldown *= 0.7;
+      P.addFloatingText(state, bp.x + 65, bp.y + 10, "⏱ ABKLINGZEITEN −" + Math.ceil(state.waveIntermissionTimer) + "s", "#9fe3ff", 13);
+      shortenCooldowns(state, state.waveIntermissionTimer);
     }
 
     state.waveIndex += 1;

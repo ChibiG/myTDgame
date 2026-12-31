@@ -5,15 +5,16 @@
 
   const ALARM_SECONDS = 4;
 
-  /** The unsearched spot under the pointer. Nothing on the map marks it. */
-  function lootSpotAt(state, x, y) {
-    let best = null;
-    let bestDist = Infinity;
-    state.scavengeSpots.forEach(function (s) {
-      const d = U.dist(x, y, s.x, s.y);
-      if (!s.looted && d <= (s.reach || 36) && d < bestDist) { best = s; bestDist = d; }
-    });
-    return best;
+  /** What the tooltip may tell about a spot. Nobody knows what is in a hideout, and a trap must not give itself away. */
+  function lootPreview(state, spot) {
+    const known = spot.type !== "hideout" && spot.type !== "trap";
+    return {
+      known: known,
+      scrap: known ? scrapFor(state, spot.scrapReward) : null,
+      noise: known ? P.lootNoise(state, spot) : null,
+      left: state.scavengeSpots.filter(function (s) { return !s.looted; }).length,
+      total: state.scavengeSpots.length,
+    };
   }
 
   function commandHeroScavenge(state, spotId) {
@@ -143,7 +144,7 @@
     commandHeroScavenge: commandHeroScavenge,
     beginScavenge: beginScavenge,
     completeScavenge: completeScavenge,
-    lootSpotAt: lootSpotAt,
+    lootPreview: lootPreview,
     updateScavengeSpots: updateScavengeSpots,
   });
 })(window.Deadhold);

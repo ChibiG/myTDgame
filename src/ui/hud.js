@@ -663,7 +663,7 @@
       els["mode-indicator"].classList.remove("hidden");
       if (state.mode === "rally") els["mode-indicator-text"].textContent = "🚩 Klicke auf die Straße, um den Wegpunkt zu setzen (Rechtsklick = Abbrechen)";
       else if (state.mode === "skill_scouts") els["mode-indicator-text"].textContent = "🪓 Klicke auf die Straße, um den Späher-Trupp abzusetzen";
-      else if (state.mode === "skill_napalm") els["mode-indicator-text"].textContent = "🔥 Klicke das Zielgebiet für den Napalm-Schlag (+18 Lärm!)";
+      else if (state.mode === "skill_napalm") els["mode-indicator-text"].textContent = "🔥 Klicke das Zielgebiet für den Napalm-Schlag (+" + DH.DATA.GLOBAL_SKILLS.napalm.noise + " Lärm!)";
     } else {
       els["mode-indicator"].classList.add("hidden");
     }
@@ -682,7 +682,7 @@
     els["start-wave-title"].textContent = first ? "▶ KAMPF STARTEN" : "▶ WELLE " + (state.waveIndex + 1) + " JETZT RUFEN";
     els["start-wave-sub"].textContent = first
       ? "Baue zuerst Türme, dann geht es los"
-      : "+" + DH.ENGINE.Sim.earlyWaveBonus(state) + " Schrott · kommt sonst in " + Math.ceil(state.waveIntermissionTimer) + " s";
+      : "+" + DH.ENGINE.Sim.earlyWaveBonus(state) + " Schrott · Abklingzeiten −" + Math.ceil(state.waveIntermissionTimer) + " s";
   }
 
   function syncInspector(state) {

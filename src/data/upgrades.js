@@ -143,12 +143,12 @@
       name: "Napalm-Schlag",
       hotkey: "3",
       cooldown: 60,
-      radius: 100,
-      impactDamage: 110,
-      burnDps: 14,
+      radius: 112,
+      impactDamage: 170,
+      burnDps: 18,
       burnDuration: 5,
       noise: 18,
-      desc: "Feuer-Abwurf im Zielgebiet + brennender Boden. Erzeugt +18 Lärm!",
+      desc: "Ein Jet wirft Brandbomben ab, danach brennt der Boden. Erzeugt +18 Lärm!",
     },
   };
 })(window.Deadhold);

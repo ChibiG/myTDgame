@@ -34,8 +34,8 @@
     ctx.fillStyle = "rgba(18, 12, 7, 0.48)";
     ctx.beginPath(); ctx.ellipse(0, 13, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (selected) {
-      ctx.strokeStyle = "#ffd95c";
+    if (selected || state.hoverTowerId === tower.id) {
+      ctx.strokeStyle = selected ? "#ffd95c" : "rgba(255, 236, 170, 0.75)";
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(0, 11, 39, 21, 0, 0, Math.PI * 2); ctx.stroke();
     }
@@ -425,7 +425,7 @@
       bodyTilt = (s.isCompanionDog ? 0.03 : 0.055) * s.facing;
     } else {
       const tNow = (state && state.time) || 0;
-      const breath = Math.sin(tNow * 3.1 + (s.animPhase || 0));
+      const breath = Math.sin(tNow * lookOf(s).idle + lookOf(s).phase);
       sqY *= 1 + breath * 0.022;
       sqX *= 1 - breath * 0.015;
     }
@@ -488,6 +488,14 @@
     ctx.restore();
   }
 
+  /** Small differences in size, step and posture, so a group does not move like one figure. Only for the picture. */
+  function lookOf(unit) {
+    if (!unit.look) {
+      unit.look = { size: U.rand(0.94, 1.07), step: U.rand(0.88, 1.14), lean: U.rand(-0.045, 0.045), idle: U.rand(2.5, 4.2), phase: U.rand(0, 6.28) };
+    }
+    return unit.look;
+  }
+
   function gaitOf(e) {
     if (e.def.gait) return e.def.gait;
     return e.def.isBoss ? "stomp" : "shamble";
@@ -499,6 +507,9 @@
     const spriteKey = Assets.enemySpriteKey(e.typeId, e.damageStage || 0);
     const img = Assets.get(spriteKey);
     const selected = state.selection && state.selection.type === "enemy" && state.selection.id === e.id;
+
+    const look = lookOf(e);
+    const size = DH.ENGINE.SimParts.isTough(def) ? 1 : look.size;
 
     // Walk frames by type (see gaitOf) + 3-Phase Bite & Tactile Hit Squash!
     let strideY = 0;
@@ -512,11 +523,11 @@
         sqY = 1 + rumble * 0.012;
       } else {
         const gait = gaitOf(e);
-        lean = (gait === "run" ? 0.05 : gait === "shamble" && e.damageStage >= 2 ? 0.07 : 0.03) * e.facing;
+        lean = (gait === "run" ? 0.05 : gait === "shamble" && e.damageStage >= 2 ? 0.07 : 0.03) * e.facing + (DH.ENGINE.SimParts.isTough(def) ? 0 : look.lean);
       }
     } else if (!def.isTank) {
       // Subtle menacing idle sway when blocked
-      const sway = Math.sin(state.time * 3.4 + (e.animPhase || 0));
+      const sway = Math.sin(state.time * look.idle + look.phase);
       sqY = 1 + sway * 0.022;
       sqX = 1 - sway * 0.016;
     }
@@ -526,12 +537,13 @@
     const swing = P.evalSwingAnim(e.attackAnimTimer, 0.32, e.facing);
     // Under constant fire the flinch would restart with every shot, so the big ones stand firm and only light up
     const heavy = DH.ENGINE.SimParts.isTough(def);
-    const hitP = e.hitAnimTimer > 0 && !heavy ? Math.sin((e.hitAnimTimer / 0.14) * Math.PI) : 0;
+    const hitDur = e.hitDur || 0.14;
+    const hitP = e.hitAnimTimer > 0 && e.hitAnimTimer < hitDur && !heavy ? Math.sin((e.hitAnimTimer / hitDur) * Math.PI) * (e.hitPower || 1) : 0;
     const hitDir = e.hitDir || -e.facing;
     const lungeX = swing.lungeX + hitP * 4.2 * hitDir;
-    lean += swing.tilt + hitP * 0.14 * hitDir + (airZ > 1 ? (e.airSpin || 0.6) * Math.min(1.4, airZ / 16) : 0);
-    sqX *= swing.sqX * (1 - hitP * 0.11);
-    sqY *= swing.sqY * (1 + hitP * 0.10);
+    lean += swing.tilt + hitP * 0.14 * (e.hitTilt || 1) * hitDir + (airZ > 1 ? (e.airSpin || 0.6) * Math.min(1.4, airZ / 16) : 0);
+    sqX *= swing.sqX * (1 - hitP * 0.11) * size;
+    sqY *= swing.sqY * (1 + hitP * 0.10) * size;
 
     const spriteH = def.spriteH || 44;
 
@@ -570,7 +582,7 @@
       if (e.hitFlash > 0) ctx.filter = heavy ? "brightness(1.18)" : "brightness(1.75)";
       else if (e.typeId === "turned") ctx.filter = "hue-rotate(30deg) saturate(1.2)";
       else if (e.slowTimer > 0) ctx.filter = "hue-rotate(155deg) saturate(0.9)";
-      P.drawFigure(ctx, spriteKey, e.isMoving && airZ < 1 ? gaitOf(e) : null, e.animPhase, lungeX, 5 - strideY - airZ, spriteH, e.facing < 0, lean, sqX, sqY);
+      P.drawFigure(ctx, spriteKey, e.isMoving && airZ < 1 ? gaitOf(e) : null, e.animPhase * look.step, lungeX, 5 - strideY - airZ, spriteH, e.facing < 0, lean, sqX, sqY);
       ctx.filter = "none";
     }
 

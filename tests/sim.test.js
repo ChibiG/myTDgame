@@ -54,6 +54,12 @@ function test(name, fn) {
 // Skips the construction time of a tower
 function finishBuild(tower) { tower.buildTimer = 0; }
 
+// The unsearched spot under the mouse
+function lootAt(st, x, y) {
+  const hit = DH.ENGINE.Picking.pick(st, x, y);
+  return hit && hit.kind === "loot" ? hit.target : null;
+}
+
 // Runs the battle until all towers are built and the fighters stand at their posts
 function finishAllBuilds(st) {
   while (st.towers.some((t) => t.buildTimer > 0)) Sim.update(st, 0.05);
@@ -477,11 +483,15 @@ test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviv
     }
   );
   assert.strictEqual(Sim.castGlobalNapalm(st, 500, 300), true);
+  st.enemies.forEach((e) => { e.stunTimer = 5; }); // they wait where they are until the bombs fall
+  assert.strictEqual(st.dyingEnemies.length, 0, "the jet needs a moment");
+  const swat = st.enemies.find((e) => e.id === "en_aoe_s");
+  let highest = 0;
+  for (let i = 0; i < 17; i++) { Sim.update(st, 0.05); highest = Math.max(highest, swat.knockZ); }
   assert.ok(st.shockwaves.length >= 2, "Napalm must emit expanding shockwave rings");
   const ragdoll = st.dyingEnemies.find((d) => d.isBlastKill);
-  assert.ok(ragdoll && ragdoll.vz > 100 && Math.abs(ragdoll.vx) > 80, "Killed zombie must launch flying through the air!");
-  const surv = st.enemies.find((e) => e.id === "en_aoe_s");
-  assert.ok(surv && surv.knockVz > 80 && surv.knockZ > 0, "Surviving zombie must be launched airborne by shockwave!");
+  assert.ok(ragdoll && Math.abs(ragdoll.vx) > 80, "Killed zombie must launch flying through the air!");
+  assert.ok(swat.alive && highest > 8, "Surviving zombie must be launched airborne by shockwave!");
   // Simulate flight + bounce (~1.3s covers max random arc height cleanly)
   for (let i = 0; i < 26; i++) Sim.update(st, 0.05);
   assert.strictEqual(ragdoll.bounced, true, "Flying ragdoll should bounce on impact");
@@ -749,8 +759,8 @@ test("33. Kills by burning and ground zones count for the tower", () => {
   assert.strictEqual(tower.kills, 1);
   const e2 = spawn(st, "walker");
   e2.hp = 1;
-  st.zones.push({ id: "z", type: "fire", x: e2.x, y: e2.y, radius: 60, dps: 50, slow: 0, life: 3, maxLife: 3, tickTimer: 0, tower });
-  Sim.update(st, 0.1);
+  st.zones.push({ id: "z", type: "fire", x: e2.x, y: e2.y, radius: 60, dps: 50, slow: 0, life: 3, maxLife: 3, tower });
+  for (let i = 0; i < 4; i++) Sim.update(st, 0.1);
   assert.strictEqual(tower.kills, 2);
 });
 
@@ -1154,7 +1164,7 @@ test("63. Every map has three supplies, two hideouts and one trap, and all of th
     assert.strictEqual(count("hideout"), 2, lid);
     assert.strictEqual(new Set(st.scavengeSpots.map((s) => s.id)).size, 6, lid + ": ids must be unique");
     for (const s of st.scavengeSpots) {
-      assert.strictEqual(Sim.lootSpotAt(st, s.x, s.y), s, lid + ": " + s.name + " is hidden behind another spot");
+      assert.strictEqual(lootAt(st, s.x, s.y), s, lid + ": " + s.name + " is hidden behind another spot");
       assert.ok(!(s.x > 1005 && s.y > 590) && !(s.x < 485 && s.y > 635), lid + ": " + s.name + " lies under the panels");
     }
     assert.ok(DH.DATA.LIFE[lid], lid + " has no life in the background");
@@ -1169,7 +1179,7 @@ test("64. The trap gives nothing but noise, a hideout gives scrap or nothing", (
     const before = st.scrap;
     DH.ENGINE.SimParts.completeScavenge(st, spot);
     assert.strictEqual(spot.looted, true);
-    assert.strictEqual(Sim.lootSpotAt(st, spot.x, spot.y), null);
+    assert.strictEqual(lootAt(st, spot.x, spot.y), null);
     return { gain: st.scrap - before, noise: st.noise };
   };
   const trap = search("trap");
@@ -1288,6 +1298,95 @@ test("71. The start window tells what a difficulty really does on this map", () 
     const signed = Number(shown["Gegner-Leben"].replace("−", "-").replace(/[^\d-]/g, ""));
     assert.ok(Math.abs(signed - (hp - 1) * 100) < 0.7, lid + " " + id + " " + signed + " " + hp);
   }
+});
+
+test("72. Calling a wave early takes the skipped seconds off everything that recharges", () => {
+  const st = newBattle("town");
+  st.waveIndex = 1;
+  st.waveIntermissionTimer = 15;
+  st.skillCooldowns.scouts = 3;
+  st.skillCooldowns.napalm = 60;
+  st.hero.ultimateCooldown = 30;
+  Sim.startNextWave(st, true);
+  assert.strictEqual(st.skillCooldowns.scouts, 0);
+  assert.strictEqual(st.skillCooldowns.napalm, 42, "a long one loses at least 30 %");
+  assert.strictEqual(st.hero.ultimateCooldown, 15);
+});
+
+test("73. A group in the same trap does not twitch in step", () => {
+  const st = newBattle("lab");
+  parkHero(st);
+  const group = [0, 1, 2, 3].map(() => { const e = spawn(st, "walker"); e.hp = e.maxHp = 9999; e.def = Object.assign({}, e.def, { speed: 0 }); return e; });
+  st.zones.push({ id: "z", type: "wire", x: group[0].x, y: group[0].y, radius: 200, dps: 20, slow: 0.2, life: 6, maxLife: 6 });
+  let twitching = 0, together = 0;
+  for (let i = 0; i < 100; i++) {
+    Sim.update(st, 0.05);
+    const active = group.filter((e) => e.hitAnimTimer > 0 && e.hitAnimTimer < e.hitDur).length;
+    if (active) twitching++;
+    if (active === 4) together++;
+  }
+  assert.ok(twitching > 5, "they must still react");
+  assert.ok(together < twitching / 3, together + " of " + twitching);
+  const lost = group.map((e) => 9999 - e.hp);
+  assert.ok(Math.min(...lost) > 80 && Math.max(...lost) < 130, "everybody takes the same damage: " + lost);
+});
+
+test("74. What one sees is what one clicks: towers, pads and spots answer on their whole picture", () => {
+  const pick = DH.ENGINE.Picking.pick;
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = newBattle(lid);
+    parkHero(st);
+    for (const p of st.pads) for (const [dx, dy] of [[0, 0], [22, 0], [-22, 0], [0, 14], [0, -14]]) {
+      const hit = pick(st, p.x + dx, p.y + dy);
+      assert.ok(hit && hit.target === p, lid + " " + p.id + " " + dx + "/" + dy);
+    }
+    st.scrap = 99999;
+    for (const p of st.pads) Sim.buildTower(st, p.id, "watchtower_1");
+    for (const t of st.towers) for (const dy of [15, 0, -20, -40]) {
+      const hit = pick(st, t.x, t.y + dy);
+      assert.ok(hit && hit.target === t, lid + " " + t.padId + " " + dy);
+    }
+    for (const s of st.scavengeSpots) assert.strictEqual(lootAt(st, s.x, s.y), s, lid + ": a tower covers " + s.name);
+  }
+});
+
+test("75. The tooltip tells what supplies bring, but not what a hideout or a trap is", () => {
+  const st = newBattle("town");
+  parkHero(st);
+  for (const s of st.scavengeSpots) {
+    const info = Sim.lootPreview(st, s);
+    assert.strictEqual(info.known, s.type !== "trap" && s.type !== "hideout", s.name);
+    assert.strictEqual(info.total, 6);
+    if (!info.known) { assert.strictEqual(info.scrap, null); assert.strictEqual(info.noise, null); continue; }
+    const before = st.scrap;
+    DH.ENGINE.SimParts.completeScavenge(st, s);
+    assert.strictEqual(st.scrap - before, info.scrap, s.name);
+  }
+});
+
+test("76. Napalm: a row of bombs hits everybody in the circle once, nobody outside, and survives closing the browser", () => {
+  const cfg = DH.DATA.GLOBAL_SKILLS.napalm;
+  const st = newBattle("town");
+  parkHero(st);
+  const at = (x, y) => { const e = spawn(st, "juggernaut"); Object.assign(e, { x, y, stunTimer: 9 }); return e; };
+  const inside = [-90, -40, 0, 45, 95].map((dx) => at(600 + dx, 300));
+  const outside = at(600 + cfg.radius + 80, 300);
+  assert.strictEqual(Sim.castGlobalNapalm(st, 600, 300), true);
+  run(st, 0.3);
+  const copy = DH.ENGINE.Mission.restore(DH.ENGINE.Mission.snapshot(st), State.defaultSave());
+  assert.strictEqual(copy.airstrikes.length, 1);
+  run(st, 0.65);
+  for (const e of inside) {
+    const lost = e.maxHp - e.hp;
+    assert.ok(lost >= cfg.impactDamage && lost < cfg.impactDamage * 1.5, "one bomb each: " + lost);
+  }
+  assert.strictEqual(outside.hp, outside.maxHp);
+  assert.strictEqual(Sim.castGlobalNapalm(st, 600, 300), false, "it has to recharge");
+});
+
+test("77. Later maps start with more scrap", () => {
+  const scrap = DH.DATA.LEVEL_ORDER.map((lid) => DH.DATA.LEVELS[lid].startingScrap);
+  scrap.forEach((v, i) => assert.ok(i === 0 || v > scrap[i - 1], "map " + (i + 1) + ": " + scrap.join(", ")));
 });
 
 console.log("\nPassed " + passed + " tests.\n");

@@ -27,6 +27,22 @@
     enemy.engagedBy = null;
   }
 
+  /**
+   * How an enemy reacts to a hit. Everybody flinches a little differently and later than the one next to him, a running
+   * flinch is not restarted, and on burning or spiked ground only some of the pricks make him twitch.
+   */
+  function flinch(enemy, meta) {
+    const ground = !!(meta && meta.ground);
+    if (ground && Math.random() > 0.3) return;
+    enemy.hitFlash = ground ? 0.07 : 0.14;
+    if (enemy.hitAnimTimer > 0) return;
+    enemy.hitDur = U.rand(0.13, 0.26);
+    enemy.hitAnimTimer = enemy.hitDur + U.rand(0, 0.1);
+    enemy.hitPower = U.rand(0.5, 1.3) * (ground ? 0.75 : 1);
+    enemy.hitTilt = U.rand(0.4, 1.5);
+    enemy.hitDir = ground ? (Math.random() < 0.5 ? 1 : -1) : (meta && meta.hitDir) || -enemy.facing;
+  }
+
   function damageEnemy(state, enemy, rawDmg, damageType, armorPierce, meta) {
     if (!enemy || !enemy.alive) return;
     let effArmor = enemy.armor;
@@ -41,9 +57,7 @@
 
     const finalDmg = Math.max(1, Math.round(rawDmg * mult));
     enemy.hp -= finalDmg;
-    enemy.hitFlash = 0.14;
-    enemy.hitAnimTimer = 0.14;
-    enemy.hitDir = (meta && meta.hitDir) || -enemy.facing;
+    flinch(enemy, meta);
 
     P.updateDamageStage(state, enemy);
 
@@ -85,6 +99,7 @@
       maxLife: enemy.def.isBoss ? 1.55 : blast ? 1.55 : 1.05,
       fallDir: enemy.facing >= 0 ? 1 : -1, // Forward tumble matching lying-forward dead sprites!
       isBlastKill: false,
+      fallDur: U.rand(0.2, 0.42), lean: U.rand(-0.14, 0.14), slide: U.rand(7, 17),
       vx: 0, vy: 0, z: enemy.knockZ || 0, vz: 0, rot: 0, vrot: 0, bounced: false,
     };
 

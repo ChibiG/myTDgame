@@ -78,7 +78,7 @@
     save = DH.ENGINE.State.loadSave();
     DH.ENGINE.Mission.clear();
     enterBattle(DH.ENGINE.State.createGameState(levelId || DH.DATA.LEVEL_ORDER[0], heroId || "rick", difficulty || "normal", save));
-    DH.UI.showAlert(state.level.name + ": Baue Türme und klicke unten auf „Kampf starten“. " + state.level.specialText, "info", 9);
+    DH.UI.showAlert(state.level.name + ": Die Pfeile zeigen, wo die Beißer laufen. Baue Türme und klicke unten auf „Kampf starten“. " + state.level.specialText, "info", 9);
   }
 
   function returnToTitle() {
@@ -90,12 +90,6 @@
     }
     save = DH.ENGINE.State.loadSave();
     DH.UI.HUD.showTitle(save);
-  }
-
-  /** The skull on the road starts the next wave. */
-  function isOverBeacon(x, y) {
-    const bp = state.level.beaconPos;
-    return DH.ENGINE.Sim.canCallWave(state) && U.dist(x, y, bp.x, bp.y) <= 34;
   }
 
   /** From the start button and from the skull. */
@@ -114,112 +108,85 @@
     '<ellipse cx="18" cy="9" rx="9" ry="3" fill="#2c1f12"/><path d="M13 9l2-6 4 2 3-3 2 7z" fill="#cfd3d1"/>' +
     '<circle cx="18" cy="24" r="4.6" fill="#ffd447"/></g></svg>') + '") 18 16, pointer';
 
-  let beaconTooltip = false;
+  let tooltipFor = null; // what the open tooltip belongs to: "beacon" or a spot to search
 
-  function updateBeaconTooltip(over) {
-    if (over) {
-      const bonus = DH.ENGINE.Sim.earlyWaveBonus(state);
-      DH.UI.RingMenu.showTooltip(
-        '<div class="tt-title">☠️ Welle ' + (state.waveIndex + 1) + (state.waveIndex > 0 ? " früher rufen" : " starten") + "</div>" +
-        (state.waveIndex > 0 ? '<div class="tt-meta">+' + bonus + " Schrott und kürzere Abklingzeiten</div>" : "") +
-        '<div class="tt-desc">' + state.level.waves[state.waveIndex].preview + "</div>",
-        state.level.beaconPos.x - 60, state.level.beaconPos.y);
-    } else if (beaconTooltip) {
+  function beaconText() {
+    const early = state.waveIndex > 0;
+    return '<div class="tt-title">☠️ Welle ' + (state.waveIndex + 1) + (early ? " früher rufen" : " starten") + "</div>" +
+      (early ? '<div class="tt-meta">+' + DH.ENGINE.Sim.earlyWaveBonus(state) + " Schrott, Abklingzeiten −" + Math.ceil(state.waveIntermissionTimer) + " s</div>" : "") +
+      '<div class="tt-desc">' + state.level.waves[state.waveIndex].preview + "</div>";
+  }
+
+  /** Supplies show what is inside. A hideout and a noisy trap look the same, one has to try. */
+  function lootText(spot) {
+    const info = DH.ENGINE.Sim.lootPreview(state, spot);
+    return '<div class="tt-title">🎒 ' + spot.name + "</div>" +
+      '<div class="tt-meta">' + (info.known ? "+" + info.scrap + " Schrott<br>" + spot.bonusText : "Inhalt unbekannt") + "</div>" +
+      '<div class="tt-desc">' + (info.known ? "Lärm +" + info.noise : "Vielleicht Schrott, vielleicht nur Lärm") +
+      "<br>Noch " + info.left + " von " + info.total + " Orten nicht durchsucht</div>";
+  }
+
+  function updateTooltip(hit) {
+    const key = !hit ? null : hit.kind === "beacon" ? "beacon" : hit.kind === "loot" ? hit.target : null;
+    if (key) {
+      const at = key === "beacon" ? state.level.beaconPos : key;
+      DH.UI.RingMenu.showTooltip(key === "beacon" ? beaconText() : lootText(key), at.x - 60, at.y);
+    } else if (tooltipFor) {
       DH.UI.RingMenu.hideTooltip();
     }
-    beaconTooltip = over;
+    tooltipFor = key;
   }
 
-  /** Tank and sirens: a click sends the hero there. */
-  function useMapObject(x, y) {
-    if (!DH.ENGINE.Sim.commandHeroUse(state, x, y)) return false;
+  function selectHero() {
     DH.UI.RingMenu.close(state);
     state.selection = { type: "hero", id: state.hero.id };
+  }
+
+  /** Orders to a hero who lies on the ground would vanish without a word. */
+  function heroIsDown() {
+    if (state.hero.alive) return false;
+    DH.UI.showAlert("💫 " + state.hero.name + " ist noch K.O. (" + Math.ceil(state.hero.respawnTimer) + "s)", "info", 1.5);
     return true;
   }
 
-  /** Wrecks and hideouts: a click sends the hero there to search. */
-  function searchAt(x, y) {
-    const spot = DH.ENGINE.Sim.lootSpotAt(state, x, y);
-    if (!spot) return false;
-    DH.UI.RingMenu.close(state);
-    state.selection = { type: "hero", id: state.hero.id };
-    DH.ENGINE.Sim.commandHeroScavenge(state, spot.id);
-    return true;
+  /** Orders for the hero, the same with the left and the right button. */
+  function orderHero(hit, x, y) {
+    selectHero();
+    if (heroIsDown()) return;
+    if (hit && hit.kind === "loot") DH.ENGINE.Sim.commandHeroScavenge(state, hit.target.id);
+    else if (!hit || hit.kind !== "use" || !DH.ENGINE.Sim.commandHeroUse(state, x, y)) DH.ENGINE.Sim.commandHeroMove(state, x, y);
+  }
+
+  function useMode(x, y) {
+    if (state.mode === "rally" && state.modeTowerId) DH.ENGINE.Sim.setBarricadeRally(state, state.modeTowerId, x, y);
+    else if (state.mode === "skill_scouts") DH.ENGINE.Sim.castGlobalScouts(state, x, y);
+    else if (state.mode === "skill_napalm") DH.ENGINE.Sim.castGlobalNapalm(state, x, y);
+    state.mode = null; state.modeTowerId = null;
   }
 
   function handleLeftClick(x, y) {
     if (!state || state.screen !== "playing") return;
     DH.ENGINE.Audio.unlock();
+    if (state.mode) { useMode(x, y); return; }
 
-    if (state.mode === "rally" && state.modeTowerId) {
-      DH.ENGINE.Sim.setBarricadeRally(state, state.modeTowerId, x, y);
-      state.mode = null; state.modeTowerId = null;
-      return;
-    }
-    if (state.mode === "skill_scouts") {
-      DH.ENGINE.Sim.castGlobalScouts(state, x, y);
-      state.mode = null;
-      return;
-    }
-    if (state.mode === "skill_napalm") {
-      DH.ENGINE.Sim.castGlobalNapalm(state, x, y);
-      state.mode = null;
-      return;
-    }
-
-    if (isOverBeacon(x, y)) {
-      callWave();
-      return;
-    }
-
-    if (searchAt(x, y)) return;
-
-    if (useMapObject(x, y)) return;
-
-    if (state.hero.alive && U.dist(x, y, state.hero.x, state.hero.y - 12) <= 24) {
-      DH.UI.RingMenu.close(state);
-      state.selection = { type: "hero", id: state.hero.id };
+    const hit = DH.ENGINE.Picking.pick(state, x, y);
+    const kind = hit ? hit.kind : "ground";
+    updateTooltip(null);
+    if (kind === "beacon") { callWave(); return; }
+    if (kind === "loot" || kind === "use") { orderHero(hit, x, y); return; }
+    if (kind === "tower" || kind === "pad") {
+      state.selection = { type: kind, id: hit.target.id };
+      if (kind === "tower") DH.UI.RingMenu.openForTower(state, hit.target);
+      else DH.UI.RingMenu.openForPad(state, hit.target);
       DH.ENGINE.Audio.play("click");
       return;
     }
+    if (kind === "hero") { selectHero(); DH.ENGINE.Audio.play("click"); return; }
 
-    for (let t = 0; t < state.towers.length; t++) {
-      const tower = state.towers[t];
-      if (U.dist(x, y, tower.x, tower.y - 6) <= 32) {
-        state.selection = { type: "tower", id: tower.id };
-        DH.UI.RingMenu.openForTower(state, tower);
-        DH.ENGINE.Audio.play("click");
-        return;
-      }
-    }
-
-    for (let p = 0; p < state.pads.length; p++) {
-      const pad = state.pads[p];
-      if (!pad.towerId && U.dist(x, y, pad.x, pad.y) <= 30) {
-        state.selection = { type: "pad", id: pad.id };
-        DH.UI.RingMenu.openForPad(state, pad);
-        DH.ENGINE.Audio.play("click");
-        return;
-      }
-    }
-
-    if (state.selection && state.selection.type === "hero" && !DH.UI.RingMenu.isOpen()) {
-      DH.ENGINE.Sim.commandHeroMove(state, x, y);
-      return;
-    }
-
-    for (let e = 0; e < state.enemies.length; e++) {
-      const en = state.enemies[e];
-      if (en.alive && U.dist(x, y, en.x, en.y - 10) <= en.def.radius + 8) {
-        DH.UI.RingMenu.close(state);
-        state.selection = { type: "enemy", id: en.id };
-        return;
-      }
-    }
-
-    DH.UI.RingMenu.close(state);
-    state.selection = null;
+    // Next to an open menu a click only closes it, otherwise the hero goes there at once
+    if (DH.UI.RingMenu.isOpen()) { selectHero(); return; }
+    orderHero(null, x, y);
+    if (kind === "enemy") state.selection = { type: "enemy", id: hit.target.id }; // and shows who that is
   }
 
   function handleRightClick(x, y) {
@@ -229,35 +196,30 @@
     if (state.mode) { state.mode = null; state.modeTowerId = null; return; }
     if (DH.UI.RingMenu.isOpen()) { DH.UI.RingMenu.close(state); return; }
 
-    if (searchAt(x, y)) return;
-    if (useMapObject(x, y)) return;
-    state.selection = { type: "hero", id: state.hero.id };
-    DH.ENGINE.Sim.commandHeroMove(state, x, y);
+    const hit = DH.ENGINE.Picking.pick(state, x, y);
+    orderHero(hit, x, y);
   }
 
   function handleMouseMove(x, y) {
     if (!state || state.screen !== "playing") return;
     state.mouseX = x; state.mouseY = y;
 
-    let hoverPad = null;
-    for (let p = 0; p < state.pads.length; p++) {
-      if (!state.pads[p].towerId && U.dist(x, y, state.pads[p].x, state.pads[p].y) <= 30) {
-        hoverPad = state.pads[p].id; break;
-      }
-    }
-    state.hoverPadId = hoverPad;
+    const hit = state.mode ? null : DH.ENGINE.Picking.pick(state, x, y);
+    const kind = hit ? hit.kind : null;
+    state.hoverPadId = kind === "pad" ? hit.target.id : null;
+    state.hoverTowerId = kind === "tower" ? hit.target.id : null;
+    if (!DH.UI.RingMenu.isOpen()) updateTooltip(hit);
+    canvas.style.cursor = state.mode ? "crosshair" : kind === "loot" ? LOOT_CURSOR : kind ? "pointer" : "default";
+  }
 
-    const overBeacon = !state.mode && !DH.UI.RingMenu.isOpen() && isOverBeacon(x, y);
-    if (!DH.UI.RingMenu.isOpen()) updateBeaconTooltip(overBeacon);
-
-    let overInteractive = !!hoverPad || overBeacon;
-    if (!overInteractive) {
-      overInteractive =
-        state.towers.some(function (t) { return U.dist(x, y, t.x, t.y - 6) <= 32; }) ||
-        !!DH.ENGINE.Sim.usableAt(state, x, y);
-    }
-    const overLoot = !hoverPad && !overBeacon && DH.ENGINE.Sim.lootSpotAt(state, x, y);
-    canvas.style.cursor = state.mode ? "crosshair" : overLoot ? LOOT_CURSOR : overInteractive ? "pointer" : "default";
+  /** The mouse has left the map or the thing under it is gone. */
+  function dropStaleTooltip() {
+    if (!tooltipFor) return;
+    const gone = DH.UI.RingMenu.isOpen() || state.screen !== "playing" ||
+      (tooltipFor === "beacon" ? !DH.ENGINE.Sim.canCallWave(state) : tooltipFor.looted);
+    if (!gone) return;
+    if (DH.UI.RingMenu.isOpen()) tooltipFor = null; // the menu uses the same tooltip
+    else updateTooltip(null);
   }
 
   function handleKeyDown(ev) {
@@ -324,7 +286,7 @@
       DH.ENGINE.Sim.update(state, dt);
       DH.ENGINE.Renderer.render(ctx, state);
       DH.UI.HUD.sync(state);
-      if (beaconTooltip && !isOverBeacon(state.mouseX, state.mouseY)) updateBeaconTooltip(false);
+      dropStaleTooltip();
       autosaveTimer += dt;
       if (autosaveTimer >= AUTOSAVE_SECONDS) {
         autosaveTimer = 0;
@@ -417,7 +379,20 @@
       if (document.hidden) saveMission();
     });
 
-    canvas.addEventListener("click", function (ev) { const pt = canvasCoords(ev); handleLeftClick(pt.x, pt.y); });
+    // On pressing, not on letting go: a mouse that already moves on would otherwise miss
+    canvas.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0 || ev.ctrlKey) return; // Ctrl+click is the right button on a Mac
+      const pt = canvasCoords(ev);
+      handleMouseMove(pt.x, pt.y);
+      handleLeftClick(pt.x, pt.y);
+    });
+    canvas.addEventListener("pointerleave", function () {
+      if (!state) return;
+      state.hoverPadId = null; state.hoverTowerId = null;
+      if (tooltipFor) updateTooltip(null);
+    });
+    // Pulling at a picture instead of pressing the button around it would swallow the click
+    stage.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
     canvas.addEventListener("contextmenu", function (ev) { ev.preventDefault(); const pt = canvasCoords(ev); handleRightClick(pt.x, pt.y); });
     canvas.addEventListener("mousemove", function (ev) { const pt = canvasCoords(ev); handleMouseMove(pt.x, pt.y); });
     window.addEventListener("keydown", handleKeyDown);

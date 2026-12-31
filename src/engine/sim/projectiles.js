@@ -3,6 +3,8 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
 
+  const ZONE_TICK = 0.35; // seconds between two pricks of the ground
+
   function updateProjectiles(state, step) {
     for (let i = state.projectiles.length - 1; i >= 0; i--) {
       const p = state.projectiles[i];
@@ -132,7 +134,7 @@
         state.zones.push({
           id: "zn_" + U.nextId(), type: p.leavesZone, x: zx, y: zy,
           radius: zRad, dps: p.zoneDps || 18, slow: p.zoneSlow || 0,
-          life: p.zoneDuration || 3.5, maxLife: p.zoneDuration || 3.5, tickTimer: 0,
+          life: p.zoneDuration || 3.5, maxLife: p.zoneDuration || 3.5,
           tower: p.tower || null, source: p.source || null,
         });
       }
@@ -152,19 +154,19 @@
       const z = state.zones[i];
       z.life -= step;
       if (z.life <= 0) { state.zones.splice(i, 1); continue; }
-      z.tickTimer -= step;
-      if (z.tickTimer <= 0) {
-        z.tickTimer = 0.35;
-        state.enemies.forEach(function (e) {
-          if (!e.alive) return;
-          if (U.dist(z.x, z.y, e.x, e.y) <= z.radius + e.def.radius * 0.6) {
-            if (z.dps > 0) {
-              P.damageEnemy(state, e, z.dps * 0.35, z.type === "nails" ? "physical" : "chem", 0.3, { tower: z.tower, source: z.source });
-            }
-            P.applySlow(e, z.slow, 0.55);
-          }
-        });
-      }
+      // Every enemy on it has his own rhythm, otherwise a whole group would twitch at the same moment
+      z.age = (z.age || 0) + step;
+      z.due = z.due || {};
+      state.enemies.forEach(function (e) {
+        if (!e.alive || U.dist(z.x, z.y, e.x, e.y) > z.radius + e.def.radius * 0.6) return;
+        if (z.due[e.id] === undefined) z.due[e.id] = z.age + U.rand(0, ZONE_TICK);
+        if (z.age < z.due[e.id]) return;
+        z.due[e.id] = Math.max(z.due[e.id] + ZONE_TICK, z.age);
+        if (z.dps > 0) {
+          P.damageEnemy(state, e, z.dps * ZONE_TICK, z.type === "nails" ? "physical" : "chem", 0.3, { tower: z.tower, source: z.source, ground: true });
+        }
+        P.applySlow(e, z.slow, 0.55);
+      });
     }
   }
 

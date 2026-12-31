@@ -54,7 +54,7 @@ Ein Tower-Defense-Spiel im Stil von *Kingdom Rush* im Universum von *The Walking
 - **Survival-Extras:** Lärm- & Herden-System (*Noise Meter*: ab 50 % und 80 % laufen alle Gegner schneller, bei 100 % kommt eine Zusatz-Herde), aktives Plündern (*Scavenging*, der Alarm vor Welle 1 startet erst am Wrack; nichts ist markiert, nur der Mauszeiger wird zum Beutel), „We Are All Infected“, 2 globale Skills (*Späher-Trupp* & *Napalm-Schlag*) und die **Werkstatt** (6 globale Upgrade-Zweige, kostenlos zurücksetzbar).
 
 ## Steuerung (Windows 11)
-- **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü), Wrack zum Plündern, Gegner oder Held wählen
+- **Linksklick:** Bauplatz, Turm (5-Turm-Ringmenü) oder Wrack zum Plündern. Überall sonst läuft der Held sofort hin
 - **Rechtsklick:** Aktiven Zielmodus abbrechen **oder** Held direkt dorthin bewegen
 - **`1`** Held • **`Q`** Helden-Ultimate • **`2`** Späher-Trupp • **`3`** Napalm-Schlag
 - **Totenkopf auf der Karte:** Welle starten oder früher rufen (Früh-Bonus & -30% Cooldown!)
