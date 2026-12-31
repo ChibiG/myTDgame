@@ -496,9 +496,10 @@ test("21. Concussive AoE Explosion (Napalm) triggers shockwaves, launches surviv
   assert.strictEqual(st.dyingEnemies.length, 0, "the jet needs a moment");
   const swat = st.enemies.find((e) => e.id === "en_aoe_s");
   let highest = 0;
-  for (let i = 0; i < 17; i++) { Sim.update(st, 0.05); highest = Math.max(highest, swat.knockZ); }
+  let rings = 0;
+  for (let i = 0; i < 17; i++) { Sim.update(st, 0.05); highest = Math.max(highest, swat.knockZ); rings = Math.max(rings, st.shockwaves.length); }
   assert.strictEqual(st.fireballs.length, 5, "every bomb of the row must explode in a ball of fire");
-  assert.ok(st.shockwaves.length >= 1, "Napalm must emit an expanding shockwave ring");
+  assert.strictEqual(rings, 1, "Napalm must emit an expanding shockwave ring");
   const ragdoll = st.dyingEnemies.find((d) => d.isBlastKill);
   assert.ok(ragdoll && Math.abs(ragdoll.vx) > 80, "Killed zombie must launch flying through the air!");
   assert.ok(swat.alive && highest > 8, "Surviving zombie must be launched airborne by shockwave!");
