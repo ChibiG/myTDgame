@@ -11,7 +11,7 @@
   const DECAY_PER_SECOND = 5;
 
   // Searching is loud. Every further search within the window is louder than the one before, and the noise lingers.
-  const LOOT = { supplies: 30, hideout: 20, trap: 45, window: 40, extraPerSearch: 0.6, linger: 6 };
+  const LOOT = { window: 40, extraPerSearch: 0.6, linger: 6 };
 
   function noiseStage(noise) {
     return STAGES.find(function (s) { return noise >= s.from; }) || null;
@@ -62,15 +62,10 @@
     }
   }
 
-  /** How loud the next search would be. */
-  function lootNoise(state, spot) {
-    return Math.round((LOOT[spot.type] || LOOT.supplies) * (1 + state.lootStreak * LOOT.extraPerSearch));
-  }
-
-  /** Noise of one search. Returns the text for the map and whether the player searched too soon again. */
-  function addLootNoise(state, spot) {
+  /** Noise of one search. Returns whether the player searched too soon again. */
+  function addLootNoise(state, spot, noise) {
     const hasty = state.lootStreak > 0;
-    const amount = lootNoise(state, spot);
+    const amount = Math.round(noise * (1 + state.lootStreak * LOOT.extraPerSearch));
     state.lootStreak += 1;
     state.lootTimer = LOOT.window;
     state.noiseLinger = LOOT.linger;
@@ -131,7 +126,6 @@
   Object.assign(P, {
     addNoise: addNoise,
     addLootNoise: addLootNoise,
-    lootNoise: lootNoise,
     updateNoise: updateNoise,
     noiseSpeedMult: noiseSpeedMult,
     getDecoyAbsorption: getDecoyAbsorption,

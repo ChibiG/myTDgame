@@ -1,14 +1,12 @@
-// Things on the maps that can be searched besides the three supply spots: one car (inside: something else noisy) that only
-// makes noise, and two inconspicuous places where there may be something or nothing at all.
+// Things on the maps that can be searched besides the three vehicles or crates of each level, and what a search can bring.
 // "painted" = already part of the map image, only its position is needed. x, y = middle of the thing on the ground (1280x720).
 (function (DH) {
   /** list: [[name, x, y, reach of the click, sprite if it is not painted], ...] */
-  function spots(levelId, trap, places) {
-    return [trap].concat(places).map(function (p, i) {
+  function spots(levelId, first, others) {
+    return [first].concat(others).map(function (p, i) {
       return {
-        id: levelId + (i === 0 ? "_trap" : "_hide_" + i), name: p[0], type: i === 0 ? "trap" : "hideout",
-        x: p[1], y: p[2], reach: p[3], sprite: p[4], painted: !p[4], scrapReward: 0,
-        clatters: i === 0 && (levelId === "cells" || levelId === "market"), // no car in there
+        id: levelId + (i === 0 ? "_trap" : "_hide_" + i), // the old ids, running battles know them
+        name: p[0], type: "place", x: p[1], y: p[2], reach: p[3], sprite: p[4], painted: !p[4],
       };
     });
   }
@@ -30,15 +28,22 @@
     railyard: spots("railyard", ["Alter Lieferwagen", 724, 112, 38], [["Kistenstapel", 420, 456, 32], backpack(768, 466)]),
   };
 
-  // What a hideout holds. The chances add up to 1, the rest of the list is only text.
-  DH.DATA.HIDEOUT_FINDS = [
-    { chance: 0.45, scrap: 0, text: "leer" },
-    { chance: 0.4, scrap: 18, text: "ein paar brauchbare Teile" },
-    { chance: 0.15, scrap: 38, text: "ein versteckter Vorrat" },
+  // What a search brings, the same for every spot on every map, rolled only when the hero is done. The chances add up to 1.
+  // scrap = share of the lootScrap of the level, noise = how loud the search was
+  DH.DATA.LOOT_FINDS = [
+    { id: "trap", chance: 0.17, scrap: 0, noise: 45 },
+    { id: "empty", chance: 0.15, scrap: 0, noise: 20 },
+    { id: "parts", chance: 0.2, scrap: 0.35, noise: 20 },
+    { id: "cooldown", chance: 0.16, scrap: 1, noise: 30, text: "Alle Cooldowns -12s!" },
+    { id: "heal", chance: 0.16, scrap: 1, noise: 30, text: "Held & Verteidiger voll geheilt!" },
+    { id: "ammo", chance: 0.16, scrap: 1, noise: 30, text: "15s Munitions-Boost (+25% Feuerrate)!" },
   ];
 
   Object.keys(HIDEOUTS).forEach(function (id) {
     const level = DH.DATA.LEVELS[id];
     level.scavengeSpots = level.scavengeSpots.concat(HIDEOUTS[id]);
+    level.scavengeSpots.forEach(function (s) {
+      s.car = s.type === "place" ? /auto|bus|traktor|transporter|lieferwagen/i.test(s.name) : s.type !== "military" && !s.sprite; // has a horn, the rest clatters
+    });
   });
 })(window.Deadhold);

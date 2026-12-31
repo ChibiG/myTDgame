@@ -24,10 +24,17 @@
     }
   }
 
+  /** Like addParticles, but heavy drops that fall quickly and are drawn out in the direction they fly. */
+  function addBlood(state, x, y, count, color, speedMin, speedMax, sizeMin, sizeMax, life) {
+    const before = state.particles.length;
+    addParticles(state, x, y, count, color, speedMin, speedMax, sizeMin, sizeMax, life);
+    for (let i = before; i < state.particles.length; i++) { state.particles[i].gravity = 260; state.particles[i].drop = true; }
+  }
+
   function addDecal(state, x, y, type, radius) {
     state.decals.push({
       x: x, y: y, type: type, radius: radius || 12,
-      life: 16, maxLife: 16,
+      life: 16, maxLife: 16, seed: Math.random(),
     });
     if (state.decals.length > 42) state.decals.shift();
   }
@@ -158,15 +165,15 @@
     enemy.damageStage = stage;
     if (prev < 1 && stage >= 1) {
       addGib(state, enemy.x, enemy.y, "arm", enemy.def.color);
-      addParticles(state, enemy.x, enemy.y - 14, 7, "#8f1d1d", 25, 90, 2, 4, 0.45);
+      addBlood(state, enemy.x, enemy.y - 14, 7, "#8f1d1d", 25, 90, 2, 4, 0.45);
     }
     if (prev < 2 && stage >= 2) {
       addGib(state, enemy.x, enemy.y, "arm", enemy.def.color);
-      addParticles(state, enemy.x, enemy.y - 14, 8, "#8f1d1d", 25, 95, 2, 4.5, 0.45);
+      addBlood(state, enemy.x, enemy.y - 14, 8, "#8f1d1d", 25, 95, 2, 4.5, 0.45);
     }
     if (prev < 3 && stage >= 3) {
       addGib(state, enemy.x, enemy.y, enemy.def.hasHelmet ? "helmet" : "bone", enemy.def.hasHelmet ? "#1d242e" : "#e5dfcc");
-      addParticles(state, enemy.x, enemy.y - 16, 10, "#a82424", 30, 110, 2.5, 5, 0.5);
+      addBlood(state, enemy.x, enemy.y - 16, 10, "#a82424", 30, 110, 2.5, 5, 0.5);
     }
   }
 
@@ -234,7 +241,7 @@
         dObj.vz -= 740 * step;
         dObj.rot += dObj.vrot * step;
         if (Math.random() < step * 20) {
-          addParticles(state, dObj.x, dObj.y - dObj.z - 8, 1, "#7c231c", 6, 24, 1.8, 3.5, 0.26);
+          addBlood(state, dObj.x, dObj.y - dObj.z - 8, 1, "#7c231c", 6, 24, 1.8, 3.5, 0.26);
         }
         if (dObj.z <= 0) {
           dObj.z = 0;
@@ -280,6 +287,7 @@
   Object.assign(P, {
     addFloatingText: addFloatingText,
     addParticles: addParticles,
+    addBlood: addBlood,
     addDecal: addDecal,
     addShockwave: addShockwave,
     applyBlastKnockback: applyBlastKnockback,

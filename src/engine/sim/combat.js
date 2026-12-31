@@ -148,7 +148,7 @@
     P.grantHeroXp(state, Math.max(1, Math.round(xpGain)), state._saveRef);
 
     P.addDecal(state, enemy.x, enemy.y + 3, enemy.def.explodesOnDeath ? "acid" : "blood", enemy.def.isBoss ? 24 : 11);
-    P.addParticles(state, enemy.x, enemy.y - 6, enemy.def.isBoss ? 36 : 10, "#7c1f1f", 20, 95, 2, 5, 0.55);
+    P.addBlood(state, enemy.x, enemy.y - 6, enemy.def.isBoss ? 36 : 10, "#7c1f1f", 20, 95, 2, 5, 0.55);
     P.addFloatingText(state, enemy.x, enemy.y - 16, "+" + scrapGain + "⚙️", "#f6c453", 11);
 
     if (enemy.def.explodesOnDeath) {

@@ -59,6 +59,8 @@
     DH.UI.RingMenu.close(state);
     DH.UI.HUD.showGameplayHUD(state);
     DH.UI.HUD.sync(state);
+    DH.ENGINE.DrawParts.prepareStains();
+    DH.ENGINE.DrawParts.prepareFire();
   }
 
   function resumeMission() {
@@ -117,13 +119,12 @@
       '<div class="tt-desc">' + state.level.waves[state.waveIndex].preview + "</div>";
   }
 
-  /** Supplies show what is inside. A hideout and a noisy trap look the same, one has to try. */
+  /** The same words for every spot: one has to try what is inside. */
   function lootText(spot) {
-    const info = DH.ENGINE.Sim.lootPreview(state, spot);
+    const open = state.scavengeSpots.filter(function (s) { return !s.looted; }).length;
     return '<div class="tt-title">🎒 ' + spot.name + "</div>" +
-      '<div class="tt-meta">' + (info.known ? "+" + info.scrap + " Schrott<br>" + spot.bonusText : "Inhalt unbekannt") + "</div>" +
-      '<div class="tt-desc">' + (info.known ? "Lärm +" + info.noise : "Vielleicht Schrott, vielleicht nur Lärm") +
-      "<br>Noch " + info.left + " von " + info.total + " Orten nicht durchsucht</div>";
+      '<div class="tt-meta">Inhalt unbekannt</div>' +
+      '<div class="tt-desc">Noch ' + open + " von " + state.scavengeSpots.length + " Orten nicht durchsucht</div>";
   }
 
   function updateTooltip(hit) {

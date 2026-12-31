@@ -3,41 +3,13 @@
   const U = DH.UTIL;
   const P = DH.ENGINE.DrawParts = DH.ENGINE.DrawParts || {}; // functions shared between the files in this folder
 
-  function drawDecals(ctx, state) {
-    state.decals.forEach(function (d) {
-      const alpha = U.clamp(d.life / 4.0, 0, 1);
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.5;
-      ctx.fillStyle = d.type === "scorch" ? "#161210" : d.type === "acid" ? "#68c425" : "#701313";
-      ctx.beginPath();
-      ctx.ellipse(d.x, d.y, d.radius, d.radius * 0.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-  }
-
   function drawZones(ctx, state) {
     state.zones.forEach(function (z) {
       const alpha = U.clamp(z.life / Math.min(1.0, z.maxLife), 0, 1);
       ctx.save();
       ctx.translate(z.x, z.y);
-      if (z.type === "napalm") {
-        P.drawNapalmGround(ctx, z, state.time);
-      } else if (z.type === "fire") {
-        const g = ctx.createRadialGradient(0, 0, 6, 0, 0, z.radius);
-        g.addColorStop(0, "rgba(255, 224, 90, " + (0.68 * alpha) + ")");
-        g.addColorStop(0.55, "rgba(248, 92, 22, " + (0.52 * alpha) + ")");
-        g.addColorStop(1, "rgba(180, 30, 10, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.ellipse(0, 0, z.radius, z.radius * 0.66, 0, 0, Math.PI * 2); ctx.fill();
-        for (let f = 0; f < 7; f++) {
-          const ang = f * 0.92 + state.time * 4.2;
-          const fx = Math.cos(ang) * z.radius * 0.5;
-          const fy = Math.sin(ang) * z.radius * 0.32;
-          const fh = 6 + Math.abs(Math.sin(state.time * 13 + f)) * 10;
-          ctx.fillStyle = "rgba(255, 200, 50, " + (0.85 * alpha) + ")";
-          ctx.beginPath(); ctx.ellipse(fx, fy - fh * 0.4, 5, fh * 0.65, 0, 0, Math.PI * 2); ctx.fill();
-        }
+      if (z.type === "napalm" || z.type === "fire") {
+        P.drawBurningGround(ctx, z, state.time);
       } else if (z.type === "acid") {
         // Bubbling Kingdom-Rush-style glowing toxic puddle!
         const g = ctx.createRadialGradient(0, 0, 8, 0, 0, z.radius);
@@ -387,7 +359,6 @@
   }
 
   Object.assign(P, {
-    drawDecals: drawDecals,
     drawZones: drawZones,
     drawBuildPads: drawBuildPads,
     drawTacticalOverlays: drawTacticalOverlays,

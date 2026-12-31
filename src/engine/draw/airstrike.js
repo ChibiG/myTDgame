@@ -1,4 +1,4 @@
-// Napalm strike: jet, falling bombs, fireballs and the burning ground
+// Napalm strike: jet, falling bombs, and fireballs (the burning ground is in fire.js)
 (function (DH) {
   const U = DH.UTIL;
   const P = DH.ENGINE.DrawParts = DH.ENGINE.DrawParts || {}; // functions shared between the files in this folder
@@ -60,8 +60,14 @@
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = "rgba(14, 10, 7, 0.34)";
-      ctx.beginPath(); ctx.ellipse(jetX(s) - 10, s.y + 6, 68, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(jetX(s) - 14, s.y + 6, 13, 34, 0, 0, Math.PI * 2); ctx.fill();
+      // seen from above: hull, swept wings and tail in one outline
+      ctx.translate(jetX(s), s.y + 6);
+      ctx.scale(1.25, 0.8);
+      const half = [[74, 0], [48, 4], [16, 5], [-22, 36], [-38, 36], [-26, 6], [-48, 5], [-66, 17], [-76, 17], [-66, 0]];
+      ctx.beginPath();
+      half.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+      half.slice().reverse().forEach(function (p) { ctx.lineTo(p[0], -p[1]); });
+      ctx.fill();
       ctx.restore();
     });
   }
@@ -81,89 +87,8 @@
     ctx.restore();
   }
 
-  /** Billowing ball: bright at first, then it rises as dark smoke. */
-  function drawFireball(ctx, f) {
-    const t = 1 - f.life / f.maxLife;
-    const grow = 1 - Math.pow(1 - Math.min(1, t * 3.2), 3);
-    const smoke = U.clamp((t - 0.16) / 0.3, 0, 1);
-    const fade = 1 - U.clamp((t - 0.5) / 0.5, 0, 1);
-    ctx.save();
-    ctx.translate(f.x, f.y - 8 - t * f.size * 1.5);
-    const puffs = [];
-    for (let i = 0; i < 8; i++) {
-      const a = f.seed + i * 2.4;
-      const d = i === 0 ? 0 : f.size * (0.42 + 0.2 * Math.sin(f.seed + i * 5)) * grow;
-      puffs.push({ x: Math.cos(a) * d, y: Math.sin(a) * d * 0.72 - f.size * 0.3 * grow, r: f.size * (0.4 + 0.14 * Math.sin(f.seed * 3 + i * 7)) * grow * (1 + t * 0.35) });
-    }
-    const layer = function (color, scale, alpha, dy) {
-      if (alpha <= 0.01) return;
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      puffs.forEach(function (p) { ctx.moveTo(p.x + p.r * scale, p.y + dy); ctx.arc(p.x, p.y + dy, Math.max(0.1, p.r * scale), 0, Math.PI * 2); });
-      ctx.fill();
-    };
-    layer("#1d1511", 1.1, fade * 0.8, 0); // dark edge, later the smoke
-    layer("#5a463a", 0.92, fade * smoke * 0.55, -2);
-    layer("#e2461a", 0.98, 1 - smoke, 0);
-    layer("#ff9226", 0.74, 1 - smoke, 2);
-    layer("#ffe27a", 0.46, 1 - U.clamp(t / 0.3, 0, 1), 4);
-    ctx.restore();
-  }
-
-  function flame(ctx, h, w, bend, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(-w, 0);
-    ctx.bezierCurveTo(-w * 1.25, -h * 0.42, -w * 0.1 + bend * 0.3, -h * 0.55, bend, -h);
-    ctx.bezierCurveTo(w * 0.35 + bend * 0.4, -h * 0.6, w * 1.3, -h * 0.4, w, 0);
-    ctx.quadraticCurveTo(0, w * 0.55, -w, 0);
-    ctx.fill();
-  }
-
-  /** The glow on the ground; the flames themselves stand between the figures. */
-  function drawNapalmGround(ctx, z, time) {
-    const alpha = U.clamp(z.life / 1.2, 0, 1);
-    const g = ctx.createRadialGradient(0, 0, 6, 0, 0, z.radius);
-    const beat = 0.06 * Math.sin(time * 11);
-    g.addColorStop(0, "rgba(255, 214, 92, " + (0.62 + beat) * alpha + ")");
-    g.addColorStop(0.5, "rgba(244, 96, 24, " + (0.5 + beat) * alpha + ")");
-    g.addColorStop(0.82, "rgba(120, 28, 10, " + 0.42 * alpha + ")");
-    g.addColorStop(1, "rgba(30, 14, 8, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(0, 0, z.radius, z.radius * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  /** Adds every tongue of fire at its own depth, so the dead walk through the flames and not below them. */
-  function addNapalmFlames(ctx, drawList, state) {
-    state.zones.forEach(function (z) {
-      if (z.type !== "napalm") return;
-      const alive = U.clamp(z.life / 1.6, 0, 1) * U.clamp((z.maxLife - z.life) / 0.25, 0, 1);
-      for (let i = 0; i < 24; i++) {
-        const a = i * 2.39996; // golden angle: evenly spread without a pattern
-        const d = Math.sqrt((i + 0.5) / 24) * z.radius * 0.88;
-        const x = z.x + Math.cos(a) * d;
-        const y = z.y + Math.sin(a) * d * 0.7;
-        const beat = 0.72 + 0.2 * Math.sin(state.time * (8 + i % 5) + i * 1.9) + 0.12 * Math.sin(state.time * 17 + i * 4.1);
-        const h = (28 + (i * 7) % 24) * beat * alive;
-        if (h < 2) continue;
-        const w = 7.5 + (i * 5) % 6;
-        const bend = Math.sin(state.time * 5 + i * 2.2) * 6;
-        drawList.push({ y: y, draw: function () {
-          ctx.save();
-          ctx.translate(x, y);
-          flame(ctx, h * 1.16 + 3, w + 1.8, bend, "rgba(74, 20, 8, 0.75)");
-          flame(ctx, h, w, bend, "#f0541c");
-          flame(ctx, h * 0.68, w * 0.68, bend * 0.7, "#ffa42e");
-          flame(ctx, h * 0.38, w * 0.4, bend * 0.4, "#fff0a0");
-          ctx.restore();
-        } });
-      }
-    });
-  }
-
   function drawAirstrikeSky(ctx, state) {
-    state.fireballs.forEach(function (f) { drawFireball(ctx, f); });
+    state.fireballs.forEach(function (f) { P.drawFireball(ctx, f); });
     state.airstrikes.forEach(function (s) {
       s.bombs.forEach(function (b) { drawBomb(ctx, s, b); });
       const x = jetX(s);
@@ -184,8 +109,6 @@
 
   Object.assign(P, {
     drawAirstrikeGround: drawAirstrikeGround,
-    drawNapalmGround: drawNapalmGround,
-    addNapalmFlames: addNapalmFlames,
     drawAirstrikeSky: drawAirstrikeSky,
   });
 })(window.Deadhold);

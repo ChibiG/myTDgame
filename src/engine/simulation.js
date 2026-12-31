@@ -63,7 +63,6 @@
     setBarricadeRally: P.setBarricadeRally,
     commandHeroMove: P.commandHeroMove,
     commandHeroScavenge: P.commandHeroScavenge,
-    lootPreview: P.lootPreview,
     castHeroUltimate: P.castHeroUltimate,
     castGlobalScouts: P.castGlobalScouts,
     castGlobalNapalm: P.castGlobalNapalm,

@@ -607,11 +607,12 @@
 
     // Active status visuals (Burn / Decoy Vuln / Stun)
     if (e.burnTimer > 0) {
-      const f = Math.sin(state.time * 16 + e.x) * 3;
-      ctx.fillStyle = "rgba(255, 115, 20, 0.8)";
-      ctx.beginPath(); ctx.arc(-4 + f, -spriteH * 0.45, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(255, 224, 80, 0.85)";
-      ctx.beginPath(); ctx.arc(4 - f, -spriteH * 0.52, 4.5, 0, Math.PI * 2); ctx.fill();
+      const n = Number(String(e.id).replace(/\D/g, "")) || 0;
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.85, e.burnTimer * 2);
+      P.drawFlameFilm(ctx, -spriteH * 0.12, -spriteH * 0.3, spriteH * 0.5, state.time, n);
+      P.drawFlameFilm(ctx, spriteH * 0.1, -spriteH * 0.12, spriteH * 0.42, state.time, n + 1);
+      ctx.restore();
     }
     if (e.vulnTimer > 0) {
       ctx.font = "900 12px Segoe UI, sans-serif"; ctx.textAlign = "center";
