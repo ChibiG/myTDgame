@@ -112,7 +112,7 @@
       if (blocker) {
         if (Math.abs(blocker.x - e.x) > 8) e.facing = blocker.x >= e.x ? 1 : -1;
         if (e.attackCooldown <= 0 && U.dist(e.x, e.y, blocker.x, blocker.y) <= 40) {
-          e.attackCooldown = e.def.attackRate;
+          e.attackCooldown = e.def.attackRate * U.rand(0.9, 1.1);
           e.attackAnimTimer = 0.32;
           if (e.def.cleaveRadius) {
             state.soldiers.forEach(function (sol) {

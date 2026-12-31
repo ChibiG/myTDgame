@@ -16,9 +16,9 @@
       sanctuaryLabel: "ZUFLUCHT",
       sanctuaryY: 350,
       beaconPos: { x: 54, y: 175 },
-      startingScrap: 215,
+      startingScrap: 330,
       killScrapMult: 0.7, // few upgrades to buy here, so kills pay less
-      mapHpMult: 1.0,
+      mapHpMult: 1.08,
       // The long S-curve favours the defence: later waves gain more HP, the hard modes even more
       waveHpGrowth: 0.12,
       difficultyHpMult: { veteran: 1.1, apocalypse: 1.15 },
@@ -96,8 +96,8 @@
       ],
 
       waves: DH.DATA.makeWaves([
-        ["Erste Vorhut", ["walker", 14, 0.95, 0, 0], ["runner", 5, 0.72, 0, 9.8]],
-        ["Blutige Jagd", ["walker", 14, 0.85, 0, 0], ["runner", 9, 0.68, 0, 6.5], ["swat", 2, 2.3, 0, 11.5]],
+        ["Erste Vorhut", ["walker", 14, 0.95, 0, 0], ["runner", 5, 0.72, 0, 9.8], ["crawler", 10, 0.5, 0, 14]],
+        ["Blutige Jagd", ["walker", 14, 0.85, 0, 0], ["runner", 9, 0.68, 0, 6.5], ["swat", 2, 2.3, 0, 11.5], ["crawler", 10, 0.45, 0, 15]],
         [["Geheime Wald-Flanke!", "Neuer Weg!"], ["walker", 14, 0.85, 0, 0], ["runner", 6, 0.72, 0, 6.5], ["crawler", 14, 0.48, 1, 16.5], ["runner", 6, 0.68, 1, 20.5]],
         ["Giftige Gefahr", ["walker", 16, 0.8, 0, 0], ["bloater", 3, 2.4, 0, 7], ["swat", 2, 2.2, 1, 9]],
         ["Krabbler-Flut", ["crawler", 14, 0.48, 0, 0], ["crawler", 8, 0.42, 1, 4.5], ["runner", 11, 0.62, 1, 7.5], ["swat", 4, 2.0, 0, 11.5]],
@@ -124,8 +124,8 @@
       sanctuaryLabel: "SCHEUNE",
       sanctuaryY: 405,
       beaconPos: { x: 54, y: 152 },
-      startingScrap: 245,
-      mapHpMult: 1.04,
+      startingScrap: 430,
+      mapHpMult: 1.12,
       difficultyHpMult: { veteran: 0.82, apocalypse: 0.78 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
@@ -202,8 +202,8 @@
       ],
 
       waves: DH.DATA.makeWaves([
-        ["Weide-Eindringlinge", ["walker", 15, 0.95, 0, 0], ["runner", 6, 0.75, 0, 8.5]],
-        ["Späher-Läufer", ["walker", 14, 0.85, 0, 0], ["runner", 12, 0.65, 0, 6.5], ["swat", 2, 2.4, 0, 12]],
+        ["Weide-Eindringlinge", ["walker", 15, 0.95, 0, 0], ["runner", 6, 0.75, 0, 8.5], ["swat", 2, 2.4, 0, 12], ["crawler", 10, 0.5, 0, 14]],
+        ["Späher-Läufer", ["walker", 14, 0.85, 0, 0], ["runner", 12, 0.65, 0, 6.5], ["swat", 2, 2.4, 0, 12], ["raider", 3, 2.0, 0, 15]],
         [["Durchbruch am Süd-Feldweg", "Neuer Weg!"], ["walker", 16, 0.82, 0, 0], ["runner", 6, 0.72, 0, 7.5], ["raider", 4, 2.0, 1, 17]],
         ["Krabbler & SWATs", ["crawler", 16, 0.52, 1, 0], ["swat", 4, 2.5, 0, 7.5]],
         ["Der Brunnen", ["raider", 5, 1.9, 0, 0], ["walker", 12, 0.75, 1, 3], ["mini_well", 1, 1, 0, 10]],
@@ -229,8 +229,8 @@
       sanctuaryLabel: "ZELLENBLOCK C",
       sanctuaryY: 345,
       beaconPos: { x: 58, y: 148 },
-      startingScrap: 380,
-      mapHpMult: 1.32,
+      startingScrap: 790,
+      mapHpMult: 1.6,
       difficultyHpMult: { veteran: 0.94, apocalypse: 0.88 },
       startingLivesNormal: 18,
       startingLivesHard: 12,
@@ -303,8 +303,8 @@
       ],
 
       waves: DH.DATA.makeWaves([
-        ["Zaunbruch Nord", ["sick", 12, 0.9, 0, 0], ["runner", 8, 0.68, 0, 8], ["swat", 2, 2.4, 0, 11]],
-        ["Fieber im Hof", ["sick", 14, 0.8, 0, 0], ["swat", 6, 2.0, 0, 7]],
+        ["Zaunbruch Nord", ["sick", 14, 0.85, 0, 0], ["runner", 10, 0.6, 0, 8], ["swat", 5, 1.8, 0, 12], ["inmate", 10, 0.6, 0, 16]],
+        ["Fieber im Hof", ["sick", 16, 0.75, 0, 0], ["swat", 6, 1.8, 0, 7], ["runner", 12, 0.5, 0, 13], ["bloater", 3, 2.0, 0, 17]],
         [["Der Panzer rammt den Südzaun", "Neuer Weg!"], ["guard", 6, 1.9, 0, 0], ["walker", 12, 0.78, 0, 5], ["crawler", 14, 0.45, 1, 17]],
         ["Beide Seiten", ["inmate", 14, 0.7, 0, 0], ["sick", 14, 0.7, 1, 4], ["runner", 8, 0.7, 1, 11]],
         ["Aufgeblähter Zellenblock", ["swat", 5, 2.0, 1, 0], ["bloater", 4, 2.4, 0, 6], ["bloater", 3, 2.4, 1, 10]],

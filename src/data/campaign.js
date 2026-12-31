@@ -57,7 +57,7 @@
       name: "Lager am Steinbruch", subtitle: "Nachtangriff auf das Zeltlager",
       specialText: "Es ist Nacht: Türme außerhalb der Lagerfeuer (🌙) haben 12% weniger Reichweite.",
       maxTowerTier: 2, sanctuaryLabel: "LAGER", sanctuaryY: 400, beaconPos: { x: 54, y: 190 }, heroSpawn: { x: 525, y: 425 },
-      startingScrap: 230, killScrapMult: 0.75, mapHpMult: 0.86, waveHpGrowth: 0.11, hordePathIndex: 1,
+      startingScrap: 250, killScrapMult: 0.75, mapHpMult: 0.86, waveHpGrowth: 0.11, hordePathIndex: 1,
       special: { darkRangeMult: 0.88, lights: [{ x: 1140, y: 440, radius: 270 }, { x: 640, y: 495, radius: 170 }, { x: 262, y: 145, radius: 130 }] },
       rawPaths: [
         points([[-24, 190], [130, 200], [245, 260], [300, 360], [395, 440], [525, 425], [610, 335], [700, 250], [820, 238], [920, 300], [1000, 385], [1115, 400]]),
@@ -69,8 +69,8 @@
         barrier("bar_quarry", 1, "Trampelpfad im Wald", [172, 532], 3, { debrisColor: "#5f7a44" }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Geräusche im Wald", ["walker", 12, 1.1, 0, 0], ["crawler", 5, 0.7, 0, 11]],
-        ["Die ersten Läufer", ["walker", 12, 1.0, 0, 0], ["runner", 4, 1.1, 0, 10]],
+        ["Geräusche im Wald", ["walker", 13, 1.0, 0, 0], ["crawler", 12, 0.6, 0, 10]],
+        ["Die ersten Läufer", ["walker", 12, 1.0, 0, 0], ["runner", 4, 1.1, 0, 10], ["crawler", 8, 0.6, 0, 15]],
         [["Sie kommen von unten!", "Neuer Weg!"], ["walker", 12, 0.9, 0, 0], ["walker", 8, 0.9, 1, 17]],
         ["Zwischen den Zelten", ["runner", 8, 0.9, 0, 0], ["walker", 14, 0.8, 1, 4]],
         ["Krabbler im Gras", ["crawler", 20, 0.45, 1, 0], ["walker", 12, 0.8, 0, 5]],
@@ -84,7 +84,7 @@
       name: "Seuchenzentrum", subtitle: "Der letzte Generator läuft leer",
       specialText: "In der letzten Welle läuft die Selbstzerstörung: Nach 150 Sekunden kostet die Explosion 8 Leben.",
       maxTowerTier: 2, sanctuaryLabel: "LABOR", sanctuaryY: 290, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 745, y: 548 },
-      startingScrap: 245, killScrapMult: 0.75, mapHpMult: 0.92, difficultyHpMult: { veteran: 0.82, apocalypse: 0.75 }, waveHpGrowth: 0.11, hordePathIndex: 1,
+      startingScrap: 290, killScrapMult: 0.75, mapHpMult: 0.92, difficultyHpMult: { veteran: 0.82, apocalypse: 0.75 }, waveHpGrowth: 0.11, hordePathIndex: 1,
       special: { countdown: { seconds: 150, lives: 8, bossDamage: 0.35 } },
       rawPaths: [
         points([[-24, 330], [130, 330], [240, 295], [320, 215], [430, 175], [540, 205], [592, 300], [575, 410], [625, 510], [745, 548], [865, 515], [930, 430], [965, 345], [1050, 300], [1130, 290]]),
@@ -96,8 +96,8 @@
         barrier("bar_lab", 1, "Gesperrte Zufahrt", [512, 634], 3),
       ],
       waves: DH.DATA.makeWaves([
-        ["Vor dem Zaun", ["walker", 14, 1.0, 0, 0], ["crawler", 8, 0.6, 0, 10]],
-        ["Gepanzerte Wachen", ["walker", 12, 0.9, 0, 0], ["swat", 2, 3, 0, 9]],
+        ["Vor dem Zaun", ["walker", 14, 1.0, 0, 0], ["crawler", 8, 0.6, 0, 10], ["runner", 5, 0.9, 0, 15]],
+        ["Gepanzerte Wachen", ["walker", 12, 0.9, 0, 0], ["swat", 2, 3, 0, 9], ["runner", 6, 0.8, 0, 14]],
         [["Die Zufahrt bricht", "Neuer Weg!"], ["runner", 8, 0.8, 0, 0], ["walker", 10, 0.85, 1, 17]],
         ["Laborflügel", ["swat", 4, 2.6, 0, 0], ["walker", 14, 0.8, 1, 4]],
         ["Durch die Zelte", ["crawler", 20, 0.42, 0, 0], ["runner", 10, 0.7, 1, 6]],
@@ -114,7 +114,7 @@
       name: "Kleinstadt – Rosies Bar", subtitle: "Die Voss-Brüder wollen die Vorräte",
       specialText: "Schützen gehen hinter den Trümmern in Deckung: Dort nehmen sie 30% weniger Schaden und bleiben zum Schießen stehen.",
       maxTowerTier: 3, sanctuaryLabel: "KIRCHE", sanctuaryY: 310, beaconPos: { x: 54, y: 330 }, heroSpawn: { x: 742, y: 350 },
-      startingScrap: 270, killScrapMult: 0.85, mapHpMult: 1.06, difficultyHpMult: { veteran: 0.95, apocalypse: 0.92 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 380, killScrapMult: 0.85, mapHpMult: 1.18, difficultyHpMult: { veteran: 0.95, apocalypse: 0.92 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { cover: { radius: 62, protection: 0.3, holdTime: 5, spots: [{ x: 290, y: 352 }, { x: 590, y: 238 }, { x: 584, y: 520 }, { x: 905, y: 420 }] } },
       rawPaths: [
         points([[-24, 330], [140, 330], [270, 308], [370, 240], [480, 190], [610, 192], [700, 250], [742, 350], [802, 440], [900, 470], [1000, 430], [1062, 350], [1140, 310]]),
@@ -126,8 +126,8 @@
         barrier("bar_town", 1, "Verbarrikadierte Südstraße", [588, 632], 3, { debrisColor: "#c8a052" }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Ruhige Hauptstraße", ["walker", 14, 0.95, 0, 0], ["runner", 6, 0.8, 0, 9]],
-        ["Fremde in der Stadt", ["walker", 12, 0.85, 0, 0], ["raider", 3, 2.4, 0, 7]],
+        ["Ruhige Hauptstraße", ["walker", 14, 0.95, 0, 0], ["runner", 6, 0.8, 0, 9], ["swat", 2, 2.4, 0, 13], ["crawler", 8, 0.5, 0, 15]],
+        ["Fremde in der Stadt", ["walker", 12, 0.85, 0, 0], ["raider", 3, 2.4, 0, 7], ["runner", 9, 0.65, 0, 12]],
         [["Schüsse aus dem Süden", "Neuer Weg!"], ["runner", 10, 0.7, 0, 0], ["raider", 4, 2.2, 1, 17]],
         ["Vom Lärm geweckt", ["crawler", 18, 0.42, 0, 0], ["bloater", 3, 2.6, 1, 5]],
         ["In Deckung!", ["raider", 5, 1.9, 0, 0], ["raider", 4, 1.9, 1, 3], ["walker", 12, 0.75, 0, 8]],
@@ -145,7 +145,7 @@
       name: "Gefängnis – Zellenblock", subtitle: "Räume Block C für die Überlebenden",
       specialText: "Zellentüren springen auf: In Welle 3 und Welle 6 kommt jeweils ein neuer Weg dazu.",
       maxTowerTier: 4, sanctuaryLabel: "BLOCK C", sanctuaryY: 222, beaconPos: { x: 54, y: 200 }, heroSpawn: { x: 680, y: 490 },
-      startingScrap: 320, mapHpMult: 1.22, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 500, mapHpMult: 1.32, waveHpGrowth: 0.115, hordePathIndex: 1,
       rawPaths: [
         points([[-24, 200], [150, 200], [275, 202], [348, 250], [362, 340], [366, 420], [425, 480], [540, 490], [680, 490], [770, 475], [820, 415], [824, 325], [855, 255], [935, 220], [1050, 220], [1150, 222]]),
         points([[-20, 520], [120, 518], [260, 500], [425, 480], [540, 490], [680, 490], [770, 475], [820, 415], [824, 325], [855, 255], [935, 220], [1050, 220], [1150, 222]]),
@@ -158,8 +158,8 @@
         barrier("bar_cells_2", 2, "Zellentür 8", [612, 190], 6, { breacherType: "inmate", breacherCount: 3 }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Gang A", ["inmate", 10, 1.1, 0, 0], ["walker", 10, 0.8, 0, 10]],
-        ["Alte Wachen", ["inmate", 10, 0.95, 0, 0], ["swat", 4, 2.3, 0, 8]],
+        ["Gang A", ["inmate", 10, 1.1, 0, 0], ["walker", 10, 0.8, 0, 10], ["bloater", 2, 2.2, 0, 13], ["runner", 8, 0.6, 0, 16]],
+        ["Alte Wachen", ["inmate", 10, 0.95, 0, 0], ["swat", 4, 2.3, 0, 8], ["runner", 10, 0.55, 0, 13], ["bloater", 2, 2.4, 0, 16]],
         [["Der Westflügel bricht auf", "Neuer Weg!"], ["runner", 12, 0.65, 0, 0], ["inmate", 12, 0.8, 1, 17]],
         ["Zwei Fronten", ["inmate", 14, 0.75, 1, 0], ["swat", 5, 2.0, 0, 4], ["crawler", 12, 0.45, 1, 10]],
         ["Aufgebläht in den Duschen", ["bloater", 5, 2.2, 0, 0], ["runner", 14, 0.55, 1, 5]],
@@ -176,7 +176,7 @@
       name: "Eichenwall – Die Arena", subtitle: "Eine heile Kleinstadt mit dunklem Geheimnis",
       specialText: "In Welle 5 öffnet sich die Arena: Von dort ist der Weg zu dir sehr kurz.",
       maxTowerTier: 4, sanctuaryLabel: "HAUPTTOR", sanctuaryY: 380, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 840, y: 475 },
-      startingScrap: 390, mapHpMult: 0.92, difficultyHpMult: { veteran: 0.84, apocalypse: 0.76 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 570, mapHpMult: 0.96, difficultyHpMult: { veteran: 0.84, apocalypse: 0.76 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { openings: [{ path: 2, wave: 5, alert: "🏟️ DIE ARENA IST OFFEN! Die Kampf-Beißer brechen aus!" }] },
       rawPaths: [
         points([[-24, 250], [110, 250], [230, 225], [350, 190], [500, 175], [660, 182], [790, 225], [880, 300], [985, 370], [1120, 380]]),
@@ -189,8 +189,8 @@
         barrier("bar_wallcity", 1, "Zugewucherte Südstraße", [160, 516], 3, { debrisColor: "#6d8c46" }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Spaziergang im Park", ["walker", 16, 0.8, 0, 0], ["runner", 8, 0.7, 0, 9]],
-        ["Die Wache schießt", ["guard", 3, 2.4, 0, 0], ["walker", 14, 0.75, 0, 5]],
+        ["Spaziergang im Park", ["walker", 16, 0.8, 0, 0], ["runner", 8, 0.7, 0, 9], ["swat", 3, 2.0, 0, 12], ["inmate", 8, 0.7, 0, 15]],
+        ["Die Wache schießt", ["guard", 3, 2.4, 0, 0], ["walker", 14, 0.75, 0, 5], ["swat", 4, 1.9, 0, 11], ["runner", 10, 0.55, 0, 15]],
         [["Durch die Hecke", "Neuer Weg!"], ["guard", 4, 2.0, 0, 0], ["runner", 12, 0.6, 0, 6], ["inmate", 10, 0.75, 1, 17]],
         ["Patrouille", ["guard", 6, 1.8, 1, 0], ["swat", 5, 2.0, 0, 4]],
         [["Die Arena öffnet sich", "Kurzer Weg!"], ["guard", 5, 1.8, 0, 0], ["walker", 14, 0.8, 2, 4]],
@@ -207,7 +207,7 @@
       name: "Sturm auf das Außenfeld", subtitle: "Eichenwall greift das Gefängnis an",
       specialText: "In Welle 4, 7 und 10 heulen zwei Sirenen und treiben den Lärm hoch, bis dein Held sie abschaltet.",
       maxTowerTier: 4, sanctuaryLabel: "BLOCK C", sanctuaryY: 370, beaconPos: { x: 54, y: 182 }, heroSpawn: { x: 910, y: 412 },
-      startingScrap: 410, mapHpMult: 1.22, difficultyHpMult: { veteran: 0.9, apocalypse: 0.82 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 640, mapHpMult: 1.22, difficultyHpMult: { veteran: 0.9, apocalypse: 0.82 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { sirens: [{ x: 400, y: 190 }, { x: 1060, y: 560 }], sirenWaves: [4, 7, 10], sirenNoise: 4.5 },
       rawPaths: [
         points([[-24, 180], [140, 190], [260, 250], [385, 300], [520, 280], [640, 212], [780, 190], [900, 240], [985, 325], [1080, 365], [1180, 370]]),
@@ -219,8 +219,8 @@
         barrier("bar_field", 1, "Unterer Feldweg", [160, 510], 3, { debrisColor: "#8d9a4c" }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Vorposten", ["guard", 4, 2.2, 0, 0], ["walker", 12, 0.8, 0, 6]],
-        ["Sie testen den Zaun", ["swat", 5, 2.0, 0, 0], ["guard", 5, 1.7, 0, 6]],
+        ["Vorposten", ["guard", 4, 2.2, 0, 0], ["walker", 12, 0.8, 0, 6], ["swat", 4, 1.9, 0, 11], ["runner", 12, 0.5, 0, 15]],
+        ["Sie testen den Zaun", ["swat", 5, 2.0, 0, 0], ["guard", 5, 1.7, 0, 6], ["inmate", 14, 0.6, 0, 11], ["bloater", 3, 2.0, 0, 17]],
         [["Zweite Kolonne", "Neuer Weg!"], ["runner", 14, 0.55, 0, 0], ["guard", 7, 1.6, 1, 17]],
         [["Sirenen!", "📢"], ["inmate", 18, 0.6, 0, 0], ["walker", 14, 0.65, 1, 4]],
         ["Feuerschutz", ["guard", 9, 1.4, 1, 0], ["bloater", 5, 2.0, 0, 4]],
@@ -240,7 +240,7 @@
       name: "Supermarkt Mega-Kauf", subtitle: "Das Dach hält nicht mehr lange",
       specialText: "Beißer brechen durch vier Löcher im Dach. Schatten am Boden zeigen kurz vorher, wo sie landen.",
       maxTowerTier: 4, sanctuaryLabel: "LAGER", sanctuaryY: 250, beaconPos: { x: 54, y: 360 }, heroSpawn: { x: 614, y: 420 },
-      startingScrap: 370, mapHpMult: 1.36, difficultyHpMult: { veteran: 0.95, apocalypse: 0.86 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 710, mapHpMult: 1.64, difficultyHpMult: { veteran: 0.95, apocalypse: 0.86 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: { holes: [{ x: 380, y: 170 }, { x: 612, y: 330 }, { x: 780, y: 542 }, { x: 935, y: 370 }] },
       rawPaths: [
         points([[-24, 360], [100, 360], [205, 352], [275, 295], [300, 215], [380, 170], [500, 170], [588, 212], [612, 310], [614, 420], [665, 510], [775, 542], [885, 510], [930, 420], [942, 320], [1012, 258], [1135, 250]]),
@@ -252,8 +252,8 @@
         barrier("bar_market", 1, "Verrammelter Notausgang", [150, 562], 3),
       ],
       waves: DH.DATA.makeWaves([
-        ["Zwischen den Regalen", ["inmate", 14, 0.8, 0, 0], ["runner", 10, 0.6, 0, 9]],
-        [["Es knackt im Dach", "🕳️ Von oben!"], ["walker", 16, 0.65, 0, 0], ["walker", 4, 1.2, 0, 8, { hole: 0 }]],
+        ["Zwischen den Regalen", ["inmate", 14, 0.8, 0, 0], ["runner", 10, 0.6, 0, 9], ["swat", 5, 1.7, 0, 13], ["raider", 5, 1.6, 0, 17]],
+        [["Es knackt im Dach", "🕳️ Von oben!"], ["walker", 16, 0.65, 0, 0], ["walker", 4, 1.2, 0, 8, { hole: 0 }], ["swat", 5, 1.7, 0, 11], ["runner", 10, 0.55, 0, 16]],
         [["Der Notausgang bricht", "Neuer Weg!"], ["swat", 6, 1.8, 0, 0], ["inmate", 14, 0.65, 1, 17]],
         [["Es regnet Beißer", "🕳️ Von oben!"], ["runner", 14, 0.5, 1, 0], ["walker", 6, 1.0, 0, 5, { hole: 0 }], ["walker", 6, 1.0, 0, 8, { hole: 1 }]],
         ["Fremde Plünderer", ["raider", 9, 1.4, 0, 0], ["bloater", 5, 2.0, 1, 4]],
@@ -271,7 +271,7 @@
       name: "Endstation – Güterbahnhof", subtitle: "Am Ende aller Gleise wartet eine Falle",
       specialText: "Ab Welle 3 schießen Scharfschützen von den Waggons. Ein Wachturm in Reichweite zwingt sie in Deckung. Lautsprecher halten den Lärm oben.",
       maxTowerTier: 4, sanctuaryLabel: "BAHNHOF", sanctuaryY: 330, beaconPos: { x: 54, y: 420 }, heroSpawn: { x: 778, y: 320 },
-      startingScrap: 500, mapHpMult: 1.4, difficultyHpMult: { veteran: 0.8, apocalypse: 0.68 }, waveHpGrowth: 0.115, hordePathIndex: 1,
+      startingScrap: 880, mapHpMult: 1.66, difficultyHpMult: { veteran: 0.8, apocalypse: 0.68 }, waveHpGrowth: 0.115, hordePathIndex: 1,
       special: {
         snipers: [{ x: 171, y: 548 }, { x: 751, y: 614 }, { x: 1106, y: 537 }],
         sniperWave: 3, sniperRange: 340, sniperDamage: 34, sniperCooldown: 5.5, speakerNoise: 1,
@@ -286,8 +286,8 @@
         barrier("bar_railyard", 1, "Zugestelltes Südtor", [612, 640], 3, { breacherType: "sick" }),
       ],
       waves: DH.DATA.makeWaves([
-        ["Den Gleisen nach", ["sick", 14, 0.8, 0, 0], ["runner", 12, 0.55, 0, 9]],
-        ["Empfangskomitee", ["tracker", 4, 2.1, 0, 0], ["walker", 18, 0.6, 0, 5]],
+        ["Den Gleisen nach", ["sick", 14, 0.8, 0, 0], ["runner", 12, 0.55, 0, 9], ["swat", 6, 1.6, 0, 13], ["inmate", 12, 0.6, 0, 16]],
+        ["Empfangskomitee", ["tracker", 4, 2.1, 0, 0], ["walker", 18, 0.6, 0, 5], ["swat", 6, 1.6, 0, 12], ["bloater", 4, 1.9, 0, 17]],
         [["Das Südtor fällt", "🎯 Scharfschützen!"], ["swat", 7, 1.7, 0, 0], ["tracker", 6, 1.7, 1, 17]],
         ["Lautsprecher locken", ["inmate", 20, 0.5, 0, 0], ["sick", 14, 0.65, 1, 4]],
         ["Jagdtrupp", ["tracker", 9, 1.4, 1, 0], ["bloater", 6, 1.8, 0, 4]],

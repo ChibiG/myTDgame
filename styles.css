@@ -34,13 +34,17 @@ html, body {
 .hud-scale, #ring-menu, #game-tooltip, #alert-banner, .mode-indicator, .debug-bar,
 .place-level, .place-planned, .season-sign, .modal-overlay > * { zoom: var(--ui, 1); }
 
-#game-canvas { display: block; width: 100%; height: 100%; cursor: default; }
+#stage-container { user-select: none; -webkit-user-select: none; }
+#stage-container img { -webkit-user-drag: none; }
+
+#game-canvas { touch-action: none; display: block; width: 100%; height: 100%; cursor: default; }
 .hidden { display: none !important; }
 
 /* ===== TOP HUD ===== */
 .hud-layer { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 10; }
 #top-hud { top: 0; padding: 10px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hud-group { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+.hud-group { display: flex; align-items: center; gap: 8px; }
+.hud-group > *, .action-bar > *, .noise-panel { pointer-events: auto; } /* the gaps between them belong to the map */
 
 .stat-pill {
   display: flex; align-items: center; gap: 6px; padding: 6px 12px;
@@ -61,7 +65,7 @@ html, body {
 .wave-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6ec452 0%, #f2b738 65%, #e63e32 100%); transition: width 0.18s linear; }
 
 /* Noise Meter & Boss Bar */
-.hud-center-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; width: 310px; pointer-events: auto; }
+.hud-center-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; width: 310px; }
 .noise-panel {
   width: 100%; padding: 7px 12px 9px; background: var(--panel-bg);
   border: 1px solid var(--panel-border); border-radius: 9px;
@@ -103,7 +107,7 @@ html, body {
 
 /* ===== BOTTOM HUD ===== */
 #bottom-hud { bottom: 0; padding: 10px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.action-bar { display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; }
+.action-bar { display: flex; align-items: flex-end; gap: 8px; }
 
 .hero-card {
   position: relative;
@@ -170,7 +174,7 @@ html, body {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 224, 150, 0.25);
   transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
 }
-.skill-btn:hover:not(:disabled) { border-color: #ffd45c; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(246, 196, 83, 0.35); }
+.skill-btn:hover:not(:disabled) { border-color: #ffd45c; box-shadow: 0 8px 20px rgba(246, 196, 83, 0.35); }
 .skill-btn.active { border-color: #ffe270; box-shadow: 0 0 20px rgba(255, 213, 97, 0.75); transform: translateY(-3px); }
 .skill-btn.on-cd { opacity: 0.72; cursor: not-allowed; }
 .skill-ult { border-color: #c9942c; }
@@ -205,7 +209,7 @@ html, body {
 .inspector-panel {
   width: 286px; padding: 9px 12px; background: var(--panel-bg);
   border: 1px solid var(--panel-border); border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); pointer-events: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); /* only shows, so clicks go through to the map */
 }
 .inspector-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .insp-title { font-size: 13px; font-weight: 900; color: #f6e7c1; }
@@ -552,7 +556,7 @@ html, body {
   transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
 }
 .hero-pick-card.locked { filter: grayscale(1) brightness(0.6); cursor: not-allowed; }
-.hero-pick-card:not(.locked):hover { border-color: #d6b264; transform: translateY(-2px); }
+.hero-pick-card:not(.locked):hover { border-color: #d6b264; }
 .hero-pick-card.selected {
   border-color: #ffd054;
   background: linear-gradient(180deg, rgba(110, 74, 22, 0.5) 0%, rgba(42, 30, 14, 0.92) 100%);

@@ -10,7 +10,7 @@
     "speed", "time", "lives", "scrap", "noise", "noiseGraceTimer", "noiseWarned", "lootStreak", "lootTimer", "noiseLinger", "hordesTriggered", "frenzyTimer",
     "ammoBuffTimer", "neganTributeTimer", "waveIndex", "waveActive", "waveIntermissionTimer",
     "waveTotalEnemies", "waveSpawnedEnemies", "waveKilledEnemies", "waveLeaks", "waveTrackers",
-    "spawnQueue", "events", "corpses", "soldiers", "towers", "skillCooldowns", "stats",
+    "spawnQueue", "events", "corpses", "soldiers", "towers", "skillCooldowns", "airstrikes", "stats",
   ];
   const HERO_FIELDS = [
     "x", "y", "homeX", "homeY", "targetX", "targetY", "hasMoveOrder", "facing", "hp", "alive",

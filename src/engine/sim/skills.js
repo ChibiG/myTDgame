@@ -1,4 +1,4 @@
-// Global skills: scouts and napalm strike
+// Global skills: which are unlocked, and the scouts. The napalm strike is in airstrike.js
 (function (DH) {
   const U = DH.UTIL;
   const P = DH.ENGINE.SimParts = DH.ENGINE.SimParts || {}; // functions shared between the files in this folder
@@ -109,47 +109,9 @@
     }
   }
 
-  function castGlobalNapalm(state, x, y) {
-    if (!isSkillUnlocked(state, "napalm")) return false;
-    if (state.skillCooldowns.napalm > 0) return false;
-    const cfg = DH.DATA.GLOBAL_SKILLS.napalm;
-    state.skillCooldowns.napalm = Math.max(18, (cfg.cooldown - (state.mods.napalmCooldownReduction || 0)) * state.mods.napalmCooldownMult);
-    const dmg = Math.round(cfg.impactDamage * state.mods.napalmDamageMult);
-
-    P.addShockwave(state, x, y, cfg.radius * 1.25, "#ff7b24");
-    P.addShockwave(state, x, y, cfg.radius * 0.72, "#fff29a");
-    state.enemies.forEach(function (e) {
-      if (!e.alive) return;
-      if (U.dist(x, y, e.x, e.y) <= cfg.radius + e.def.radius) {
-        const blast = { x: x, y: y, force: 315 };
-        P.damageEnemy(state, e, dmg, "chem", 1.0, { source: "napalm", blast: blast });
-        if (e.alive) {
-          P.applyBurn(e, cfg.burnDps, cfg.burnDuration, { source: "napalm" });
-          P.applyBlastKnockback(state, e, x, y, 275);
-        }
-      }
-    });
-
-    state.zones.push({
-      id: "zn_" + U.nextId(), type: "fire", x: x, y: y,
-      radius: cfg.radius * 0.9, dps: cfg.burnDps, slow: 0.18,
-      life: cfg.burnDuration, maxLife: cfg.burnDuration, tickTimer: 0, source: "napalm",
-    });
-    P.addDecal(state, x, y, "scorch", cfg.radius * 0.65);
-
-    P.addNoise(state, cfg.noise, x, y);
-    state.screenShake = Math.max(state.screenShake, 11);
-    P.addParticles(state, x, y, 42, "#ff7b29", 45, 195, 4, 9, 0.9);
-    P.addParticles(state, x, y, 22, "#ffe066", 20, 120, 3, 7, 0.65);
-    P.addFloatingText(state, x, y - 40, "NAPALM! +" + cfg.noise + " LÄRM", "#ff8d4d", 15);
-    DH.ENGINE.Audio.play("napalm");
-    return true;
-  }
-
   Object.assign(P, {
     isSkillUnlocked: isSkillUnlocked,
     castGlobalScouts: castGlobalScouts,
     updateReinforceDrops: updateReinforceDrops,
-    castGlobalNapalm: castGlobalNapalm,
   });
 })(window.Deadhold);

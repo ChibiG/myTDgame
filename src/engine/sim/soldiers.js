@@ -80,7 +80,7 @@
 
         if (distToEnemy <= 40 && s.attackCooldown <= 0) {
           const auraBuff = P.isInHeroLeaderAura(state, s.x, s.y);
-          s.attackCooldown = s.attackRate / (auraBuff ? 1.2 : 1.0);
+          s.attackCooldown = s.attackRate * U.rand(0.92, 1.08) / (auraBuff ? 1.2 : 1.0);
           s.slashTimer = 0.26;
           s.attackAnimTimer = 0.34;
           const dmg = Math.round(s.damage * (auraBuff ? 1.18 : 1.0));

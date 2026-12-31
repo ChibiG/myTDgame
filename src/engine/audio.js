@@ -637,6 +637,12 @@
           playBank("explosion", 0.94, 0.08);
           break;
 
+        case "jet": // comes closer, passes overhead and is gone
+          playNoise(0.6, "bandpass", 420, 2600, 0.2, 0, { q: 0.9, wet: 0.25 });
+          playNoise(0.9, "bandpass", 2200, 260, 0.22, 0.45, { q: 0.8, wet: 0.35 });
+          playBody("sawtooth", 190, 70, 0.9, 0.05, 0.3, { filterFreq: 900, wet: 0.3 });
+          break;
+
         case "napalm":
           playNoise(0.12, "bandpass", 1500, 440, 0.18, 0, { q: 3.0 });
           playBank("napalm", 1.0, 0.05, 0.07);

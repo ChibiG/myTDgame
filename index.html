@@ -92,7 +92,7 @@
       <footer id="bottom-hud" class="hud-layer hud-scale hidden">
         <div class="action-bar">
           <!-- Selected Hero Card -->
-          <div id="hero-card" class="hero-card" title="Held auswählen (Taste 1). Rechtsklick bewegt den Helden direkt!">
+          <div id="hero-card" class="hero-card" title="Held auswählen (Taste 1). Ein Klick auf die Karte bewegt den Helden.">
             <button id="btn-hud-hero-up" class="hud-hero-up-btn hidden" title="Helden-Upgrade verfügbar! Im Kampf sofort aufwerten">⚡ +1</button>
             <div class="hero-avatar">
               <img id="hero-portrait-img" src="assets/portrait_rick.webp" alt="Held" />
@@ -135,7 +135,7 @@
           </button>
 
           <!-- Global Skill 2: Napalm Strike -->
-          <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Feuerschlag + brennender Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
+          <button id="btn-skill-napalm" class="skill-btn skill-napalm" data-skill="napalm" title="Napalm-Schlag (Taste 3): Ein Jet wirft eine Reihe Brandbomben ab, danach brennt der Boden (ignoriert Rüstung!). Erzeugt +18 Lärm!">
             <span class="hotkey-tag">3</span>
             <img class="skill-art" src="assets/ui/skill_napalm.webp" alt="Napalm" />
             <span class="skill-label-bar">NAPALM</span>
@@ -326,7 +326,7 @@
             </div>
             <div class="help-box">
               <h3>🚗 Aktives Plündern (Scavenging)</h3>
-              <p>Nichts ist markiert: Wird der Mauszeiger zum <strong>Beutel</strong>, kann dein Held dort suchen. Vor Welle 1 löst erst seine Ankunft den Alarm aus. Vorräte bringen Schrott und einen Bonus (Heilung, kürzere Abklingzeiten oder +25% Feuerrate). In Verstecken ist manchmal nichts, und auf jeder Karte macht ein Fund nur Lärm. <strong>Jede Suche ist laut</strong>, und wer kurz danach weitersucht, macht noch mehr Lärm.</p>
+              <p>Nichts ist markiert: Wird der Mauszeiger zum <strong>Beutel</strong>, kann dein Held dort suchen, und daneben steht, was ein Vorrat bringt. Vor Welle 1 löst erst seine Ankunft den Alarm aus. Vorräte bringen Schrott und einen Bonus (Heilung, kürzere Abklingzeiten oder +25% Feuerrate). In Verstecken ist manchmal nichts, und auf jeder Karte macht ein Fund nur Lärm. <strong>Jede Suche ist laut</strong>, und wer kurz danach weitersucht, macht noch mehr Lärm.</p>
             </div>
             <div class="help-box">
               <h3>☠️ Gegner-Konter &amp; Infektion</h3>
@@ -335,8 +335,8 @@
             <div class="help-box">
               <h3>⌨️ Windows-11 Steuerung</h3>
               <ul>
-                <li><strong>Linksklick:</strong> Bauplatz (5 Basis-Türme), Turm, Gegner, Wrack, Panzer, Sirene</li>
-                <li><strong>Rechtsklick:</strong> Abbrechen ODER Held direkt bewegen</li>
+                <li><strong>Linksklick:</strong> Bauplatz, Turm, Wrack, Panzer, Sirene. Überall sonst läuft dein Held hin</li>
+                <li><strong>Rechtsklick:</strong> Abbrechen oder Held bewegen</li>
                 <li><strong>1 / Q:</strong> Held wählen / Ultimate auslösen</li>
                 <li><strong>2 / 3:</strong> Späher-Trupp / Napalm-Schlag</li>
                 <li><strong>Leertaste / Tab:</strong> Pause / 1x–2x Tempo</li>
@@ -401,14 +401,18 @@
   <script defer src="src/engine/sim/heroes.js"></script>
   <script defer src="src/engine/sim/scavenge.js"></script>
   <script defer src="src/engine/sim/skills.js"></script>
+  <script defer src="src/engine/sim/airstrike.js"></script>
   <script defer src="src/engine/sim/soldiers.js"></script>
   <script defer src="src/engine/sim/bosses.js"></script>
   <script defer src="src/engine/sim/enemies.js"></script>
   <script defer src="src/engine/simulation.js"></script>
+  <script defer src="src/engine/picking.js"></script>
   <script defer src="src/engine/draw/shared.js"></script>
   <script defer src="src/engine/draw/walk.js"></script>
   <script defer src="src/engine/draw/world.js"></script>
   <script defer src="src/engine/draw/entrances.js"></script>
+  <script defer src="src/engine/draw/airstrike.js"></script>
+  <script defer src="src/engine/draw/route.js"></script>
   <script defer src="src/engine/draw/life.js"></script>
   <script defer src="src/engine/draw/covers.js"></script>
   <script defer src="src/engine/draw/events.js"></script>

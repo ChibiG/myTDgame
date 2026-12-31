@@ -62,11 +62,15 @@
     }
   }
 
+  /** How loud the next search would be. */
+  function lootNoise(state, spot) {
+    return Math.round((LOOT[spot.type] || LOOT.supplies) * (1 + state.lootStreak * LOOT.extraPerSearch));
+  }
+
   /** Noise of one search. Returns the text for the map and whether the player searched too soon again. */
   function addLootNoise(state, spot) {
-    const base = LOOT[spot.type] || LOOT.supplies;
     const hasty = state.lootStreak > 0;
-    const amount = Math.round(base * (1 + state.lootStreak * LOOT.extraPerSearch));
+    const amount = lootNoise(state, spot);
     state.lootStreak += 1;
     state.lootTimer = LOOT.window;
     state.noiseLinger = LOOT.linger;
@@ -127,6 +131,7 @@
   Object.assign(P, {
     addNoise: addNoise,
     addLootNoise: addLootNoise,
+    lootNoise: lootNoise,
     updateNoise: updateNoise,
     noiseSpeedMult: noiseSpeedMult,
     getDecoyAbsorption: getDecoyAbsorption,
