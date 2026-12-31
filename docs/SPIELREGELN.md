@@ -56,7 +56,7 @@ Jede Staffel bekommt 3 Karten. Sie sind in der Reihenfolge der Serie durchnummer
 - **Verstärkung:** Die Späher kommen abwechselnd per Pickup, Motorrad, Pferd oder Hubschrauber. Alle brauchen gleich lang.
 - **Start:** Der Knopf „Kampf starten“ unten startet Welle 1 und ruft später die nächste Welle früher. Der Totenkopf auf der Straße macht dasselbe. Wer früher ruft, bekommt Schrott, und alle Abklingzeiten sinken um die übersprungenen Sekunden, mindestens aber um 30 %.
 - **Ziel:** Vor Welle 1 zeigen Pfeile den Weg der Beißer und ein Schild den Ort, den man beschützt. Beides verschwindet, sobald die ersten Beißer kommen, danach bleibt nur ein Ring am Boden. Verdeckte Nebenwege werden dabei nicht verraten.
-- **Fairness:** Auf keiner Karte kommen Gegner überraschend von einer neuen Seite. Eine ganze Welle vorher zeigen Pfeile und ein Schild den neuen Weg, in der Pause davor sagt eine Meldung die Richtung an. Zwischen dem Öffnen und dem ersten Gegner liegen mindestens 12 Sekunden. In jeder Pause sind außerdem die Seiteneingänge und Dachlöcher markiert, aus denen die nächste Welle kommt (`src/engine/sim/approach.js`).
+- **Fairness:** Auf keiner Karte kommen Gegner überraschend von einer neuen Seite. Eine ganze Welle vorher zeigen Pfeile und ein Schild den neuen Weg, in der Pause davor sagt eine Meldung die Richtung an. Zwischen dem Öffnen und dem ersten Gegner liegen mindestens 12 Sekunden. Ein neuer Weg schleicht sich nie an der Verteidigung vorbei: Er ist mindestens 700 lang und führt an mindestens fünf Bauplätzen vorbei, von denen mindestens zwei auch den Hauptweg treffen. In jeder Pause sind außerdem die Seiteneingänge und Dachlöcher markiert, aus denen die nächste Welle kommt (`src/engine/sim/approach.js`).
 - **Bedienung:** Ein Linksklick auf freie Fläche schickt den Helden sofort dorthin. Klickflächen folgen den Bildern (`src/engine/picking.js`).
 
 ## 4. Fortschritt
@@ -151,14 +151,14 @@ Alle 12 Karten sind in [PR 4](https://github.com/ChibiG/myTDgame/pull/4) gebaut.
 |---|---|---|---|---|---|
 | 4 | **Highway 85**: die Herde auf der Autobahn | Bei wenig Lärm zieht ein Teil der Herde vorbei | Miniboss: Trucker | Turmstufe 3, Fallen-Station | Aufgeblähter |
 | 5 | Kleinstadt, Rosies Bar: bewaffnete Plünderer | Schützen gehen in Deckung | Miniboss: Rolf und Kalle Voss | Napalm | Plünderer |
-| 6 | **Hershels Farm**: die Scheune und der Untergang der Farm | Ab Welle 6 kommen Beißer auch von Osten und laufen zum Farmhaus | Miniboss: Brunnen-Beißer, **Boss: Scheunen-Alpha** | Armbrust-Nest, .50-Cal | keine |
+| 6 | **Hershels Farm**: die Scheune und der Untergang der Farm | Ab Welle 6 kommen Beißer auch von rechts unten und laufen über die Kreuzung zum Farmhaus | Miniboss: Brunnen-Beißer, **Boss: Scheunen-Alpha** | Armbrust-Nest, .50-Cal | keine |
 
 ### Staffel 3: Gefängnis und Eichenwall
 
 | Nr. | Karte und Ereignis | Besonderheit | Boss oder Miniboss | Neu für den Spieler | Neue Gegner |
 |---|---|---|---|---|---|
 | 7 | Zellenblock: das Gefängnis erobern | Zellentüren öffnen neue Wege | Miniboss: Riot-Wärter | Riot-Schildwall, Plünderer-Trupp, Michonne | Häftling |
-| 8 | Eichenwall: Kampf in der Arena | Arena in der Mitte, Angriffe von mehreren Seiten | Miniboss: Arena-Beißer | Flammenwerfer, Säure-Labor | Wall-Schütze |
+| 8 | Eichenwall: Kampf in der Arena | Arena in der Mitte, ab Welle 5 laufen ihre Beißer über die Südstraße zum Tor | Miniboss: Arena-Beißer | Flammenwerfer, Säure-Labor | Wall-Schütze |
 | 9 | Sturm auf das Außenfeld: Eichenwall greift an | Sirenen locken Beißer an | Miniboss: Die Klinge, **Boss: Oberst Harrow** | Generator-Schocker, Ködermast | keine |
 
 ### Staffel 4: Der Fall des Gefängnisses
