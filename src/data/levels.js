@@ -113,9 +113,11 @@
     level_2: {
       id: "level_2",
       name: "Hershels Farm – Scheune",
-      subtitle: "Zwei Feldwege und eine verschlossene Scheune",
-      specialText: "In Welle 6 bricht die Scheune von innen auf: Beißer laufen von dort zum Farmhaus. Wachtürme lassen sich ab hier spezialisieren.",
-      special: { openings: [{ path: 2, wave: 6, alert: "🚪 DIE SCHEUNE BRICHT AUF! Beißer laufen zum Farmhaus!" }] },
+      subtitle: "Zwei Feldwege, eine Scheune und ein Farmhaus",
+      specialText: "Ab Welle 6 kommen Beißer auch von Osten am Schuppen vorbei und laufen zum Farmhaus. Wachtürme lassen sich ab hier spezialisieren.",
+      special: { openings: [{ path: 2, wave: 6, alert: "🧟 BEISSER VON OSTEN! Sie kommen am Schuppen vorbei und laufen zum Farmhaus!" }] },
+      // Shed and bush at the right edge stand in front of the eastern road (outline on the map, redrawn over the figures)
+      foreground: [{ y: 560, outline: [[1140, 562], [1174, 531], [1230, 511], [1240, 504], [1255, 498], [1262, 492], [1275, 488], [1290, 488], [1290, 640], [1140, 640]] }],
       place: 6,
       maxTowerTier: 4,
       theme: "farm",
@@ -149,9 +151,10 @@
           { x: 765, y: 566 }, { x: 868, y: 514 }, { x: 928, y: 466 },
           { x: 1086, y: 454 }, { x: 1126, y: 404 },
         ],
-        // Path 2: Out of the barn, back over the upper loop to the farmhouse (opens in wave 6)
+        // Path 2: From the right edge past the shed and the barn, over the upper loop to the farmhouse (opens in wave 6)
         [
-          { x: 1126, y: 404 }, { x: 1086, y: 454 }, { x: 984, y: 468 },
+          { x: 1304, y: 500 }, { x: 1240, y: 503 }, { x: 1190, y: 508 },
+          { x: 1140, y: 500 }, { x: 1086, y: 476 }, { x: 984, y: 468 },
           { x: 892, y: 424 }, { x: 888, y: 320 }, { x: 850, y: 245 },
           { x: 947, y: 180 },
         ],
@@ -207,9 +210,9 @@
         [["Durchbruch am Süd-Feldweg", "Neuer Weg!"], ["walker", 16, 0.82, 0, 0], ["runner", 6, 0.72, 0, 7.5], ["raider", 4, 2.0, 1, 17]],
         ["Krabbler & SWATs", ["crawler", 16, 0.52, 1, 0], ["swat", 4, 2.5, 0, 7.5]],
         ["Der Brunnen", ["raider", 5, 1.9, 0, 0], ["walker", 12, 0.75, 1, 3], ["mini_well", 1, 1, 0, 10]],
-        [["Die Scheune bricht auf", "🚪 Von innen!"], ["runner", 10, 0.7, 0, 0], ["walker", 14, 1.0, 2, 3]],
+        [["Beißer von Osten", "Neuer Weg!"], ["runner", 10, 0.7, 0, 0], ["walker", 14, 1.0, 2, 3]],
         ["Gift-Nebel auf der Farm", ["crawler", 14, 0.45, 0, 0], ["bloater", 3, 2.6, 0, 6], ["bloater", 3, 2.6, 1, 8]],
-        ["Noch mehr in der Scheune", ["walker", 14, 0.8, 2, 0], ["runner", 6, 0.8, 2, 8], ["raider", 6, 1.7, 1, 4]],
+        ["Noch mehr von Osten", ["walker", 14, 0.8, 2, 0], ["runner", 6, 0.8, 2, 8], ["raider", 6, 1.7, 1, 4]],
         ["Große Belagerung", ["raider", 6, 1.7, 1, 0], ["swat", 6, 1.9, 0, 5], ["bloater", 4, 2.3, 1, 10]],
         ["FINALE: SCHEUNEN-ALPHA!", ["raider", 5, 1.9, 1, 0], ["swat", 5, 2.0, 0, 5], ["walker", 10, 0.9, 2, 7], ["barn_alpha", 1, 1, 0, 13]],
       ]),

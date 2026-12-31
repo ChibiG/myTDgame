@@ -150,7 +150,7 @@ Alle 12 Karten sind in [PR 4](https://github.com/ChibiG/myTDgame/pull/4) gebaut.
 |---|---|---|---|---|---|
 | 4 | **Highway 85**: die Herde auf der Autobahn | Bei wenig Lärm zieht ein Teil der Herde vorbei | Miniboss: Trucker | Turmstufe 3, Fallen-Station | Aufgeblähter |
 | 5 | Kleinstadt, Rosies Bar: bewaffnete Plünderer | Schützen gehen in Deckung | Miniboss: Rolf und Kalle Voss | Napalm | Plünderer |
-| 6 | **Hershels Farm**: die Scheune und der Untergang der Farm | Das Scheunentor geht mitten im Level auf | Miniboss: Brunnen-Beißer, **Boss: Scheunen-Alpha** | Armbrust-Nest, .50-Cal | keine |
+| 6 | **Hershels Farm**: die Scheune und der Untergang der Farm | Ab Welle 6 kommen Beißer auch von Osten und laufen zum Farmhaus | Miniboss: Brunnen-Beißer, **Boss: Scheunen-Alpha** | Armbrust-Nest, .50-Cal | keine |
 
 ### Staffel 3: Gefängnis und Eichenwall
 

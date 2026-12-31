@@ -994,7 +994,7 @@ test("50. Cover: shooters take less damage behind it", () => {
   assert.ok(hit() < open * 0.75);
 });
 
-test("51. Barn and arena paths open in their wave", () => {
+test("51. Eastern road and arena paths open in their wave", () => {
   for (const [lid, wave] of [["level_2", 6], ["wallcity", 5]]) {
     const st = newBattle(lid);
     assert.strictEqual(DH.ENGINE.SimParts.isPathOpen(st, 2), false);
@@ -1387,6 +1387,17 @@ test("76. Napalm: a row of bombs hits everybody in the circle once, nobody outsi
 test("77. Later maps start with more scrap", () => {
   const scrap = DH.DATA.LEVEL_ORDER.map((lid) => DH.DATA.LEVELS[lid].startingScrap);
   scrap.forEach((v, i) => assert.ok(i === 0 || v > scrap[i - 1], "map " + (i + 1) + ": " + scrap.join(", ")));
+});
+
+test("78. Nobody ever comes out of the place the player protects", () => {
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const paths = DH.DATA.LEVELS[lid].rawPaths;
+    const goals = paths.map((p) => p[p.length - 1]);
+    paths.forEach((p, i) => goals.forEach((g) => {
+      const d = Math.hypot(g.x - p[0].x, g.y - p[0].y);
+      assert.ok(d > 150, lid + " path " + i + " starts " + Math.round(d) + " away from a goal");
+    }));
+  }
 });
 
 console.log("\nPassed " + passed + " tests.\n");
