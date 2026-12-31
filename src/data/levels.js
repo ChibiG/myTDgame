@@ -115,7 +115,7 @@
       name: "Hershels Farm – Scheune",
       subtitle: "Zwei Feldwege, eine Scheune und ein Farmhaus",
       specialText: "Ab Welle 6 kommen Beißer auch von Osten am Schuppen vorbei und laufen zum Farmhaus. Wachtürme lassen sich ab hier spezialisieren.",
-      special: { openings: [{ path: 2, wave: 6, alert: "🧟 BEISSER VON OSTEN! Sie kommen am Schuppen vorbei und laufen zum Farmhaus!" }] },
+      special: { openings: [{ path: 2, wave: 6, alert: "🧟 BEISSER VON RECHTS UNTEN! Sie kommen am Schuppen vorbei und laufen zum Farmhaus!" }] },
       // Shed and bush at the right edge stand in front of the eastern road (outline on the map, redrawn over the figures)
       foreground: [{ y: 560, outline: [[1140, 562], [1174, 531], [1230, 511], [1240, 504], [1255, 498], [1262, 492], [1275, 488], [1290, 488], [1290, 640], [1140, 640]] }],
       place: 6,

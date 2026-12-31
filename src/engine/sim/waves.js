@@ -136,6 +136,17 @@
     state.perfectWaveAwarded = false;
     const waveDef = state.level.waves[state.waveIndex - 1];
 
+    // First of all, so that a warning about this wave replaces the title and not the other way round
+    DH.ENGINE.Audio.play("wave");
+    if (DH.UI.showAlert) {
+      const prefix = state.waveIndex === state.totalWaves ? "💀 " : "☠️ ";
+      DH.UI.showAlert(
+        prefix + "WELLE " + state.waveIndex + "/" + state.totalWaves + ": " + waveDef.title,
+        state.waveIndex === state.totalWaves ? "horde" : "info",
+        3.0
+      );
+    }
+
     // Check if any sealed side-path barrier begins its animated breach on this wave!
     const breachingMinDelay = {};
     (state.laneBarriers || []).forEach(function (b) {
@@ -145,6 +156,12 @@
       } else if (b.status === "breaching") {
         breachingMinDelay[b.pathIndex] = Math.max(0.4, b.breachDuration - b.breachTimer + 0.4);
       }
+    });
+
+    // A way that opens without a breach leaves time to react as well
+    state.paths.forEach(function (path, i) {
+      const opening = P.openingOf(state, i);
+      if (opening && opening.wave === state.waveIndex) breachingMinDelay[i] = P.OPENING_GRACE;
     });
 
     let totalInWave = 0;
@@ -171,16 +188,6 @@
     state.waveKilledEnemies = 0;
     if (!state.waveTrackers) state.waveTrackers = {};
     state.waveTrackers[thisWaveNum] = { total: totalInWave, remaining: totalInWave, leaks: 0, rewarded: false };
-
-    DH.ENGINE.Audio.play("wave");
-    if (DH.UI.showAlert) {
-      const prefix = state.waveIndex === state.totalWaves ? "💀 " : "☠️ ";
-      DH.UI.showAlert(
-        prefix + "WELLE " + state.waveIndex + "/" + state.totalWaves + ": " + waveDef.title,
-        state.waveIndex === state.totalWaves ? "horde" : "info",
-        3.0
-      );
-    }
     return true;
   }
 
@@ -209,6 +216,7 @@
       if (state.waveIndex < state.totalWaves) {
         if (state.waveIntermissionTimer <= 0) {
           state.waveIntermissionTimer = state.waveIntermissionMax;
+          P.announceNewPaths(state);
         } else {
           state.waveIntermissionTimer -= step;
           if (state.waveIntermissionTimer <= 0) startNextWave(state, false);

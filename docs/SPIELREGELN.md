@@ -56,6 +56,7 @@ Jede Staffel bekommt 3 Karten. Sie sind in der Reihenfolge der Serie durchnummer
 - **Verstärkung:** Die Späher kommen abwechselnd per Pickup, Motorrad, Pferd oder Hubschrauber. Alle brauchen gleich lang.
 - **Start:** Der Knopf „Kampf starten“ unten startet Welle 1 und ruft später die nächste Welle früher. Der Totenkopf auf der Straße macht dasselbe. Wer früher ruft, bekommt Schrott, und alle Abklingzeiten sinken um die übersprungenen Sekunden, mindestens aber um 30 %.
 - **Ziel:** Vor Welle 1 zeigen Pfeile den Weg der Beißer und ein Schild den Ort, den man beschützt. Beides verschwindet, sobald die ersten Beißer kommen, danach bleibt nur ein Ring am Boden. Verdeckte Nebenwege werden dabei nicht verraten.
+- **Fairness:** Auf keiner Karte kommen Gegner überraschend von einer neuen Seite. Eine ganze Welle vorher zeigen Pfeile und ein Schild den neuen Weg, in der Pause davor sagt eine Meldung die Richtung an. Zwischen dem Öffnen und dem ersten Gegner liegen mindestens 12 Sekunden. In jeder Pause sind außerdem die Seiteneingänge und Dachlöcher markiert, aus denen die nächste Welle kommt (`src/engine/sim/approach.js`).
 - **Bedienung:** Ein Linksklick auf freie Fläche schickt den Helden sofort dorthin. Klickflächen folgen den Bildern (`src/engine/picking.js`).
 
 ## 4. Fortschritt

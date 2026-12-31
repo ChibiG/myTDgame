@@ -96,6 +96,7 @@
 
     // 8. On-Map Pulsing Early-Wave Call Emblem (using illustrated skull icon!)
     P.drawGoalSign(ctx, state);
+    P.drawNewPathSigns(ctx, state);
     P.drawWaveCallBeacon(ctx, state);
 
     // 9. Horde Alert Red Vignette Flash

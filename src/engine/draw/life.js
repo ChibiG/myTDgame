@@ -107,21 +107,19 @@
   function drawWalker(ctx, w, index, time) {
     const crawls = !!w[4];
     const at = wander(w[0], w[1], w[2], w[3], crawls ? 3.5 : 6, 5, time + rnd(index + w[0]) * 40);
-    const height = crawls ? 30 : 35;
     const sway = Math.sin(time * 1.3 + index) * 0.04;
     ctx.save();
     ctx.globalAlpha = 0.3;
     ctx.fillStyle = "#17110b";
     ctx.beginPath(); ctx.ellipse(at.x, at.y + 1, crawls ? 15 : 10, 4.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    const lean = crawls ? (at.right ? 1.22 : -1.22) : sway;
-    const reach = crawls && at.moving ? Math.sin(time * 2.4) * 1.6 : 0;
     // Painted apart and darkened: smaller and duller than a real enemy, so nobody aims at it
     dullCanvas = dullCanvas || document.createElement("canvas");
     dullCanvas.width = dullCanvas.height = DULL_SIZE * DULL_SCALE;
     const g = dullCanvas.getContext("2d");
     g.scale(DULL_SCALE, DULL_SCALE);
-    P.drawFigure(g, "enemy_walker", at.moving && !crawls ? "shamble" : null, at.walked, DULL_SIZE / 2 + reach - (crawls ? (at.right ? 13 : -13) : 0), DULL_SIZE - 14, height, !at.right, lean, 1, 1);
+    if (crawls) P.drawCrawler(g, at.walked, time + index, DULL_SIZE / 2, DULL_SIZE - 14, !at.right);
+    else P.drawFigure(g, "enemy_walker", at.moving ? "shamble" : null, at.walked, DULL_SIZE / 2, DULL_SIZE - 14, 35, !at.right, sway, 1, 1);
     g.globalCompositeOperation = "source-atop";
     g.fillStyle = "rgba(38, 42, 40, 0.45)";
     g.fillRect(0, 0, DULL_SIZE, DULL_SIZE);

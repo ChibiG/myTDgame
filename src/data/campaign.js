@@ -155,7 +155,7 @@
       scavengeSpots: wrecks("c", [["Waffenkammer", "military", 120, 330, 75], ["Spind der Wache", "police", 1010, 590, 65, "wreck_locker"], ["Medizinschrank", "ambulance", 1080, 350, 60, "wreck_medcab"]]),
       laneBarriers: [
         barrier("bar_cells_1", 1, "Westflügel", [150, 514], 3, { breacherType: "swat" }),
-        barrier("bar_cells_2", 2, "Zellentür 8", [612, 190], 6, { breacherType: "inmate", breacherCount: 3 }),
+        barrier("bar_cells_2", 2, "Zellentür 8", [612, 190], 6, { breacherType: "inmate", breacherCount: 3, from: "aus Zellentür 8" }),
       ],
       waves: DH.DATA.makeWaves([
         ["Gang A", ["inmate", 10, 1.1, 0, 0], ["walker", 10, 0.8, 0, 10], ["bloater", 2, 2.2, 0, 13], ["runner", 8, 0.6, 0, 16]],
@@ -177,7 +177,7 @@
       specialText: "In Welle 5 öffnet sich die Arena: Von dort ist der Weg zu dir sehr kurz.",
       maxTowerTier: 4, sanctuaryLabel: "HAUPTTOR", sanctuaryY: 380, beaconPos: { x: 54, y: 250 }, heroSpawn: { x: 840, y: 475 },
       startingScrap: 570, mapHpMult: 0.96, difficultyHpMult: { veteran: 0.84, apocalypse: 0.76 }, waveHpGrowth: 0.115, hordePathIndex: 1,
-      special: { openings: [{ path: 2, wave: 5, alert: "🏟️ DIE ARENA IST OFFEN! Die Kampf-Beißer brechen aus!" }] },
+      special: { openings: [{ path: 2, wave: 5, from: "aus der Arena", alert: "🏟️ DIE ARENA IST OFFEN! Die Kampf-Beißer brechen aus!" }] },
       rawPaths: [
         points([[-24, 250], [110, 250], [230, 225], [350, 190], [500, 175], [660, 182], [790, 225], [880, 300], [985, 370], [1120, 380]]),
         points([[-20, 500], [120, 505], [260, 540], [420, 566], [600, 566], [740, 540], [840, 475], [905, 405], [985, 370], [1120, 380]]),

@@ -1400,4 +1400,76 @@ test("78. Nobody ever comes out of the place the player protects", () => {
   }
 });
 
+test("79. Every new way is announced a wave ahead and leaves time to react, on every map", () => {
+  const Parts = DH.ENGINE.SimParts;
+  let ways = 0;
+  for (const lid of DH.DATA.LEVEL_ORDER) {
+    const st = newBattle(lid);
+    st.lives = st.maxLives = 1e6;
+    const alerts = [];
+    const before = DH.UI.showAlert;
+    DH.UI.showAlert = (text) => alerts.push(text);
+    try {
+      const told = {};
+      const first = {};
+      const seen = new Set();
+      const starts = {};
+      for (let i = 0; i < 40000 && st.waveIndex < 8; i++) {
+        if (st.waveIndex === 0) Sim.startNextWave(st, false);
+        Parts.newPaths(st).forEach((n) => { if (told[n.path] === undefined) told[n.path] = st.time; });
+        Sim.update(st, 0.05);
+        if (starts[st.waveIndex] === undefined) starts[st.waveIndex] = st.time;
+        st.enemies.forEach((e) => {
+          if (!e.waveNum || seen.has(e.id)) return;
+          seen.add(e.id);
+          if (first[e.pathIndex] === undefined) first[e.pathIndex] = { time: st.time, wave: e.waveNum };
+        });
+        st.enemies.forEach((e) => { e.hp = 0; });
+        st.enemies.length = 0;
+        st.corpses.length = 0;
+      }
+      st.paths.forEach((p, i) => {
+        if (i === 0) return;
+        ways++;
+        assert.ok(first[i], lid + " path " + i + " is never used");
+        assert.ok(first[i].time - told[i] > 30, lid + " path " + i + " warned only " + (first[i].time - told[i]));
+        assert.ok(first[i].time - starts[first[i].wave] > 11, lid + " path " + i + " comes too soon after its wave starts");
+        assert.ok(alerts.some((a) => a.includes("Ab Welle " + first[i].wave) && a.includes(Parts.sideText(st, i))), lid + " path " + i + " has no message");
+      });
+    } finally { DH.UI.showAlert = before; }
+  }
+  assert.ok(ways >= 11, "ways " + ways);
+  assert.strictEqual(Parts.sideText(newBattle("level_2"), 2), "von rechts unten");
+});
+
+test("80. The title of a wave does not hide the warning about it", () => {
+  const before = DH.UI.showAlert;
+  try {
+    for (const [lid, wave, word] of [["level_2", 6, "RECHTS UNTEN"], ["level_2", 3, "Feldweg"], ["field", 4, "SIRENEN"], ["level_1", 6, "HERDE"]]) {
+      const st = newBattle(lid);
+      let last = "";
+      DH.UI.showAlert = (text) => { last = text; };
+      st.waveIndex = wave - 1;
+      st.laneBarriers.forEach((b) => { if (b.unlockWave < wave) b.status = "breached"; });
+      Sim.startNextWave(st, false);
+      assert.ok(last.includes(word), lid + " wave " + wave + ": " + last);
+    }
+  } finally { DH.UI.showAlert = before; }
+});
+
+test("81. The pause shows the side entrances and roof holes of the next wave", () => {
+  const Parts = DH.ENGINE.SimParts;
+  const farm = newBattle("level_2");
+  farm.laneBarriers.forEach((b) => { b.status = "breached"; });
+  farm.events.opened.push(2);
+  farm.waveIndex = 7;
+  assert.strictEqual(Parts.nextSidePaths(farm).length, 0); // not while the wave is running
+  farm.waveIntermissionTimer = 10;
+  assert.deepStrictEqual([...Parts.nextSidePaths(farm)].sort(), [1, 2]);
+  const market = newBattle("market");
+  market.waveIndex = 1;
+  market.waveIntermissionTimer = 10;
+  assert.deepStrictEqual([...Parts.nextHoles(market)], [0]);
+});
+
 console.log("\nPassed " + passed + " tests.\n");
